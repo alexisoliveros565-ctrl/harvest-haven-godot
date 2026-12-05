@@ -21,9 +21,9 @@ func _run() -> void:
 	_ensure_autoload("Inventory", InventoryScript)
 	_ensure_autoload("GatheringSystem", GatheringScript)
 
-	var state := root.get_node("GameState")
-	var inventory := root.get_node("Inventory")
-	var gathering := root.get_node("GatheringSystem")
+	var state: Node = root.get_node("GameState")
+	var inventory: Node = root.get_node("Inventory")
+	var gathering: Node = root.get_node("GatheringSystem")
 	state.reset_new_game(100)
 	inventory.reset_new_game()
 	gathering.reset_new_game()
@@ -46,7 +46,7 @@ func _run() -> void:
 
 	inventory.remove_item("turnip_seed", inventory.get_count("turnip_seed"))
 	_expect_true("wood stack can be raised to 98", inventory.add_item("wood", 96))
-	var energy_before_full_stack := state.energy
+	var energy_before_full_stack: int = state.energy
 	_expect_false("gathering is rejected when two wood exceed stack limit", gathering.gather_at_cell(first_tree))
 	_expect_equal("full-stack rejection preserves current wood", inventory.get_count("wood"), 98)
 	_expect_equal("full-stack rejection does not spend energy", state.energy, energy_before_full_stack)
@@ -55,7 +55,7 @@ func _run() -> void:
 	inventory.remove_item("wood", 98)
 	inventory.slot_limit = 1
 	_expect_true("full-slot test adds one stone stack", inventory.add_item("stone", 1))
-	var energy_before_slot_failure := state.energy
+	var energy_before_slot_failure: int = state.energy
 	_expect_false("gathering is rejected when inventory has no free slot", gathering.gather_at_cell(first_tree))
 	_expect_equal("full-slot failure preserves existing stone", inventory.get_count("stone"), 1)
 	_expect_equal("full-slot failure does not spend energy", state.energy, energy_before_slot_failure)
