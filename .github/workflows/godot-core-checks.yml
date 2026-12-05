@@ -39,5 +39,8 @@ jobs:
       - name: Run farming and inventory tests
         run: godot --headless --path . --script res://tests/farming_smoke.gd
 
+      - name: Run economy transaction tests
+        run: godot --headless --path . --script res://tests/economy_smoke.gd
+
       - name: Run core regression tests
         run: godot --headless --path . --script res://tests/run_tests.gd
