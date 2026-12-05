@@ -33,8 +33,12 @@ func reset_new_game(starting_coins: int = STARTING_COINS) -> void:
 	events.emit_signal("state_reset")
 
 
+func can_add_coins(amount: int) -> bool:
+	return amount > 0 and amount <= MAX_COINS - coins
+
+
 func add_coins(amount: int) -> bool:
-	if amount <= 0 or amount > MAX_COINS - coins:
+	if not can_add_coins(amount):
 		return false
 
 	coins += amount
