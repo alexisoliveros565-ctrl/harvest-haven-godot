@@ -35,6 +35,12 @@ func _ready() -> void:
 	_build_grass()
 	_build_boundaries()
 
+	var gathering := get_node_or_null("/root/GatheringSystem")
+	if gathering != null:
+		gathering.connect("resource_node_changed", _on_resource_node_changed)
+		for cell in gathering.WOOD_CELLS:
+			_on_resource_node_changed(cell, not gathering.is_depleted(cell))
+
 
 func _build_ground() -> void:
 	for y in range(WORLD_HEIGHT):
@@ -155,24 +161,40 @@ func _build_trees() -> void:
 
 
 func _add_oak_tree(world_position: Vector2) -> void:
+	var cell := Vector2i(floori(world_position.x / TILE_SIZE), floori(world_position.y / TILE_SIZE))
+	var tree_root := Node2D.new()
+	tree_root.name = "Tree_%d_%d" % [cell.x, cell.y]
+	tree_root.position = world_position
+	tree_root.z_index = int(world_position.y)
+
 	var sprite := AnimatedSprite2D.new()
-	sprite.name = "OakTree"
+	sprite.name = "Leaves"
 	sprite.sprite_frames = _make_frames(OAK_SHEET, Vector2i(32, 40), "sway", 4.2)
 	sprite.animation = "sway"
-	sprite.position = world_position + Vector2(0, -9)
-	sprite.z_index = int(world_position.y)
-	props.add_child(sprite)
+	sprite.position = Vector2(0, -9)
+	tree_root.add_child(sprite)
+	props.add_child(tree_root)
 	sprite.play()
 
 	var body := StaticBody2D.new()
 	body.name = "TreeTrunkCollision"
-	body.position = world_position + Vector2(0, 11)
+	body.position = Vector2(0, 11)
 	var collision := CollisionShape2D.new()
 	var shape := RectangleShape2D.new()
 	shape.size = Vector2(11, 7)
 	collision.shape = shape
 	body.add_child(collision)
-	add_child(body)
+	tree_root.add_child(body)
+
+
+func _on_resource_node_changed(cell: Vector2i, active: bool) -> void:
+	var tree := props.get_node_or_null("Tree_%d_%d" % [cell.x, cell.y])
+	if tree == null:
+		return
+	tree.visible = active
+	var collision := tree.find_child("CollisionShape2D", true, false) as CollisionShape2D
+	if collision != null:
+		collision.set_deferred("disabled", not active)
 
 
 func _build_grass() -> void:

@@ -9,7 +9,7 @@ const HUD_SCRIPT: Script = preload("res://scripts/ui/game_hud.gd")
 
 
 func _ready() -> void:
-	for service_path in ["/root/EventBus", "/root/GameState", "/root/Inventory", "/root/FarmingSystem", "/root/EconomySystem", "/root/SaveService"]:
+	for service_path in ["/root/EventBus", "/root/GameState", "/root/Inventory", "/root/FarmingSystem", "/root/GatheringSystem", "/root/EconomySystem", "/root/SaveService"]:
 		if get_node_or_null(service_path) == null:
 			push_error("Harvest Haven startup error: missing service %s" % service_path)
 			return
@@ -41,5 +41,10 @@ func _ready() -> void:
 
 func _on_player_interaction_requested(cell: Vector2i) -> void:
 	var farming := get_node_or_null("/root/FarmingSystem")
-	if farming != null:
+	if farming != null and farming.is_valid_plot_cell(cell):
 		farming.interact_at_cell(cell)
+		return
+
+	var gathering := get_node_or_null("/root/GatheringSystem")
+	if gathering != null:
+		gathering.gather_at_cell(cell)

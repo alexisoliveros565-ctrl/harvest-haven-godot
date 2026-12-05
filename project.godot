@@ -13,6 +13,7 @@ EventBus="*res://scripts/core/event_bus.gd"
 GameState="*res://scripts/core/game_state.gd"
 Inventory="*res://scripts/core/inventory.gd"
 FarmingSystem="*res://scripts/systems/farming_system.gd"
+GatheringSystem="*res://scripts/systems/gathering_system.gd"
 EconomySystem="*res://scripts/systems/economy_system.gd"
 SaveService="*res://scripts/core/save_service.gd"
 
