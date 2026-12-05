@@ -101,7 +101,7 @@ func _run() -> void:
 	var cancel_board := InputEventAction.new()
 	cancel_board.action = "ui_cancel"
 	cancel_board.pressed = true
-	board_hud.call("_input", cancel_board)
+	board_hud.call("handle_cancel_input", cancel_board)
 	_expect(not request_panel.visible and not board_hud.get_node("HUDRoot/ModalScrim").visible, "Back closes the commission board and restores gameplay")
 	board_hud.call("open_daily_order_board")
 	var request_close := request_panel.get_node("CommissionLayout/CommissionHeader/CommissionClose") as Button

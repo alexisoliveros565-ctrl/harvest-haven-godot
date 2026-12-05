@@ -61,7 +61,7 @@ func _run() -> void:
 	var cancel_event := InputEventAction.new()
 	cancel_event.action = "ui_cancel"
 	cancel_event.pressed = true
-	hud.call("_input", cancel_event)
+	hud.call("handle_cancel_input", cancel_event)
 	_expect(not panel.visible, "ui_cancel closes the shop through the early input route")
 	_expect(not hud.get_node("HUDRoot/ModalScrim").visible, "Back/Escape also removes the scrim")
 
@@ -69,7 +69,7 @@ func _run() -> void:
 	var escape_event := InputEventKey.new()
 	escape_event.keycode = KEY_ESCAPE
 	escape_event.pressed = true
-	hud.call("_input", escape_event)
+	hud.call("handle_cancel_input", escape_event)
 	_expect(not panel.visible, "Escape key closes the shop before UI controls consume it")
 
 	# Tapping the shaded area outside the shop is also a reliable way back to play.

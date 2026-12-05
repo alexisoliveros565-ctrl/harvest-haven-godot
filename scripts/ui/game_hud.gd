@@ -614,12 +614,28 @@ func _close_active_overlay() -> bool:
 	return false
 
 
+func _is_cancel_event(event: InputEvent) -> bool:
+	if event.is_action_pressed("ui_cancel"):
+		return true
+	if event is InputEventKey and event.pressed and not event.echo:
+		return event.keycode == KEY_ESCAPE
+	return false
+
+
+func handle_cancel_input(event: InputEvent) -> bool:
+	if not _is_cancel_event(event):
+		return false
+	return _close_active_overlay()
+
+
+func _input(event: InputEvent) -> void:
+	if handle_cancel_input(event):
+		get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") or (
-		event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE
-	):
-		if _close_active_overlay():
-			get_viewport().set_input_as_handled()
+	if handle_cancel_input(event):
+		get_viewport().set_input_as_handled()
 
 
 func _notification(what: int) -> void:
