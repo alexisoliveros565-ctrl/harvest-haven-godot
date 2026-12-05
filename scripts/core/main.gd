@@ -9,7 +9,7 @@ const HUD_SCRIPT: Script = preload("res://scripts/ui/game_hud.gd")
 
 
 func _ready() -> void:
-	for service_path in ["/root/EventBus", "/root/GameState", "/root/Inventory", "/root/FarmingSystem", "/root/SaveService"]:
+	for service_path in ["/root/EventBus", "/root/GameState", "/root/Inventory", "/root/FarmingSystem", "/root/EconomySystem", "/root/SaveService"]:
 		if get_node_or_null(service_path) == null:
 			push_error("Harvest Haven startup error: missing service %s" % service_path)
 			return

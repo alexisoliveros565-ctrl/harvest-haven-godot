@@ -13,6 +13,7 @@ const HOUSE_TEXTURE: Texture2D = preload("res://assets/buildings/house_red.png")
 const SHOP_TEXTURE: Texture2D = preload("res://assets/buildings/shop.png")
 const OAK_SHEET: Texture2D = preload("res://assets/props/oak_tree_sheet.png")
 const GRASS_SHEET: Texture2D = preload("res://assets/props/tall_grass_sheet.png")
+const MAGE_FRAMES: SpriteFrames = preload("res://assets/characters/mage_frames.tres")
 
 @onready var ground: TileMapLayer = $Ground
 @onready var farm_tiles: TileMapLayer = $FarmPlots
@@ -29,6 +30,7 @@ func _ready() -> void:
 	_build_path_and_farm()
 	_build_pond()
 	_build_buildings()
+	_build_mabel()
 	_build_trees()
 	_build_grass()
 	_build_boundaries()
@@ -98,6 +100,43 @@ func _add_building(building_name: String, texture: Texture2D, world_position: Ve
 	var collision := CollisionShape2D.new()
 	var shape := RectangleShape2D.new()
 	shape.size = Vector2(34, 14)
+	collision.shape = shape
+	body.add_child(collision)
+	add_child(body)
+
+
+func _build_mabel() -> void:
+	var mabel := Node2D.new()
+	mabel.name = "Mabel"
+	mabel.position = Vector2(41 * TILE_SIZE + 8, 11 * TILE_SIZE + 8)
+	mabel.z_index = int(mabel.position.y)
+
+	var sprite := AnimatedSprite2D.new()
+	sprite.name = "AnimatedSprite2D"
+	sprite.sprite_frames = MAGE_FRAMES
+	sprite.animation = "walk_down"
+	sprite.frame = 0
+	sprite.stop()
+	mabel.add_child(sprite)
+
+	var name_tag := Label.new()
+	name_tag.name = "NameTag"
+	name_tag.text = "Mabel"
+	name_tag.position = Vector2(-17, -26)
+	name_tag.add_theme_font_size_override("font_size", 8)
+	name_tag.add_theme_color_override("font_color", Color(1.0, 0.91, 0.70))
+	name_tag.add_theme_color_override("font_shadow_color", Color(0.12, 0.15, 0.10, 0.9))
+	name_tag.add_theme_constant_override("shadow_offset_x", 1)
+	name_tag.add_theme_constant_override("shadow_offset_y", 1)
+	mabel.add_child(name_tag)
+	props.add_child(mabel)
+
+	var body := StaticBody2D.new()
+	body.name = "MabelCollision"
+	body.position = mabel.position + Vector2(0, 5)
+	var collision := CollisionShape2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = Vector2(8, 6)
 	collision.shape = shape
 	body.add_child(collision)
 	add_child(body)

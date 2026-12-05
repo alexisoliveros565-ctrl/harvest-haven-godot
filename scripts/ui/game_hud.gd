@@ -1,12 +1,15 @@
 extends CanvasLayer
 
-## Landscape HUD with actionable touch controls and compact player status.
+## Landscape HUD with contextual farm actions and a proximity-gated village shop.
+
+const SHOP_CENTER := Vector2(41 * 16 + 8, 10 * 16 + 8)
+const SHOP_INTERACTION_RADIUS: float = 80.0
 
 var status_label: Label
 var inventory_label: Label
 var message_label: Label
-var action_button: Button
-var rest_button: Button
+var shop_panel: PanelContainer
+var shop_button: Button
 
 
 func _ready() -> void:
@@ -16,10 +19,10 @@ func _ready() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 
-	var panel := PanelContainer.new()
-	panel.position = Vector2(12, 10)
-	panel.custom_minimum_size = Vector2(236, 100)
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var status_panel := PanelContainer.new()
+	status_panel.position = Vector2(12, 10)
+	status_panel.custom_minimum_size = Vector2(236, 100)
+	status_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var panel_style := StyleBoxFlat.new()
 	panel_style.bg_color = Color(0.12, 0.19, 0.14, 0.91)
 	panel_style.border_color = Color(0.77, 0.72, 0.55, 0.88)
@@ -29,12 +32,12 @@ func _ready() -> void:
 	panel_style.content_margin_right = 10
 	panel_style.content_margin_top = 7
 	panel_style.content_margin_bottom = 7
-	panel.add_theme_stylebox_override("panel", panel_style)
-	root.add_child(panel)
+	status_panel.add_theme_stylebox_override("panel", panel_style)
+	root.add_child(status_panel)
 
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 2)
-	panel.add_child(stack)
+	status_panel.add_child(stack)
 
 	var title := Label.new()
 	title.text = "HARVEST HAVEN"
@@ -58,10 +61,14 @@ func _ready() -> void:
 	message_label.text = "Explore your farm."
 	stack.add_child(message_label)
 
-	action_button = _make_button("ACTION", Vector2(-132, -68), Vector2(-16, -16), root)
-	rest_button = _make_button("SLEEP", Vector2(-248, -68), Vector2(-144, -16), root)
+	var action_button := _make_button("ACTION", Vector2(-132, -68), Vector2(-16, -16), root)
+	var rest_button := _make_button("SLEEP", Vector2(-248, -68), Vector2(-144, -16), root)
+	shop_button = _make_button("SHOP", Vector2(-132, -124), Vector2(-16, -72), root)
 	action_button.pressed.connect(_on_action_pressed)
 	rest_button.pressed.connect(_on_rest_pressed)
+	shop_button.pressed.connect(_on_shop_pressed)
+
+	_build_shop_panel(root)
 
 	var events := get_node_or_null("/root/EventBus")
 	if events != null:
@@ -78,7 +85,71 @@ func _ready() -> void:
 	if farming != null:
 		farming.connect("action_result", _on_action_result)
 
+	var economy := get_node_or_null("/root/EconomySystem")
+	if economy != null:
+		economy.connect("transaction_completed", _on_shop_message)
+		economy.connect("transaction_failed", _on_shop_message)
+
 	_refresh()
+
+
+func _build_shop_panel(root: Control) -> void:
+	shop_panel = PanelContainer.new()
+	shop_panel.name = "ShopPanel"
+	shop_panel.position = Vector2(396, 80)
+	shop_panel.custom_minimum_size = Vector2(232, 214)
+	shop_panel.visible = false
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.12, 0.18, 0.14, 0.97)
+	style.border_color = Color(0.88, 0.78, 0.55, 0.98)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(8)
+	style.content_margin_left = 10
+	style.content_margin_right = 10
+	style.content_margin_top = 8
+	style.content_margin_bottom = 8
+	shop_panel.add_theme_stylebox_override("panel", style)
+	root.add_child(shop_panel)
+
+	var layout := VBoxContainer.new()
+	layout.name = "ShopLayout"
+	layout.add_theme_constant_override("separation", 5)
+	shop_panel.add_child(layout)
+
+	var title := Label.new()
+	title.text = "MABEL'S VILLAGE SHOP"
+	title.add_theme_color_override("font_color", Color(0.96, 0.86, 0.64))
+	title.add_theme_font_size_override("font_size", 13)
+	layout.add_child(title)
+
+	var buy_seed := _make_panel_button("Buy turnip seed  ·  5c", layout, "BuySeed")
+	var sell_turnip := _make_panel_button("Sell turnip  ·  15c", layout, "SellTurnip")
+	var sell_wood := _make_panel_button("Sell wood  ·  4c", layout, "SellWood")
+	var sell_stone := _make_panel_button("Sell stone  ·  3c", layout, "SellStone")
+	var close := _make_panel_button("Close", layout, "CloseShop")
+
+	buy_seed.pressed.connect(func() -> void: _run_transaction(true, "turnip_seed"))
+	sell_turnip.pressed.connect(func() -> void: _run_transaction(false, "turnip"))
+	sell_wood.pressed.connect(func() -> void: _run_transaction(false, "wood"))
+	sell_stone.pressed.connect(func() -> void: _run_transaction(false, "stone"))
+	close.pressed.connect(func() -> void: shop_panel.hide())
+
+
+func _make_panel_button(label: String, parent: VBoxContainer, node_name: String) -> Button:
+	var button := Button.new()
+	button.name = node_name
+	button.text = label
+	button.custom_minimum_size = Vector2(0, 29)
+	button.focus_mode = Control.FOCUS_NONE
+	button.add_theme_font_size_override("font_size", 11)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.24, 0.33, 0.23, 0.97)
+	style.border_color = Color(0.71, 0.68, 0.51, 0.9)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(5)
+	button.add_theme_stylebox_override("normal", style)
+	parent.add_child(button)
+	return button
 
 
 func _make_button(label: String, top_left: Vector2, bottom_right: Vector2, parent: Control) -> Button:
@@ -118,6 +189,34 @@ func _on_rest_pressed() -> void:
 	var state := get_node_or_null("/root/GameState")
 	if state != null and state.advance_day():
 		_on_action_result("A new day begins. Watered crops have grown.")
+
+
+func _on_shop_pressed() -> void:
+	var player := get_parent().get_node_or_null("Player")
+	if player == null:
+		_on_action_result("The shop is unavailable right now.")
+		return
+	if player.global_position.distance_to(SHOP_CENTER) > SHOP_INTERACTION_RADIUS:
+		_on_action_result("Walk up to Mabel's shop in Bluebell Village.")
+		return
+	shop_panel.visible = true
+	_on_action_result("Mabel: Welcome! Take a look at my goods.")
+
+
+func _run_transaction(is_buy: bool, item_id: String) -> void:
+	var economy := get_node_or_null("/root/EconomySystem")
+	if economy == null:
+		_on_shop_message("The shop is unavailable right now.")
+		return
+	if is_buy:
+		economy.buy_item(item_id, 1)
+	else:
+		economy.sell_item(item_id, 1)
+
+
+func _on_shop_message(message: String) -> void:
+	_on_action_result(message)
+	_refresh()
 
 
 func _on_action_result(message: String) -> void:

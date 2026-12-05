@@ -42,5 +42,8 @@ jobs:
       - name: Run economy transaction tests
         run: godot --headless --path . --script res://tests/economy_smoke.gd
 
+      - name: Run shop UI integration tests
+        run: godot --headless --path . --script res://tests/shop_ui_smoke.gd
+
       - name: Run core regression tests
         run: godot --headless --path . --script res://tests/run_tests.gd
