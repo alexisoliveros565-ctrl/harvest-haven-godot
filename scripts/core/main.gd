@@ -222,7 +222,7 @@ func try_sleep() -> Dictionary:
 		return {"success": false, "message": "It is still daytime. You can sleep after 8:00 PM."}
 	if not state.call("sleep_until_morning"):
 		return {"success": false, "message": "You cannot sleep right now."}
-	_save_current_world()
+	# The day_changed listener already saves this transition exactly once.
 	return {"success": true, "message": "You slept through the night. Day %d begins at 6:00 AM." % state.day}
 
 
