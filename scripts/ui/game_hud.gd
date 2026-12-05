@@ -153,6 +153,7 @@ func _build_hotbar(root: Control) -> void:
 		row.add_child(slot)
 
 		var column := VBoxContainer.new()
+		column.name = "SlotContent"
 		column.add_theme_constant_override("separation", 0)
 		slot.add_child(column)
 

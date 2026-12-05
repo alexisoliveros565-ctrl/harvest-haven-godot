@@ -11,6 +11,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	create_timer(12.0).timeout.connect(_on_test_watchdog_timeout)
 	var packed: PackedScene = load("res://scenes/main.tscn")
 	_expect(packed != null, "main scene loads")
 	if packed == null:
@@ -47,7 +48,8 @@ func _run() -> void:
 	if hud != null:
 		_expect(hud.get_node_or_null("HUDRoot/StatusCard") != null, "redesigned status card exists")
 		_expect(hud.get_node_or_null("HUDRoot/Hotbar") != null, "inventory hotbar exists")
-		_expect(hud.get_node_or_null("HUDRoot/Hotbar/HotbarSlots/Slot_turnip_seed/Icon") != null, "hotbar seed has a real pixel icon")
+		var hotbar_seed_icon := hud.get_node_or_null("HUDRoot/Hotbar/HotbarSlots/Slot_turnip_seed/SlotContent/Icon")
+		_expect(hotbar_seed_icon != null, "hotbar seed has a real pixel icon")
 		_expect(hud.get_node_or_null("HUDRoot/BagButton") != null, "inventory bag button exists")
 		_expect(hud.get_node_or_null("HUDRoot/InventoryPanel/BagGrid") != null, "24-slot inventory grid exists")
 		hud.call("_on_bag_pressed")
@@ -88,3 +90,12 @@ func _expect(condition: bool, label: String) -> void:
 
 func _expect_equal(label: String, actual: Variant, expected: Variant) -> void:
 	_expect(actual == expected, label)
+
+
+
+func _on_test_watchdog_timeout() -> void:
+	if failed == 0:
+		failed = 1
+	push_error("Visual feedback test timed out before reaching its completion point.")
+	print("Harvest Haven visual feedback tests: %d passed, %d failed (watchdog)." % [passed, failed])
+	quit(1)
