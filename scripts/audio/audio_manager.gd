@@ -70,7 +70,7 @@ func _make_tone(
 	sample_bytes.resize(sample_count * 2)
 	for index in range(sample_count):
 		var time_ratio: float = float(index) / float(sample_count)
-		var phase: float = TAU * (
+		var phase: float = TAU * duration * (
 			start_frequency * time_ratio
 			+ (end_frequency - start_frequency) * time_ratio * time_ratio * 0.5
 		)
