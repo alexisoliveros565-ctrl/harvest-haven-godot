@@ -127,6 +127,7 @@ func _build_hotbar(root: Control) -> void:
 	root.add_child(hotbar)
 
 	var row := HBoxContainer.new()
+	row.name = "HotbarSlots"
 	row.add_theme_constant_override("separation", 3)
 	hotbar.add_child(row)
 
@@ -260,6 +261,7 @@ func _build_inventory_panel(root: Control) -> void:
 		_inventory_slot_ids.append(item_id)
 
 		var column := VBoxContainer.new()
+		column.name = "SlotContent"
 		column.add_theme_constant_override("separation", 0)
 		slot.add_child(column)
 
@@ -598,7 +600,7 @@ func _refresh_inventory_grid(inventory: Node) -> void:
 		inventory_summary_label.text = "%d / 24 slots used" % items.size()
 	for slot_index in range(_inventory_slots.size()):
 		var item_id: String = _inventory_slot_ids[slot_index]
-		var count_label := _inventory_slots[slot_index].get_node("Count") as Label
+		var count_label := _inventory_slots[slot_index].get_node("SlotContent/Count") as Label
 		if item_id.is_empty():
 			count_label.text = ""
 		else:
