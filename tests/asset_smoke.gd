@@ -25,6 +25,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	_expect(bool(ProjectSettings.get_setting("rendering/textures/vram_compression/import_etc2_astc", false)), "Android ETC2/ASTC texture import is enabled")
 	var wood_theme := load("res://pixemith_ui/pixemith_wood_theme.tres") as Theme
 	var parchment_theme := load("res://pixemith_ui/pixemith_parchment_theme.tres") as Theme
 	_expect(wood_theme != null, "CC0 wood Godot theme loads")

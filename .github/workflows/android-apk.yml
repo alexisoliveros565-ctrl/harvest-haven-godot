@@ -16,9 +16,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: harvest-haven-android-\${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   android-debug-apk:
