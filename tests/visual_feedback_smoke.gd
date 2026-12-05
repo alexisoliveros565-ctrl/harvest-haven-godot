@@ -90,6 +90,11 @@ func _run() -> void:
 		_expect(bag_circle != null and bag_circle.corner_radius_top_left == 24, "bag control uses a circular button skin")
 		var map_circle := hud.get_node("HUDRoot/MapButton").get_theme_stylebox("normal") as StyleBoxFlat
 		_expect(map_circle != null and map_circle.corner_radius_top_left == 24, "map control uses a circular button skin")
+		var shop_control := hud.get_node("HUDRoot/ShopButton") as Button
+		var shop_circle := shop_control.get_theme_stylebox("normal") as StyleBoxFlat
+		_expect(shop_control.custom_minimum_size == Vector2(56, 56) and shop_circle != null and shop_circle.corner_radius_top_left == 28, "shop touch control uses a circular 56px target")
+		_expect(hud.get_node("HUDRoot/BagButton").custom_minimum_size == Vector2(48, 48), "bag touch target remains square at 48px")
+		_expect(hud.get_node("HUDRoot/MapButton").custom_minimum_size == Vector2(48, 48), "map touch target remains square at 48px")
 		_expect(not action_button.get_global_rect().intersects(hotbar.get_global_rect()), "action button is clear of the hotbar")
 		_expect(not sleep_button.get_global_rect().intersects(hotbar.get_global_rect()), "sleep button is clear of the hotbar")
 		_expect(not hud.get_node("HUDRoot/BagButton").get_global_rect().intersects(hud.get_node("HUDRoot/MapButton").get_global_rect()), "bag and map buttons do not overlap")

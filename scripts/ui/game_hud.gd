@@ -76,9 +76,9 @@ func _ready() -> void:
 	_build_commission_panel(root)
 	_build_message_toast(root)
 
-	var action_button := _make_button("ACTION", Vector2(-120, -128), Vector2(-16, -72), root, true)
-	var rest_button := _make_button("SLEEP", Vector2(-224, -128), Vector2(-128, -72), root, false)
-	shop_button = _make_button("SHOP", Vector2(-120, -190), Vector2(-16, -134), root, false)
+	var action_button := _make_button("ACT", Vector2(-120, -132), Vector2(-64, -76), root, true)
+	var rest_button := _make_button("REST", Vector2(-188, -132), Vector2(-132, -76), root, false)
+	shop_button = _make_button("SHOP", Vector2(-120, -200), Vector2(-64, -144), root, false)
 	shop_button.name = "ShopButton"
 	action_button.name = "ActionButton"
 	action_button.pressed.connect(_on_action_pressed)
@@ -233,14 +233,15 @@ func _build_inventory_panel(root: Control) -> void:
 	bag_button.tooltip_text = "Open your inventory"
 	bag_button.anchor_left = 1.0
 	bag_button.anchor_right = 1.0
-	bag_button.offset_left = -76.0
-	bag_button.offset_top = 10.0
-	bag_button.offset_right = -12.0
-	bag_button.offset_bottom = 42.0
-	bag_button.custom_minimum_size = Vector2(64.0, 32.0)
+	bag_button.offset_left = -56.0
+	bag_button.offset_top = 8.0
+	bag_button.offset_right = -8.0
+	bag_button.offset_bottom = 56.0
+	bag_button.custom_minimum_size = Vector2(48.0, 48.0)
 	bag_button.focus_mode = Control.FOCUS_NONE
 	bag_button.add_theme_font_size_override("font_size", 10)
-	_apply_button_style(bag_button, Color(0.20, 0.31, 0.22), PANEL_BORDER, Color(0.29, 0.41, 0.27))
+	_apply_circular_button_style(bag_button, Color(0.20, 0.31, 0.22), PANEL_BORDER, Color(0.29, 0.41, 0.27), 48.0)
+	bag_button.add_theme_font_size_override("font_size", 8)
 	bag_button.pressed.connect(_on_bag_pressed)
 	root.add_child(bag_button)
 
@@ -250,14 +251,15 @@ func _build_inventory_panel(root: Control) -> void:
 	map_button.tooltip_text = "View discovered places"
 	map_button.anchor_left = 1.0
 	map_button.anchor_right = 1.0
-	map_button.offset_left = -148.0
-	map_button.offset_top = 10.0
-	map_button.offset_right = -82.0
-	map_button.offset_bottom = 42.0
-	map_button.custom_minimum_size = Vector2(66.0, 32.0)
+	map_button.offset_left = -108.0
+	map_button.offset_top = 8.0
+	map_button.offset_right = -60.0
+	map_button.offset_bottom = 56.0
+	map_button.custom_minimum_size = Vector2(48.0, 48.0)
 	map_button.focus_mode = Control.FOCUS_NONE
 	map_button.add_theme_font_size_override("font_size", 10)
-	_apply_button_style(map_button, Color(0.20, 0.31, 0.22), PANEL_BORDER, Color(0.29, 0.41, 0.27))
+	_apply_circular_button_style(map_button, Color(0.20, 0.31, 0.22), PANEL_BORDER, Color(0.29, 0.41, 0.27), 48.0)
+	map_button.add_theme_font_size_override("font_size", 8)
 	map_button.pressed.connect(_on_map_pressed)
 	root.add_child(map_button)
 
@@ -290,10 +292,10 @@ func _build_inventory_panel(root: Control) -> void:
 	var close := Button.new()
 	close.name = "BagClose"
 	close.text = "X"
-	close.custom_minimum_size = Vector2(24.0, 20.0)
+	close.custom_minimum_size = Vector2(28.0, 28.0)
 	close.focus_mode = Control.FOCUS_NONE
-	close.add_theme_font_size_override("font_size", 9)
-	_apply_button_style(close, Color(0.20, 0.31, 0.22), PANEL_BORDER, Color(0.29, 0.41, 0.27))
+	close.add_theme_font_size_override("font_size", 11)
+	_apply_circular_button_style(close, Color(0.20, 0.31, 0.22), PANEL_BORDER, Color(0.29, 0.41, 0.27), 28.0)
 	close.pressed.connect(func() -> void:
 		_close_modal(inventory_panel)
 	)
@@ -390,10 +392,10 @@ func _build_world_map_panel(root: Control) -> void:
 	var close := Button.new()
 	close.name = "MapClose"
 	close.text = "X"
-	close.custom_minimum_size = Vector2(24, 21)
+	close.custom_minimum_size = Vector2(28, 28)
 	close.focus_mode = Control.FOCUS_NONE
-	close.add_theme_font_size_override("font_size", 9)
-	_apply_button_style(close, Color(0.20, 0.31, 0.22), PANEL_BORDER, Color(0.29, 0.41, 0.27))
+	close.add_theme_font_size_override("font_size", 11)
+	_apply_circular_button_style(close, Color(0.20, 0.31, 0.22), PANEL_BORDER, Color(0.29, 0.41, 0.27), 28.0)
 	close.pressed.connect(func() -> void:
 		_close_modal(map_panel)
 	)
@@ -946,8 +948,10 @@ func _build_shop_panel(root: Control) -> void:
 	header.add_child(shop_currency_label)
 
 	shop_close_button = _make_panel_button("X", header, "ShopClose")
-	shop_close_button.custom_minimum_size = Vector2(26, 24)
+	shop_close_button.custom_minimum_size = Vector2(34, 34)
 	shop_close_button.tooltip_text = "Close shop"
+	shop_close_button.add_theme_font_size_override("font_size", 15)
+	_apply_circular_button_style(shop_close_button, Color("#8b4a3b"), Color("#e1b778"), Color("#a95a45"), 34.0)
 	shop_close_button.pressed.connect(func() -> void:
 		_close_modal(shop_panel)
 	)
@@ -1119,9 +1123,10 @@ func _make_button(
 	button.offset_right = bottom_right.x
 	button.offset_bottom = bottom_right.y
 	button.add_theme_font_size_override("font_size", 12 if is_primary else 10)
-	button.custom_minimum_size = Vector2(92.0, 48.0)
+	button.custom_minimum_size = Vector2(56.0, 56.0)
 	var fill := Color(0.25, 0.38, 0.24) if is_primary else Color(0.17, 0.27, 0.19)
-	_apply_button_style(button, fill, PANEL_BORDER, Color(0.34, 0.47, 0.29))
+	_apply_circular_button_style(button, fill, PANEL_BORDER, Color(0.34, 0.47, 0.29), 56.0)
+	button.add_theme_font_size_override("font_size", 8)
 	parent.add_child(button)
 	return button
 
