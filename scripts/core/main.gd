@@ -7,6 +7,7 @@ const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 const JOYSTICK_SCRIPT: Script = preload("res://scripts/ui/virtual_joystick.gd")
 const HUD_SCRIPT: Script = preload("res://scripts/ui/game_hud.gd")
 const INTERIOR_SCRIPT: Script = preload("res://scripts/world/farmhouse_interior.gd")
+const ZONE_WORLD_SCRIPT: Script = preload("res://scripts/world/zone_world.gd")
 
 const HOUSE_DOOR_POSITION := Vector2(160.0, 234.0)
 const HOUSE_EXIT_POSITION := Vector2(160.0, 268.0)
@@ -22,6 +23,8 @@ var _touch_controls: CanvasLayer
 var _interior: Node2D
 var _inside_house: bool = false
 var _house_entry_cooldown: float = 0.0
+var _zone_transition_cooldown: float = 0.0
+var _current_zone_id: String = "harvest_farm"
 
 
 func _ready() -> void:
@@ -68,21 +71,105 @@ func _ready() -> void:
 		events.connect("day_changed", _on_day_changed)
 
 	var manager := get_node_or_null("/root/WorldManager")
+	if manager != null:
+		manager.mark_zone_discovered("harvest_farm")
+	if _hud != null:
+		_hud.call("set_current_location", _current_zone_id)
 	print("Harvest Haven farm loaded: %s" % (str(manager.current_world_name) if manager != null else ""))
 
 
 
 func _process(delta: float) -> void:
 	_house_entry_cooldown = maxf(0.0, _house_entry_cooldown - delta)
+	_zone_transition_cooldown = maxf(0.0, _zone_transition_cooldown - delta)
 	if _player == null:
 		return
 	if _inside_house:
 		var exit_world_position := INTERIOR_ORIGIN + INTERIOR_EXIT_POINT
 		if _player.global_position.distance_to(exit_world_position) <= 22.0:
 			_exit_farmhouse()
-	elif _house_entry_cooldown <= 0.0:
+		return
+
+	if _current_zone_id == "harvest_farm" and _house_entry_cooldown <= 0.0:
 		if _player.global_position.distance_to(HOUSE_DOOR_POSITION) <= HOUSE_INTERACTION_RADIUS:
 			_enter_farmhouse()
+			return
+
+	if _zone_transition_cooldown <= 0.0:
+		_check_zone_exits()
+
+
+
+func get_current_zone_id() -> String:
+	return _current_zone_id
+
+
+func _check_zone_exits() -> void:
+	var position := _player.global_position
+	match _current_zone_id:
+		"harvest_farm":
+			if position.distance_to(Vector2(872, 312)) <= 20.0:
+				_travel_to_zone("bluebell_village", Vector2(56, 392))
+		"bluebell_village":
+			if position.distance_to(Vector2(24, 392)) <= 20.0:
+				_travel_to_zone("harvest_farm", Vector2(840, 312))
+			elif position.distance_to(Vector2(1128, 392)) <= 20.0:
+				_travel_to_zone("whispering_woods", Vector2(56, 392))
+		"whispering_woods":
+			if position.distance_to(Vector2(24, 392)) <= 20.0:
+				_travel_to_zone("bluebell_village", Vector2(1096, 392))
+			elif position.distance_to(Vector2(1128, 392)) <= 20.0:
+				_travel_to_zone("bluebell_lake", Vector2(56, 392))
+			elif position.distance_to(Vector2(568, 744)) <= 20.0:
+				_travel_to_zone("stonefall_mine", Vector2(568, 56))
+		"bluebell_lake":
+			if position.distance_to(Vector2(24, 392)) <= 20.0:
+				_travel_to_zone("whispering_woods", Vector2(1096, 392))
+		"stonefall_mine":
+			if position.distance_to(Vector2(568, 24)) <= 20.0:
+				_travel_to_zone("whispering_woods", Vector2(568, 712))
+
+
+func _travel_to_zone(target_zone: String, arrival_position: Vector2) -> void:
+	if _player == null or target_zone == _current_zone_id:
+		return
+	var manager := get_node_or_null("/root/WorldManager")
+	if manager == null or not manager.get_zone_ids().has(target_zone):
+		return
+
+	_save_current_world()
+	manager.mark_zone_discovered(target_zone)
+	var previous_world := _world
+	if previous_world != null:
+		remove_child(previous_world)
+		previous_world.queue_free()
+
+	if target_zone == "harvest_farm":
+		_world = WORLD_SCENE.instantiate() as Node2D
+		_world.name = "HarvestFarmWorld"
+	else:
+		_world = Node2D.new()
+		_world.name = "Zone_" + target_zone
+		_world.set_script(ZONE_WORLD_SCRIPT)
+		_world.set("zone_id", target_zone)
+		_world.set("world_seed", int(manager.current_world_seed))
+	add_child(_world)
+
+	_current_zone_id = target_zone
+	_player.global_position = arrival_position
+	_zone_transition_cooldown = 1.5
+	_house_entry_cooldown = 1.5
+	_snap_player_camera()
+	if _hud != null:
+		_hud.call("set_current_location", _current_zone_id)
+		_hud.call("_on_action_result", "Arrived at %s." % manager.get_zone_name(_current_zone_id))
+	_play_transition_sound()
+
+
+func _play_transition_sound() -> void:
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null and audio.has_method("play_sfx"):
+		audio.call("play_sfx", "ui")
 
 
 func _notification(what: int) -> void:

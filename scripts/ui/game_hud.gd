@@ -5,6 +5,7 @@ extends CanvasLayer
 const ITEM_ICON_SCRIPT: Script = preload("res://scripts/ui/pixel_item_icon.gd")
 const WOOD_THEME: Theme = preload("res://pixemith_ui/pixemith_wood_theme.tres")
 const PARCHMENT_THEME: Theme = preload("res://pixemith_ui/pixemith_parchment_theme.tres")
+const WORLD_MAP_SCRIPT: Script = preload("res://scripts/ui/world_map_view.gd")
 
 const SHOP_CENTER := Vector2(41 * 16 + 8, 10 * 16 + 8)
 const SHOP_INTERACTION_RADIUS: float = 80.0
@@ -23,6 +24,10 @@ var energy_bar: ProgressBar
 var shop_panel: PanelContainer
 var shop_button: Button
 var bag_button: Button
+var map_button: Button
+var map_panel: PanelContainer
+var map_view: Control
+var location_label: Label
 var inventory_panel: PanelContainer
 var inventory_summary_label: Label
 var _inventory_slots: Array[PanelContainer] = []
@@ -43,6 +48,7 @@ func _ready() -> void:
 	_build_location_tag(root)
 	_build_hotbar(root)
 	_build_inventory_panel(root)
+	_build_world_map_panel(root)
 	_build_message_toast(root)
 
 	var action_button := _make_button("ACTION", Vector2(-120, -64), Vector2(-16, -8), root, true)
@@ -123,7 +129,8 @@ func _build_location_tag(root: Control) -> void:
 	location_panel.add_theme_stylebox_override("panel", _panel_style(PANEL_MID, PANEL_BORDER))
 	root.add_child(location_panel)
 
-	var location_label := Label.new()
+	location_label = Label.new()
+	location_label.name = "LocationName"
 	location_label.text = "HARVEST FARM"
 	location_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	location_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -209,6 +216,23 @@ func _build_inventory_panel(root: Control) -> void:
 	_apply_button_style(bag_button, Color(0.20, 0.31, 0.22), PANEL_BORDER, Color(0.29, 0.41, 0.27))
 	bag_button.pressed.connect(_on_bag_pressed)
 	root.add_child(bag_button)
+
+	map_button = Button.new()
+	map_button.name = "MapButton"
+	map_button.text = "MAP"
+	map_button.tooltip_text = "View discovered places"
+	map_button.anchor_left = 1.0
+	map_button.anchor_right = 1.0
+	map_button.offset_left = -148.0
+	map_button.offset_top = 10.0
+	map_button.offset_right = -82.0
+	map_button.offset_bottom = 42.0
+	map_button.custom_minimum_size = Vector2(66.0, 32.0)
+	map_button.focus_mode = Control.FOCUS_NONE
+	map_button.add_theme_font_size_override("font_size", 10)
+	_apply_button_style(map_button, Color(0.20, 0.31, 0.22), PANEL_BORDER, Color(0.29, 0.41, 0.27))
+	map_button.pressed.connect(_on_map_pressed)
+	root.add_child(map_button)
 
 	inventory_panel = PanelContainer.new()
 	inventory_panel.name = "InventoryPanel"
@@ -306,6 +330,85 @@ func _build_inventory_panel(root: Control) -> void:
 		count_label.add_theme_font_size_override("font_size", 8)
 		count_label.add_theme_color_override("font_color", TEXT_MAIN)
 		column.add_child(count_label)
+
+
+
+func _build_world_map_panel(root: Control) -> void:
+	map_panel = PanelContainer.new()
+	map_panel.name = "WorldMapPanel"
+	map_panel.position = Vector2(160.0, 64.0)
+	map_panel.size = Vector2(320.0, 228.0)
+	map_panel.visible = false
+	map_panel.theme = PARCHMENT_THEME
+	root.add_child(map_panel)
+
+	var layout := VBoxContainer.new()
+	layout.name = "MapLayout"
+	layout.add_theme_constant_override("separation", 4)
+	map_panel.add_child(layout)
+
+	var header := HBoxContainer.new()
+	layout.add_child(header)
+	var title := Label.new()
+	title.name = "MapTitle"
+	title.text = "THE BLUEBELL VALLEY"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_color_override("font_color", TEXT_GOLD)
+	title.add_theme_font_size_override("font_size", 12)
+	header.add_child(title)
+
+	var close := Button.new()
+	close.name = "MapClose"
+	close.text = "X"
+	close.custom_minimum_size = Vector2(24, 21)
+	close.focus_mode = Control.FOCUS_NONE
+	close.add_theme_font_size_override("font_size", 9)
+	_apply_button_style(close, Color(0.20, 0.31, 0.22), PANEL_BORDER, Color(0.29, 0.41, 0.27))
+	close.pressed.connect(func() -> void:
+		_play_sound("ui")
+		map_panel.hide()
+	)
+	header.add_child(close)
+
+	map_view = Control.new()
+	map_view.name = "WorldMapView"
+	map_view.set_script(WORLD_MAP_SCRIPT)
+	map_view.custom_minimum_size = Vector2(292, 174)
+	map_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	layout.add_child(map_view)
+	var manager := get_node_or_null("/root/WorldManager")
+	if manager != null:
+		map_view.call("set_map_data", manager.get_discovered_zones(), "harvest_farm")
+
+
+func _on_map_pressed() -> void:
+	_play_sound("ui")
+	if map_panel == null:
+		return
+	if map_panel.visible:
+		map_panel.hide()
+		return
+	if inventory_panel != null:
+		inventory_panel.hide()
+	if shop_panel != null:
+		shop_panel.hide()
+	var manager := get_node_or_null("/root/WorldManager")
+	var zone_id := "harvest_farm"
+	var game := get_parent()
+	if game != null and game.has_method("get_current_zone_id"):
+		zone_id = str(game.call("get_current_zone_id"))
+	if manager != null and map_view != null:
+		map_view.call("set_map_data", manager.get_discovered_zones(), zone_id)
+	map_panel.show()
+
+
+func set_current_location(zone_id: String) -> void:
+	var manager := get_node_or_null("/root/WorldManager")
+	var display_name: String = manager.get_zone_name(zone_id) if manager != null else zone_id.replace("_", " ").capitalize()
+	if location_label != null:
+		location_label.text = display_name.to_upper()
+	if map_panel != null and map_panel.visible and manager != null and map_view != null:
+		map_view.call("set_map_data", manager.get_discovered_zones(), zone_id)
 
 
 func _short_item_name(item_id: String) -> String:

@@ -7,6 +7,14 @@ const WORLDS_ROOT: String = "user://worlds"
 const LEGACY_SAVE_PATH: String = "user://harvest_haven_save.json"
 const WORLD_FORMAT_VERSION: int = 1
 
+const ZONE_IDS: Array[String] = [
+	"harvest_farm",
+	"bluebell_village",
+	"whispering_woods",
+	"bluebell_lake",
+	"stonefall_mine"
+]
+
 var current_world_id: String = ""
 var current_world_name: String = ""
 var current_world_seed: int = 20261205
@@ -82,7 +90,8 @@ func create_world(world_name: String, seed_value: int = 0) -> String:
 		"name": clean_name,
 		"seed": chosen_seed,
 		"created_unix": int(Time.get_unix_time_from_system()),
-		"last_played_unix": int(Time.get_unix_time_from_system())
+		"last_played_unix": int(Time.get_unix_time_from_system()),
+		"discovered_zones": ["harvest_farm"]
 	}
 	if not _write_world_metadata(world_id, metadata):
 		return ""
@@ -125,6 +134,56 @@ func get_current_world_data() -> Dictionary:
 	return _read_world_metadata(current_world_id)
 
 
+
+func get_zone_ids() -> Array[String]:
+	return ZONE_IDS.duplicate()
+
+
+func get_zone_name(zone_id: String) -> String:
+	match zone_id:
+		"harvest_farm":
+			return "Harvest Farm"
+		"bluebell_village":
+			return "Bluebell Village"
+		"whispering_woods":
+			return "Whispering Woods"
+		"bluebell_lake":
+			return "Bluebell Lake"
+		"stonefall_mine":
+			return "Stonefall Mine"
+		_:
+			return "Unknown Area"
+
+
+func get_discovered_zones() -> Array[String]:
+	var result: Array[String] = ["harvest_farm"]
+	var metadata := get_current_world_data()
+	var saved: Variant = metadata.get("discovered_zones", ["harvest_farm"])
+	if typeof(saved) == TYPE_ARRAY:
+		for value in saved:
+			var zone_id := str(value)
+			if ZONE_IDS.has(zone_id) and not result.has(zone_id):
+				result.append(zone_id)
+	return result
+
+
+func is_zone_discovered(zone_id: String) -> bool:
+	return get_discovered_zones().has(zone_id)
+
+
+func mark_zone_discovered(zone_id: String) -> bool:
+	if not ZONE_IDS.has(zone_id) or current_world_id.is_empty():
+		return false
+	var metadata := get_current_world_data()
+	if metadata.is_empty():
+		return false
+	var discoveries := get_discovered_zones()
+	if not discoveries.has(zone_id):
+		discoveries.append(zone_id)
+	metadata["discovered_zones"] = discoveries
+	return _write_world_metadata(current_world_id, metadata)
+
+
 func _migrate_legacy_save() -> void:
 	if not FileAccess.file_exists(LEGACY_SAVE_PATH):
 		return
@@ -142,7 +201,8 @@ func _migrate_legacy_save() -> void:
 		"seed": 20261205,
 		"created_unix": int(Time.get_unix_time_from_system()),
 		"last_played_unix": int(Time.get_unix_time_from_system()),
-		"legacy_save": true
+		"legacy_save": true,
+		"discovered_zones": ["harvest_farm"]
 	}
 	_write_world_metadata("legacy_farm", metadata)
 
