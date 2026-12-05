@@ -9,6 +9,7 @@ const WOOD_THEME: Theme = preload("res://pixemith_ui/pixemith_wood_theme.tres")
 const PARCHMENT_THEME: Theme = preload("res://pixemith_ui/pixemith_parchment_theme.tres")
 const WORLD_MAP_SCRIPT: Script = preload("res://scripts/ui/world_map_view.gd")
 
+const SHOP_CENTER := Vector2(41 * 16 + 8, 10 * 16 + 8)
 const SHOP_INTERACTION_RADIUS: float = 80.0
 const PANEL_DARK := Color(0.09, 0.15, 0.11, 0.96)
 const PANEL_MID := Color(0.16, 0.25, 0.17, 0.98)
@@ -23,6 +24,15 @@ var clock_weather_label: Label
 var message_label: Label
 var energy_bar: ProgressBar
 var shop_panel: PanelContainer
+var commission_panel: PanelContainer
+var commission_day_label: Label
+var commission_order_title: Label
+var commission_description: Label
+var commission_progress_label: Label
+var commission_reward_label: Label
+var commission_status_label: Label
+var commission_item_icon: Control
+var commission_turn_in_button: Button
 var modal_scrim: ColorRect
 var shop_currency_label: Label
 var shop_close_button: Button
@@ -50,7 +60,6 @@ var _message_tween: Tween
 
 
 func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_ALWAYS
 	var root := Control.new()
 	root.name = "HUDRoot"
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -64,11 +73,12 @@ func _ready() -> void:
 	_build_inventory_panel(root)
 	_build_world_map_panel(root)
 	_build_npc_dialogue_panel(root)
+	_build_commission_panel(root)
 	_build_message_toast(root)
 
-	var action_button := _make_button("ACT", Vector2(-120, -132), Vector2(-64, -76), root, true)
-	var rest_button := _make_button("REST", Vector2(-188, -132), Vector2(-132, -76), root, false)
-	shop_button = _make_button("SHOP", Vector2(-120, -200), Vector2(-64, -144), root, false)
+	var action_button := _make_button("ACTION", Vector2(-120, -128), Vector2(-16, -72), root, true)
+	var rest_button := _make_button("SLEEP", Vector2(-224, -128), Vector2(-128, -72), root, false)
+	shop_button = _make_button("SHOP", Vector2(-120, -190), Vector2(-16, -134), root, false)
 	shop_button.name = "ShopButton"
 	action_button.name = "ActionButton"
 	action_button.pressed.connect(_on_action_pressed)
@@ -223,15 +233,14 @@ func _build_inventory_panel(root: Control) -> void:
 	bag_button.tooltip_text = "Open your inventory"
 	bag_button.anchor_left = 1.0
 	bag_button.anchor_right = 1.0
-	bag_button.offset_left = -56.0
-	bag_button.offset_top = 8.0
-	bag_button.offset_right = -8.0
-	bag_button.offset_bottom = 56.0
-	bag_button.custom_minimum_size = Vector2(48.0, 48.0)
+	bag_button.offset_left = -76.0
+	bag_button.offset_top = 10.0
+	bag_button.offset_right = -12.0
+	bag_button.offset_bottom = 42.0
+	bag_button.custom_minimum_size = Vector2(64.0, 32.0)
 	bag_button.focus_mode = Control.FOCUS_NONE
 	bag_button.add_theme_font_size_override("font_size", 10)
-	_apply_circular_button_style(bag_button, Color(0.20, 0.31, 0.22), PANEL_BORDER, Color(0.29, 0.41, 0.27), 48.0)
-	bag_button.add_theme_font_size_override("font_size", 8)
+	_apply_button_style(bag_button, Color(0.20, 0.31, 0.22), PANEL_BORDER, Color(0.29, 0.41, 0.27))
 	bag_button.pressed.connect(_on_bag_pressed)
 	root.add_child(bag_button)
 
@@ -241,15 +250,14 @@ func _build_inventory_panel(root: Control) -> void:
 	map_button.tooltip_text = "View discovered places"
 	map_button.anchor_left = 1.0
 	map_button.anchor_right = 1.0
-	map_button.offset_left = -108.0
-	map_button.offset_top = 8.0
-	map_button.offset_right = -60.0
-	map_button.offset_bottom = 56.0
-	map_button.custom_minimum_size = Vector2(48.0, 48.0)
+	map_button.offset_left = -148.0
+	map_button.offset_top = 10.0
+	map_button.offset_right = -82.0
+	map_button.offset_bottom = 42.0
+	map_button.custom_minimum_size = Vector2(66.0, 32.0)
 	map_button.focus_mode = Control.FOCUS_NONE
 	map_button.add_theme_font_size_override("font_size", 10)
-	_apply_circular_button_style(map_button, Color(0.20, 0.31, 0.22), PANEL_BORDER, Color(0.29, 0.41, 0.27), 48.0)
-	map_button.add_theme_font_size_override("font_size", 8)
+	_apply_button_style(map_button, Color(0.20, 0.31, 0.22), PANEL_BORDER, Color(0.29, 0.41, 0.27))
 	map_button.pressed.connect(_on_map_pressed)
 	root.add_child(map_button)
 
@@ -514,6 +522,9 @@ func show_npc_dialogue(npc_id: String, display_name: String, message: String, ha
 		shop_panel.hide()
 	if map_panel != null:
 		map_panel.hide()
+	if commission_panel != null and commission_panel.visible:
+		commission_panel.hide()
+		_refresh_modal_state()
 	if npc_dialogue_panel != null:
 		npc_dialogue_panel.show()
 	_play_sound("ui")
@@ -541,7 +552,7 @@ func open_shop_for_npc(npc_id: String) -> void:
 	if map_panel != null:
 		map_panel.hide()
 	if shop_title_label != null:
-		shop_title_label.text = "MABEL'S MARKET" if npc_id == "Mabel" else "BLUEBELL MARKET"
+		shop_title_label.text = "MABEL'S MARKET" if npc_id == "Mabel" else "VILLAGE MARKET"
 	_open_modal(shop_panel)
 
 
@@ -552,7 +563,6 @@ func _build_modal_scrim(root: Control) -> void:
 	modal_scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	modal_scrim.color = Color(0.035, 0.050, 0.040, 0.72)
 	modal_scrim.mouse_filter = Control.MOUSE_FILTER_STOP
-	modal_scrim.gui_input.connect(_on_modal_scrim_gui_input)
 	modal_scrim.z_index = 10
 	modal_scrim.visible = false
 	root.add_child(modal_scrim)
@@ -563,6 +573,7 @@ func _refresh_modal_state() -> void:
 		(inventory_panel != null and inventory_panel.visible)
 		or (map_panel != null and map_panel.visible)
 		or (shop_panel != null and shop_panel.visible)
+		or (commission_panel != null and commission_panel.visible)
 	)
 	if modal_scrim != null:
 		modal_scrim.visible = modal_open
@@ -575,7 +586,7 @@ func _open_modal(panel: PanelContainer) -> void:
 	if panel == null:
 		return
 	hide_npc_dialogue()
-	for other in [inventory_panel, map_panel, shop_panel]:
+	for other in [inventory_panel, map_panel, shop_panel, commission_panel]:
 		if other != null and other != panel:
 			other.hide()
 	panel.show()
@@ -592,7 +603,7 @@ func _close_modal(panel: PanelContainer) -> void:
 
 
 func _close_active_overlay() -> bool:
-	for panel in [shop_panel, inventory_panel, map_panel]:
+	for panel in [shop_panel, inventory_panel, map_panel, commission_panel]:
 		if panel != null and panel.visible:
 			_close_modal(panel)
 			return true
@@ -604,13 +615,199 @@ func _close_active_overlay() -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _is_cancel_event(event) and _close_active_overlay():
-		get_viewport().set_input_as_handled()
+	if event.is_action_pressed("ui_cancel") or (
+		event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE
+	):
+		if _close_active_overlay():
+			get_viewport().set_input_as_handled()
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		_close_active_overlay()
+
+
+func _build_commission_panel(root: Control) -> void:
+	commission_panel = PanelContainer.new()
+	commission_panel.name = "CommissionPanel"
+	commission_panel.position = Vector2(132.0, 62.0)
+	commission_panel.size = Vector2(376.0, 236.0)
+	commission_panel.z_index = 22
+	commission_panel.visible = false
+	commission_panel.theme = PARCHMENT_THEME
+	commission_panel.add_theme_stylebox_override("panel", _panel_style(Color("#e5d3ad"), Color("#8e6846")))
+	root.add_child(commission_panel)
+
+	var layout := VBoxContainer.new()
+	layout.name = "CommissionLayout"
+	layout.add_theme_constant_override("separation", 5)
+	commission_panel.add_child(layout)
+
+	var header := HBoxContainer.new()
+	header.name = "CommissionHeader"
+	header.add_theme_constant_override("separation", 6)
+	layout.add_child(header)
+	var title := Label.new()
+	title.text = "BLUEBELL REQUEST BOARD"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_color_override("font_color", Color("#805536"))
+	title.add_theme_font_size_override("font_size", 13)
+	header.add_child(title)
+	var close := _make_panel_button("X", header, "CommissionClose")
+	close.custom_minimum_size = Vector2(32, 32)
+	close.add_theme_font_size_override("font_size", 13)
+	_apply_circular_button_style(close, Color("#8b4a3b"), Color("#9b714c"), Color("#a95a45"), 32.0)
+	close.pressed.connect(func() -> void:
+		_close_modal(commission_panel)
+	)
+
+	commission_day_label = Label.new()
+	commission_day_label.name = "CommissionDay"
+	commission_day_label.text = "DAY 01  ·  TODAY'S REQUEST"
+	commission_day_label.add_theme_color_override("font_color", Color("#8a714f"))
+	commission_day_label.add_theme_font_size_override("font_size", 8)
+	layout.add_child(commission_day_label)
+	var rule := ColorRect.new()
+	rule.color = Color("#b79769")
+	rule.custom_minimum_size = Vector2(0, 2)
+	layout.add_child(rule)
+
+	var order_card := PanelContainer.new()
+	order_card.name = "OrderCard"
+	order_card.custom_minimum_size = Vector2(0, 86)
+	order_card.add_theme_stylebox_override("panel", _panel_style(Color("#f1e4c6"), Color("#c3a77b")))
+	layout.add_child(order_card)
+	var card_row := HBoxContainer.new()
+	card_row.name = "OrderRow"
+	card_row.add_theme_constant_override("separation", 10)
+	order_card.add_child(card_row)
+	var icon_holder := CenterContainer.new()
+	icon_holder.custom_minimum_size = Vector2(66, 68)
+	card_row.add_child(icon_holder)
+	var icon_script: Script = preload("res://scripts/ui/pixel_item_icon.gd")
+	commission_item_icon = Control.new()
+	commission_item_icon.name = "CommissionItemIcon"
+	commission_item_icon.set_script(icon_script)
+	commission_item_icon.set("item_id", "wood")
+	commission_item_icon.set("render_scale", 2.0)
+	commission_item_icon.custom_minimum_size = Vector2(52, 52)
+	commission_item_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon_holder.add_child(commission_item_icon)
+
+	var copy := VBoxContainer.new()
+	copy.name = "OrderCopy"
+	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	copy.add_theme_constant_override("separation", 3)
+	card_row.add_child(copy)
+	commission_order_title = Label.new()
+	commission_order_title.name = "OrderTitle"
+	commission_order_title.text = "A Stack of Firewood"
+	commission_order_title.add_theme_color_override("font_color", Color("#68482f"))
+	commission_order_title.add_theme_font_size_override("font_size", 12)
+	copy.add_child(commission_order_title)
+	commission_description = Label.new()
+	commission_description.name = "OrderDescription"
+	commission_description.text = "The tavern needs dry timber before tonight's supper rush."
+	commission_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	commission_description.add_theme_color_override("font_color", Color("#725c43"))
+	commission_description.add_theme_font_size_override("font_size", 8)
+	copy.add_child(commission_description)
+
+	var info_row := HBoxContainer.new()
+	info_row.name = "CommissionInfo"
+	info_row.add_theme_constant_override("separation", 8)
+	layout.add_child(info_row)
+	commission_progress_label = Label.new()
+	commission_progress_label.name = "CommissionProgress"
+	commission_progress_label.text = "IN YOUR BAG  0 / 4"
+	commission_progress_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	commission_progress_label.add_theme_color_override("font_color", Color("#66503a"))
+	commission_progress_label.add_theme_font_size_override("font_size", 9)
+	info_row.add_child(commission_progress_label)
+	commission_reward_label = Label.new()
+	commission_reward_label.name = "CommissionReward"
+	commission_reward_label.text = "REWARD 40G"
+	commission_reward_label.add_theme_color_override("font_color", Color("#8c642d"))
+	commission_reward_label.add_theme_font_size_override("font_size", 10)
+	info_row.add_child(commission_reward_label)
+
+	commission_status_label = Label.new()
+	commission_status_label.name = "CommissionStatus"
+	commission_status_label.text = "Bring the requested goods back to this board."
+	commission_status_label.add_theme_color_override("font_color", Color("#806b4e"))
+	commission_status_label.add_theme_font_size_override("font_size", 8)
+	layout.add_child(commission_status_label)
+	var footer := HBoxContainer.new()
+	footer.name = "CommissionFooter"
+	footer.add_theme_constant_override("separation", 8)
+	layout.add_child(footer)
+	var note := Label.new()
+	note.text = "One request each day"
+	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	note.add_theme_color_override("font_color", Color("#897456"))
+	note.add_theme_font_size_override("font_size", 8)
+	footer.add_child(note)
+	commission_turn_in_button = _make_panel_button("DELIVER ORDER", footer, "CommissionTurnIn")
+	commission_turn_in_button.custom_minimum_size = Vector2(128, 32)
+	commission_turn_in_button.add_theme_font_size_override("font_size", 9)
+	commission_turn_in_button.pressed.connect(_on_commission_turn_in_pressed)
+	_refresh_commission_board()
+
+
+func open_daily_order_board() -> void:
+	if commission_panel == null:
+		return
+	_refresh_commission_board()
+	_open_modal(commission_panel)
+
+
+func _refresh_commission_board() -> void:
+	if commission_panel == null:
+		return
+	var system := get_node_or_null("/root/CommissionSystem")
+	if system == null:
+		return
+	var order: Dictionary = system.call("get_current_order")
+	if order.is_empty():
+		return
+	var day_number := int(order.get("day", 1))
+	var item_id := str(order.get("item_id", "wood"))
+	var quantity := int(order.get("quantity", 0))
+	var reward := int(order.get("reward", 0))
+	var progress := int(system.call("get_progress"))
+	var completed := bool(system.call("is_completed_today"))
+	var ready_to_deliver := bool(system.call("can_complete"))
+	commission_day_label.text = "DAY %02d  ·  TODAY'S REQUEST" % day_number
+	commission_order_title.text = str(order.get("title", "Village request"))
+	commission_description.text = str(order.get("description", "Bring the requested goods to the market."))
+	commission_progress_label.text = "%s IN BAG  %d / %d" % [item_id.replace("_", " ").to_upper(), progress, quantity]
+	commission_reward_label.text = "REWARD %dG" % reward
+	commission_item_icon.set("item_id", item_id)
+	commission_item_icon.queue_redraw()
+	commission_turn_in_button.disabled = completed or not ready_to_deliver
+	if completed:
+		commission_turn_in_button.text = "DONE TODAY"
+		commission_status_label.text = "Order delivered! A new request arrives tomorrow."
+	elif ready_to_deliver:
+		commission_turn_in_button.text = "DELIVER ORDER"
+		commission_status_label.text = "Everything is ready. Deliver the goods for your reward."
+	else:
+		commission_turn_in_button.text = "NOT ENOUGH ITEMS"
+		commission_status_label.text = "Collect the missing goods, then return to this board."
+
+
+func _on_commission_turn_in_pressed() -> void:
+	var system := get_node_or_null("/root/CommissionSystem")
+	if system == null:
+		_set_message("The village board is unavailable right now.")
+		return
+	var order: Dictionary = system.call("get_current_order")
+	if bool(system.call("claim_order")):
+		_set_message("Order delivered! %dG added to your purse." % int(order.get("reward", 0)))
+	else:
+		_set_message("The order could not be delivered. Check your items and coin balance.")
+	_refresh()
+	_refresh_commission_board()
 
 
 func _build_message_toast(root: Control) -> void:
@@ -645,6 +842,12 @@ func _connect_gameplay_signals() -> void:
 	var inventory := get_node_or_null("/root/Inventory")
 	if inventory != null:
 		inventory.connect("inventory_changed", _refresh)
+
+	var commission_system := get_node_or_null("/root/CommissionSystem")
+	if commission_system != null and commission_system.has_signal("order_updated"):
+		commission_system.connect("order_updated", func(_order: Dictionary) -> void:
+			_refresh_commission_board()
+		)
 
 	var farming := get_node_or_null("/root/FarmingSystem")
 	if farming != null:
@@ -721,10 +924,8 @@ func _build_shop_panel(root: Control) -> void:
 	header.add_child(shop_currency_label)
 
 	shop_close_button = _make_panel_button("X", header, "ShopClose")
-	shop_close_button.custom_minimum_size = Vector2(34, 34)
+	shop_close_button.custom_minimum_size = Vector2(26, 24)
 	shop_close_button.tooltip_text = "Close shop"
-	shop_close_button.add_theme_font_size_override("font_size", 15)
-	_apply_circular_button_style(shop_close_button, Color("#8b4a3b"), Color("#e1b778"), Color("#a95a45"), 34.0)
 	shop_close_button.pressed.connect(func() -> void:
 		_close_modal(shop_panel)
 	)
@@ -849,8 +1050,8 @@ func _build_shop_panel(root: Control) -> void:
 	hint.add_theme_font_size_override("font_size", 8)
 	footer.add_child(hint)
 
-	var close := _make_panel_button("BACK TO GAME", footer, "CloseShop")
-	close.custom_minimum_size = Vector2(104, 30)
+	var close := _make_panel_button("CLOSE", footer, "CloseShop")
+	close.custom_minimum_size = Vector2(84, 27)
 	close.add_theme_font_size_override("font_size", 9)
 	close.pressed.connect(func() -> void:
 		_close_modal(shop_panel)
@@ -898,65 +1099,9 @@ func _make_button(
 	button.add_theme_font_size_override("font_size", 12 if is_primary else 10)
 	button.custom_minimum_size = Vector2(92.0, 48.0)
 	var fill := Color(0.25, 0.38, 0.24) if is_primary else Color(0.17, 0.27, 0.19)
-	_apply_circular_button_style(button, fill, PANEL_BORDER, Color(0.34, 0.47, 0.29), 56.0)
-	button.add_theme_font_size_override("font_size", 8)
+	_apply_button_style(button, fill, PANEL_BORDER, Color(0.34, 0.47, 0.29))
 	parent.add_child(button)
 	return button
-
-
-func _make_circle_style(fill: Color, border: Color, diameter: float) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_color = border
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(int(diameter * 0.5))
-	style.shadow_color = Color(0.10, 0.13, 0.09, 0.65)
-	style.shadow_size = 2
-	style.shadow_offset = Vector2(0, 2)
-	style.content_margin_left = 2.0
-	style.content_margin_right = 2.0
-	style.content_margin_top = 2.0
-	style.content_margin_bottom = 2.0
-	return style
-
-
-func _apply_circular_button_style(button: Button, fill: Color, border: Color, hover_fill: Color, diameter: float) -> void:
-	button.theme = WOOD_THEME
-	button.add_theme_stylebox_override("normal", _make_circle_style(fill, border, diameter))
-	button.add_theme_stylebox_override("hover", _make_circle_style(hover_fill, Color("#f0d59a"), diameter))
-	button.add_theme_stylebox_override("pressed", _make_circle_style(fill.darkened(0.22), Color("#f5d58d"), diameter))
-	button.add_theme_stylebox_override("disabled", _make_circle_style(Color("#4f5743"), Color("#80765d"), diameter))
-	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	button.add_theme_color_override("font_color", Color("#f5e8c7"))
-	button.add_theme_color_override("font_hover_color", Color("#fff4d8"))
-	button.add_theme_color_override("font_pressed_color", Color("#f1d49b"))
-	button.add_theme_color_override("font_disabled_color", Color("#aaa18a"))
-	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	button.custom_minimum_size = Vector2(diameter, diameter)
-	button.focus_mode = Control.FOCUS_NONE
-
-
-func _is_cancel_event(event: InputEvent) -> bool:
-	if event.is_action_pressed("ui_cancel"):
-		return true
-	if event is InputEventKey and event.pressed and not event.echo:
-		return event.keycode == KEY_ESCAPE
-	return false
-
-
-func _input(event: InputEvent) -> void:
-	if _is_cancel_event(event) and _close_active_overlay():
-		get_viewport().set_input_as_handled()
-
-
-func _on_modal_scrim_gui_input(event: InputEvent) -> void:
-	var pressed := false
-	if event is InputEventMouseButton:
-		pressed = event.pressed and event.button_index == MOUSE_BUTTON_LEFT
-	elif event is InputEventScreenTouch:
-		pressed = event.pressed
-	if pressed and _close_active_overlay():
-		get_viewport().set_input_as_handled()
 
 
 func _apply_button_style(button: Button, _fill: Color, _border: Color, _hover_fill: Color) -> void:
@@ -1007,22 +1152,15 @@ func _on_rest_pressed() -> void:
 
 func _on_shop_pressed() -> void:
 	_play_sound("ui")
-	var game := get_parent()
-	var player: Node2D = null
-	if game != null:
-		player = game.get_node_or_null("Player") as Node2D
+	var player := get_parent().get_node_or_null("Player")
 	if player == null:
 		_on_action_result("The shop is unavailable right now.")
 		return
-	for shopkeeper_path in ["HarvestFarmWorld/Props/Mabel", "Zone_bluebell_village/Props/MarketKeeper"]:
-		var shopkeeper := game.get_node_or_null(shopkeeper_path) as Node2D
-		if shopkeeper == null:
-			continue
-		if player.global_position.distance_to(shopkeeper.global_position) <= SHOP_INTERACTION_RADIUS:
-			open_shop_for_npc(shopkeeper.name)
-			_on_action_result("%s: Welcome! Take a look at the goods." % shopkeeper.name)
-			return
-	_on_action_result("Visit Mabel at the farm or the Market Keeper in Bluebell Village to trade.")
+	if player.global_position.distance_to(SHOP_CENTER) > SHOP_INTERACTION_RADIUS:
+		_on_action_result("Walk up to Mabel's shop in Bluebell Village.")
+		return
+	open_shop_for_npc("Mabel")
+	_on_action_result("Mabel: Welcome! Take a look at my goods.")
 
 
 
@@ -1103,6 +1241,7 @@ func _refresh() -> void:
 		var count_label: Label = _hotbar_counts[item_id]
 		count_label.text = "%s %02d" % [_short_item_name(item_id), inventory.get_count(item_id)]
 	_refresh_inventory_grid(inventory)
+	_refresh_commission_board()
 
 
 

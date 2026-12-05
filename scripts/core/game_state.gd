@@ -16,6 +16,7 @@ var day: int = 1
 var energy: int = MAX_ENERGY
 var clock_minutes: int = START_CLOCK_MINUTES
 var clock_running: bool = false
+var daily_order_completed_day: int = 0
 var _clock_fraction: float = 0.0
 
 
@@ -29,6 +30,7 @@ func reset_new_game(starting_coins: int = STARTING_COINS) -> void:
 	day = 1
 	energy = MAX_ENERGY
 	clock_minutes = START_CLOCK_MINUTES
+	daily_order_completed_day = 0
 	_clock_fraction = 0.0
 
 	var events := get_node_or_null("/root/EventBus")
@@ -193,6 +195,17 @@ func get_daylight_tint() -> Color:
 	return dusk.lerp(night, smoothstep(20.0, 24.0, hour))
 
 
+func has_completed_daily_order() -> bool:
+	return daily_order_completed_day == day
+
+
+func mark_daily_order_completed() -> bool:
+	if day < 1 or has_completed_daily_order():
+		return false
+	daily_order_completed_day = day
+	return true
+
+
 func sleep_until_morning() -> bool:
 	if not is_night():
 		return false
@@ -206,7 +219,7 @@ func _emit_time_changed() -> void:
 
 
 func export_save_data() -> Dictionary:
-	return {"coins": coins, "day": day, "energy": energy, "clock_minutes": clock_minutes}
+	return {"coins": coins, "day": day, "energy": energy, "clock_minutes": clock_minutes, "daily_order_completed_day": daily_order_completed_day}
 
 
 func validate_save_data(data: Variant) -> bool:
@@ -216,17 +229,20 @@ func validate_save_data(data: Variant) -> bool:
 	var day_value: Variant = _as_integer(data.get("day"))
 	var energy_value: Variant = _as_integer(data.get("energy"))
 	var clock_value: Variant = _as_integer(data.get("clock_minutes", START_CLOCK_MINUTES))
-	if coins_value == null or day_value == null or energy_value == null or clock_value == null:
+	var completed_order_value: Variant = _as_integer(data.get("daily_order_completed_day", 0))
+	if coins_value == null or day_value == null or energy_value == null or clock_value == null or completed_order_value == null:
 		return false
 	var new_coins := int(coins_value)
 	var new_day := int(day_value)
 	var new_energy := int(energy_value)
 	var new_clock := int(clock_value)
+	var completed_order_day := int(completed_order_value)
 	return (
 		new_coins >= 0 and new_coins <= MAX_COINS
 		and new_day >= 1 and new_day <= MAX_DAY
 		and new_energy >= 0 and new_energy <= MAX_ENERGY
 		and new_clock >= 0 and new_clock < 1440
+		and completed_order_day >= 0 and completed_order_day <= new_day
 	)
 
 
@@ -238,6 +254,7 @@ func apply_save_data(data: Variant) -> bool:
 	var new_day := int(_as_integer(data["day"]))
 	var new_energy := int(_as_integer(data["energy"]))
 	var new_clock := int(_as_integer(data.get("clock_minutes", START_CLOCK_MINUTES)))
+	var new_completed_order_day := int(_as_integer(data.get("daily_order_completed_day", 0)))
 	var old_coins := coins
 	var old_day := day
 	var old_energy := energy
@@ -247,6 +264,7 @@ func apply_save_data(data: Variant) -> bool:
 	day = new_day
 	energy = new_energy
 	clock_minutes = new_clock
+	daily_order_completed_day = new_completed_order_day
 	_clock_fraction = 0.0
 
 	var events := get_node_or_null("/root/EventBus")

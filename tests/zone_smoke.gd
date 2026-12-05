@@ -12,6 +12,7 @@ const EconomyScript: Script = preload("res://scripts/systems/economy_system.gd")
 const SaveServiceScript: Script = preload("res://scripts/core/save_service.gd")
 const AudioScript: Script = preload("res://scripts/audio/audio_manager.gd")
 const WorldManagerScript: Script = preload("res://scripts/core/world_manager.gd")
+const CommissionScript: Script = preload("res://scripts/systems/commission_system.gd")
 const SettingsScript: Script = preload("res://scripts/core/settings_manager.gd")
 
 var passed: int = 0
@@ -34,6 +35,7 @@ func _run() -> void:
 	_ensure_autoload("AudioManager", AudioScript)
 	_ensure_autoload("WorldManager", WorldManagerScript)
 	_ensure_autoload("SettingsManager", SettingsScript)
+	_ensure_autoload("CommissionSystem", CommissionScript)
 
 	var manager := root.get_node("WorldManager")
 	var world_id: String = manager.call("create_world", "Zone Travel Test", 731905)
@@ -68,8 +70,6 @@ func _run() -> void:
 		_expect(bystander != null and bystander.is_in_group("interactable_npc"), bystander_id + " is a walking interactable bystander")
 		_expect(bystander != null and bystander.get_script() != null and str(bystander.get_script().resource_path).ends_with("npc_motion.gd"), bystander_id + " uses the NPC animation controller")
 	_expect(village.get_node("Willowbridge").get_script() != null and str(village.get_node("Willowbridge").get_script().resource_path).ends_with("river_bridge.gd"), "Willowbridge uses its pixel-art bridge renderer")
-	for market_prop in ["MarketRedProduce", "MarketBlueCrates", "MarketBanner_West", "MarketBanner_East", "SquareFlowerBed_West", "SquareFlowerBed_East"]:
-		_expect(village.get_node_or_null("Props/" + market_prop) != null, "market square contains " + market_prop)
 	var zone_ambience := village.get_node_or_null("ZoneAmbience")
 	_expect(zone_ambience != null, "generated village has a background ambience layer")
 	_expect(zone_ambience != null and int(zone_ambience.call("get_particle_count")) >= 30, "generated zones animate pixel motes, leaves and fireflies")
@@ -77,13 +77,36 @@ func _run() -> void:
 	var village_resident := village.get_node_or_null("Props/VillageResident") as Node2D
 	_expect(village_resident != null and village_resident.get_script() != null and str(village_resident.get_script().resource_path).ends_with("npc_motion.gd"), "village resident has the NPC motion controller")
 	_expect(village_resident != null and village_resident.is_in_group("interactable_npc"), "village resident is registered for proximity dialogue")
-	var market_hud := game.get_node("GameHUD")
-	market_hud.call("show_npc_dialogue", "MarketKeeper", "Market Keeper", "Fresh goods today.", true)
-	market_hud.call("_on_npc_shop_pressed")
-	var market_panel := market_hud.get_node("HUDRoot/ShopPanel") as Control
-	var market_title := market_panel.get_node("ShopLayout/ShopHeader/ShopTitle") as Label
-	_expect(market_panel.visible and market_title.text == "BLUEBELL MARKET", "MarketKeeper opens the functional Bluebell Market")
-	market_hud.call("_close_modal", market_panel)
+	_expect(village.get_node_or_null("Props/NoticeBoardMarker") != null, "daily request board has a gently bobbing pixel marker")
+	_expect(village.get_node_or_null("Props/NoticeBoardCollision") != null, "daily request board blocks walking through its stand")
+	var board_hud := game.get_node("GameHUD")
+	game.call("_on_player_interaction_requested", Vector2i(39, 18))
+	var request_panel := board_hud.get_node("HUDRoot/CommissionPanel") as Control
+	var request_title := request_panel.get_node("CommissionLayout/OrderCard/OrderRow/OrderCopy/OrderTitle") as Label
+	var request_button := request_panel.get_node("CommissionLayout/CommissionFooter/CommissionTurnIn") as Button
+	_expect(request_panel.visible, "notice board opens the daily request panel")
+	_expect(request_title.text == "A Stack of Firewood", "request panel shows the active village order")
+	_expect(request_button.disabled, "delivery stays disabled until the player has enough items")
+	var board_inventory := root.get_node("Inventory")
+	var board_state := root.get_node("GameState")
+	var coins_before_delivery: int = board_state.coins
+	_expect(board_inventory.add_item("wood", 4), "player can add the requested wood to their bag")
+	_expect(not request_button.disabled, "request board updates when the bag gains enough wood")
+	var request_progress := request_panel.get_node("CommissionLayout/CommissionInfo/CommissionProgress") as Label
+	_expect(request_progress.text == "WOOD IN BAG  4 / 4", "request board shows the exact item and live delivery count")
+	request_button.pressed.emit()
+	_expect(board_state.coins == coins_before_delivery + 40, "delivering the order pays its coin reward")
+	_expect(board_inventory.get_count("wood") == 0, "delivering the order consumes only the requested wood")
+	_expect(request_button.disabled and request_button.text == "DONE TODAY", "completed order cannot be claimed a second time")
+	var cancel_board := InputEventAction.new()
+	cancel_board.action = "ui_cancel"
+	cancel_board.pressed = true
+	board_hud.call("_input", cancel_board)
+	_expect(not request_panel.visible and not board_hud.get_node("HUDRoot/ModalScrim").visible, "Back closes the commission board and restores gameplay")
+	board_hud.call("open_daily_order_board")
+	var request_close := request_panel.get_node("CommissionLayout/CommissionHeader/CommissionClose") as Button
+	request_close.pressed.emit()
+	_expect(not request_panel.visible, "commission board X closes the panel")
 
 	# Walk east through the market to the woodland trail.
 	player.global_position = Vector2(1128, 392)

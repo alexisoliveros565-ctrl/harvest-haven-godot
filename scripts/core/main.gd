@@ -36,6 +36,7 @@ func _ready() -> void:
 		"/root/FarmingSystem",
 		"/root/GatheringSystem",
 		"/root/EconomySystem",
+		"/root/CommissionSystem",
 		"/root/SaveService",
 		"/root/AudioManager",
 		"/root/WorldManager",
@@ -386,7 +387,7 @@ func _on_player_interaction_requested(cell: Vector2i) -> void:
 		return
 
 	var gathering := get_node_or_null("/root/GatheringSystem")
-	if gathering != null:
+	if gathering != null and gathering.is_resource_cell(cell):
 		var resource_kind: String = gathering.get_resource_kind(cell)
 		var gathered: bool = gathering.gather_at_cell(cell)
 		if gathered:
@@ -397,6 +398,12 @@ func _on_player_interaction_requested(cell: Vector2i) -> void:
 					_spawn_feedback(cell, "+2 BLUEBERRIES", Color(0.67, 0.75, 0.96), "harvest")
 				"wild_herb_patch":
 					_spawn_feedback(cell, "+1 WILD HERB", Color(0.69, 0.88, 0.54), "harvest")
+
+	# The physical notice board at (39, 18) opens the daily village request.
+	if _current_zone_id == "bluebell_village" and cell == Vector2i(39, 18):
+		if _hud != null:
+			_hud.call("open_daily_order_board")
+		return
 
 
 func _spawn_feedback(cell: Vector2i, message: String, tint: Color, sound_name: String) -> void:
