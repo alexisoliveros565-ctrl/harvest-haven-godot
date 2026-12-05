@@ -1,7 +1,8 @@
 extends Node
 
-## Harvestable world resources with energy costs, three-day regrowth and
-## persisted depletion. World art listens to resource_node_changed.
+## Harvestable world resources with resource-specific energy costs and regrowth.
+## The save validator accepts the older tree-only v3 payload and seeds new forage
+## nodes as available, so previous farm progress remains intact.
 
 signal resource_node_changed(cell: Vector2i, active: bool)
 signal action_result(message: String)
@@ -13,9 +14,42 @@ const WOOD_CELLS: Array[Vector2i] = [
 	Vector2i(4, 29), Vector2i(19, 31), Vector2i(23, 28), Vector2i(48, 29),
 	Vector2i(52, 32)
 ]
+const BLUEBERRY_CELLS: Array[Vector2i] = [
+	Vector2i(16, 24), Vector2i(20, 21), Vector2i(30, 22), Vector2i(38, 30),
+	Vector2i(44, 22), Vector2i(50, 24), Vector2i(32, 30)
+]
+const HERB_CELLS: Array[Vector2i] = [
+	Vector2i(6, 25), Vector2i(17, 11), Vector2i(24, 12),
+	Vector2i(34, 18), Vector2i(42, 24), Vector2i(51, 20)
+]
+
 const WOOD_PER_TREE: int = 2
 const ENERGY_PER_TREE: int = 4
 const REGROW_DAYS: int = 3
+
+const RESOURCE_PROFILES: Dictionary = {
+	"wood_tree": {
+		"item_id": "wood",
+		"amount": 2,
+		"energy": 4,
+		"regrow_days": 3,
+		"display": "wood"
+	},
+	"blueberry_bush": {
+		"item_id": "blueberry",
+		"amount": 2,
+		"energy": 1,
+		"regrow_days": 3,
+		"display": "blueberries"
+	},
+	"wild_herb_patch": {
+		"item_id": "wild_herb",
+		"amount": 1,
+		"energy": 1,
+		"regrow_days": 2,
+		"display": "wild herb"
+	}
+}
 
 var _nodes: Dictionary = {}
 
@@ -27,17 +61,44 @@ func _ready() -> void:
 		events.connect("day_changed", _on_day_changed)
 
 
+func _all_resource_cells() -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	result.append_array(WOOD_CELLS)
+	result.append_array(BLUEBERRY_CELLS)
+	result.append_array(HERB_CELLS)
+	return result
+
+
+func get_resource_cells() -> Array[Vector2i]:
+	return _all_resource_cells()
+
+
+func get_resource_kind(cell: Vector2i) -> String:
+	var key := _cell_key(cell)
+	if not _nodes.has(key):
+		return ""
+	return str(_nodes[key].get("kind", ""))
+
+
 func _initialize_nodes() -> void:
 	for cell in WOOD_CELLS:
-		var key := _cell_key(cell)
-		if not _nodes.has(key):
-			_nodes[key] = {"kind": "wood_tree", "depleted_day": -1}
+		_register_node(cell, "wood_tree")
+	for cell in BLUEBERRY_CELLS:
+		_register_node(cell, "blueberry_bush")
+	for cell in HERB_CELLS:
+		_register_node(cell, "wild_herb_patch")
+
+
+func _register_node(cell: Vector2i, kind: String) -> void:
+	var key := _cell_key(cell)
+	if not _nodes.has(key):
+		_nodes[key] = {"kind": kind, "depleted_day": -1}
 
 
 func reset_new_game() -> void:
 	_nodes.clear()
 	_initialize_nodes()
-	for cell in WOOD_CELLS:
+	for cell in _all_resource_cells():
 		resource_node_changed.emit(cell, true)
 
 
@@ -57,9 +118,15 @@ func gather_at_cell(cell: Vector2i) -> bool:
 		return false
 
 	var record: Dictionary = _nodes[key]
+	var kind: String = str(record.get("kind", ""))
+	var profile: Dictionary = RESOURCE_PROFILES.get(kind, {})
+	if profile.is_empty():
+		action_result.emit("This resource cannot be gathered.")
+		return false
+
 	var depleted_day := int(record.get("depleted_day", -1))
 	if depleted_day >= 0:
-		action_result.emit("This tree needs a few days to grow back.")
+		action_result.emit("This resource is resting and will grow back soon.")
 		return false
 
 	var state := get_node_or_null("/root/GameState")
@@ -67,21 +134,28 @@ func gather_at_cell(cell: Vector2i) -> bool:
 	if state == null or inventory == null:
 		action_result.emit("Gathering is unavailable right now.")
 		return false
-	if not inventory.can_add_item("wood", WOOD_PER_TREE):
-		action_result.emit("Your inventory cannot hold any more wood.")
+
+	var item_id: String = str(profile["item_id"])
+	var amount: int = int(profile["amount"])
+	var energy_cost: int = int(profile["energy"])
+	if not inventory.can_add_item(item_id, amount):
+		action_result.emit("Your bag cannot hold any more %s." % str(profile["display"]))
 		return false
-	if not state.spend_energy(ENERGY_PER_TREE):
-		action_result.emit("You are too tired to gather wood.")
+	if not state.spend_energy(energy_cost):
+		action_result.emit("You are too tired to gather %s." % str(profile["display"]))
 		return false
-	if not inventory.add_item("wood", WOOD_PER_TREE):
-		state.restore_energy(ENERGY_PER_TREE)
-		action_result.emit("The wood could not be collected.")
+	if not inventory.add_item(item_id, amount):
+		state.restore_energy(energy_cost)
+		action_result.emit("The resource could not be collected.")
 		return false
 
 	record["depleted_day"] = state.day
 	_nodes[key] = record
 	resource_node_changed.emit(cell, false)
-	action_result.emit("Collected %d wood. This tree will regrow in %d days." % [WOOD_PER_TREE, REGROW_DAYS])
+	action_result.emit(
+		"Collected %d %s. It regrows in %d days."
+		% [amount, str(profile["display"]), int(profile["regrow_days"])]
+	)
 	return true
 
 
@@ -93,22 +167,31 @@ func validate_save_data(data: Variant) -> bool:
 	if typeof(data) != TYPE_DICTIONARY:
 		return false
 	var node_data: Variant = data.get("nodes")
-	if typeof(node_data) != TYPE_DICTIONARY or node_data.size() != WOOD_CELLS.size():
+	if typeof(node_data) != TYPE_DICTIONARY:
+		return false
+	var all_cells := _all_resource_cells()
+	if node_data.size() < WOOD_CELLS.size() or node_data.size() > all_cells.size():
 		return false
 
 	for key in node_data:
 		if typeof(key) != TYPE_STRING:
 			return false
 		var cell := _key_to_cell(key)
-		if not WOOD_CELLS.has(cell) or _cell_key(cell) != key:
+		if not all_cells.has(cell) or _cell_key(cell) != key:
 			return false
 		var record: Variant = node_data[key]
 		if typeof(record) != TYPE_DICTIONARY:
 			return false
-		if str(record.get("kind", "")) != "wood_tree":
+		var expected_kind: String = _kind_for_cell(cell)
+		if expected_kind.is_empty() or str(record.get("kind", "")) != expected_kind:
 			return false
 		var depleted_value: Variant = _as_integer(record.get("depleted_day"))
 		if depleted_value == null or int(depleted_value) < -1:
+			return false
+
+	# Tree-only v3 saves are still valid; newer resource nodes are optional.
+	for cell in WOOD_CELLS:
+		if not node_data.has(_cell_key(cell)):
 			return false
 	return true
 
@@ -116,17 +199,37 @@ func validate_save_data(data: Variant) -> bool:
 func apply_save_data(data: Variant) -> bool:
 	if not validate_save_data(data):
 		return false
-	_nodes = data["nodes"].duplicate(true)
-	for cell in WOOD_CELLS:
+
+	# Initialize every current resource, then overlay saved records. A legacy
+	# tree-only save naturally gives the newly added forage nodes fresh state.
+	_nodes.clear()
+	_initialize_nodes()
+	for key in data["nodes"]:
+		_nodes[key] = data["nodes"][key].duplicate(true)
+	for cell in _all_resource_cells():
 		resource_node_changed.emit(cell, not is_depleted(cell))
 	return true
+
+
+func _kind_for_cell(cell: Vector2i) -> String:
+	if WOOD_CELLS.has(cell):
+		return "wood_tree"
+	if BLUEBERRY_CELLS.has(cell):
+		return "blueberry_bush"
+	if HERB_CELLS.has(cell):
+		return "wild_herb_patch"
+	return ""
 
 
 func _on_day_changed(new_day: int, _previous_day: int) -> void:
 	for key in _nodes.keys():
 		var record: Dictionary = _nodes[key]
 		var depleted_day := int(record.get("depleted_day", -1))
-		if depleted_day >= 0 and new_day - depleted_day >= REGROW_DAYS:
+		if depleted_day < 0:
+			continue
+		var profile: Dictionary = RESOURCE_PROFILES.get(str(record.get("kind", "")), {})
+		var regrow_days: int = int(profile.get("regrow_days", REGROW_DAYS))
+		if new_day - depleted_day >= regrow_days:
 			record["depleted_day"] = -1
 			_nodes[key] = record
 			resource_node_changed.emit(_key_to_cell(key), true)

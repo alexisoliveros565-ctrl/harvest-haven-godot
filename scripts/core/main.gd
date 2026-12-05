@@ -67,9 +67,16 @@ func _on_player_interaction_requested(cell: Vector2i) -> void:
 
 	var gathering := get_node_or_null("/root/GatheringSystem")
 	if gathering != null:
+		var resource_kind: String = gathering.get_resource_kind(cell)
 		var gathered: bool = gathering.gather_at_cell(cell)
 		if gathered:
-			_spawn_feedback(cell, "+2 WOOD", Color(0.91, 0.75, 0.49), "chop")
+			match resource_kind:
+				"wood_tree":
+					_spawn_feedback(cell, "+2 WOOD", Color(0.91, 0.75, 0.49), "chop")
+				"blueberry_bush":
+					_spawn_feedback(cell, "+2 BLUEBERRIES", Color(0.67, 0.75, 0.96), "harvest")
+				"wild_herb_patch":
+					_spawn_feedback(cell, "+1 WILD HERB", Color(0.69, 0.88, 0.54), "harvest")
 
 
 func _spawn_feedback(cell: Vector2i, message: String, tint: Color, sound_name: String) -> void:

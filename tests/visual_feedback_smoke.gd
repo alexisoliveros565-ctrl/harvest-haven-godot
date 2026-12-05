@@ -33,6 +33,8 @@ func _run() -> void:
 			var campfire := props.get_node_or_null("Campfire_Clearing/AnimatedSprite2D") as AnimatedSprite2D
 			_expect(torch != null, "animated CC0 farm-gate torch is placed")
 			_expect(campfire != null, "animated CC0 clearing campfire is placed")
+			_expect(props.get_node_or_null("Bush_16_24/ForageVisual") != null, "blueberry bush model is placed")
+			_expect(props.get_node_or_null("Herb_6_25/ForageVisual") != null, "wild herb model is placed")
 			if torch != null:
 				_expect(torch.sprite_frames.has_animation("torch"), "torch animation is assigned")
 			if campfire != null:

@@ -17,6 +17,7 @@ const MAGE_FRAMES: SpriteFrames = preload("res://assets/characters/mage_frames.t
 const TORCH_FRAMES: SpriteFrames = preload("res://assets/props/torch_frames.tres")
 const CAMPFIRE_FRAMES: SpriteFrames = preload("res://assets/props/campfire_frames.tres")
 const EMBER_SCRIPT: Script = preload("res://scripts/world/pixel_ember_effect.gd")
+const FORAGE_VISUAL_SCRIPT: Script = preload("res://scripts/world/forage_resource_visual.gd")
 
 @onready var ground: TileMapLayer = $Ground
 @onready var farm_tiles: TileMapLayer = $FarmPlots
@@ -36,13 +37,14 @@ func _ready() -> void:
 	_build_mabel()
 	_build_trees()
 	_build_grass()
+	_build_foraging_props()
 	_build_light_props()
 	_build_boundaries()
 
 	var gathering := get_node_or_null("/root/GatheringSystem")
 	if gathering != null:
 		gathering.connect("resource_node_changed", _on_resource_node_changed)
-		for cell in gathering.WOOD_CELLS:
+		for cell in gathering.get_resource_cells():
 			_on_resource_node_changed(cell, not gathering.is_depleted(cell))
 
 
@@ -194,11 +196,25 @@ func _add_oak_tree(world_position: Vector2) -> void:
 
 
 func _on_resource_node_changed(cell: Vector2i, active: bool) -> void:
-	var tree := props.get_node_or_null("Tree_%d_%d" % [cell.x, cell.y])
-	if tree == null:
+	var gathering := get_node_or_null("/root/GatheringSystem")
+	if gathering == null:
 		return
-	tree.visible = active
-	var collision := tree.find_child("CollisionShape2D", true, false) as CollisionShape2D
+	var kind: String = gathering.get_resource_kind(cell)
+	var node_name := ""
+	match kind:
+		"wood_tree":
+			node_name = "Tree_%d_%d" % [cell.x, cell.y]
+		"blueberry_bush":
+			node_name = "Bush_%d_%d" % [cell.x, cell.y]
+		"wild_herb_patch":
+			node_name = "Herb_%d_%d" % [cell.x, cell.y]
+	if node_name.is_empty():
+		return
+	var resource_node := props.get_node_or_null(node_name)
+	if resource_node == null:
+		return
+	resource_node.visible = active
+	var collision := resource_node.find_child("CollisionShape2D", true, false) as CollisionShape2D
 	if collision != null:
 		collision.set_deferred("disabled", not active)
 
@@ -236,6 +252,33 @@ func _make_frames(sheet: Texture2D, frame_size: Vector2i, animation_name: String
 		result.add_frame(animation_name, atlas)
 	return result
 
+
+
+
+func _build_foraging_props() -> void:
+	var gathering := get_node_or_null("/root/GatheringSystem")
+	if gathering == null:
+		return
+	for cell in gathering.BLUEBERRY_CELLS:
+		_add_forage_visual(cell, "blueberry_bush", "Bush_%d_%d" % [cell.x, cell.y])
+	for cell in gathering.HERB_CELLS:
+		_add_forage_visual(cell, "wild_herb_patch", "Herb_%d_%d" % [cell.x, cell.y])
+
+
+func _add_forage_visual(cell: Vector2i, resource_kind: String, node_name: String) -> void:
+	var root := Node2D.new()
+	root.name = node_name
+	root.position = (Vector2(cell) + Vector2(0.5, 0.5)) * TILE_SIZE
+	root.z_index = int(root.position.y)
+
+	var visual := Node2D.new()
+	visual.name = "ForageVisual"
+	visual.set_script(FORAGE_VISUAL_SCRIPT)
+	visual.set("resource_kind", resource_kind)
+	visual.set("variant_index", posmod(cell.x * 7 + cell.y * 3, 4))
+	root.add_child(visual)
+
+	props.add_child(root)
 
 
 func _build_light_props() -> void:

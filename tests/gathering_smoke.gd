@@ -44,6 +44,32 @@ func _run() -> void:
 	state.advance_day()
 	_expect_false("tree regrows after three day transitions", gathering.is_depleted(first_tree))
 
+	var berry_cell := Vector2i(16, 24)
+	_expect_equal("blueberry patch has its own resource kind", gathering.get_resource_kind(berry_cell), "blueberry_bush")
+	var berry_energy_before: int = state.energy
+	_expect_true("blueberry bush can be harvested", gathering.gather_at_cell(berry_cell))
+	_expect_equal("blueberry harvest adds two berries", inventory.get_count("blueberry"), 2)
+	_expect_equal("blueberry harvest costs one energy", state.energy, berry_energy_before - 1)
+	_expect_true("harvested blueberry bush becomes depleted", gathering.is_depleted(berry_cell))
+	_expect_false("depleted blueberry bush cannot be harvested twice", gathering.gather_at_cell(berry_cell))
+	state.advance_day()
+	state.advance_day()
+	_expect_true("blueberry bush remains resting before day three", gathering.is_depleted(berry_cell))
+	state.advance_day()
+	_expect_false("blueberry bush regrows after three days", gathering.is_depleted(berry_cell))
+
+	var herb_cell := Vector2i(6, 25)
+	_expect_equal("herb patch has its own resource kind", gathering.get_resource_kind(herb_cell), "wild_herb_patch")
+	var herb_energy_before: int = state.energy
+	_expect_true("wild herb patch can be gathered", gathering.gather_at_cell(herb_cell))
+	_expect_equal("wild herb harvest adds one herb", inventory.get_count("wild_herb"), 1)
+	_expect_equal("herb gathering costs one energy", state.energy, herb_energy_before - 1)
+	_expect_true("harvested herb patch becomes depleted", gathering.is_depleted(herb_cell))
+	state.advance_day()
+	_expect_false("wild herb regrows after two days", gathering.is_depleted(herb_cell))
+
+	inventory.remove_item("blueberry", inventory.get_count("blueberry"))
+	inventory.remove_item("wild_herb", inventory.get_count("wild_herb"))
 	inventory.remove_item("turnip_seed", inventory.get_count("turnip_seed"))
 	_expect_true("wood stack can be raised to 98", inventory.add_item("wood", 96))
 	var energy_before_full_stack: int = state.energy
