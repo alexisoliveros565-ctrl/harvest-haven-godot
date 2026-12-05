@@ -1,0 +1,27 @@
+[gd_resource type="SpriteFrames" load_steps=6 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/props/chimney_smoke_sheet.png" id="1_sheet"]
+
+[sub_resource type="AtlasTexture" id="Atlas_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 0, 16, 24)
+
+[sub_resource type="AtlasTexture" id="Atlas_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(16, 0, 16, 24)
+
+[sub_resource type="AtlasTexture" id="Atlas_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(32, 0, 16, 24)
+
+[sub_resource type="AtlasTexture" id="Atlas_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(48, 0, 16, 24)
+
+[resource]
+animations = [{
+"frames": [{"duration": 1.000, "texture": SubResource("Atlas_0")}, {"duration": 1.000, "texture": SubResource("Atlas_1")}, {"duration": 1.000, "texture": SubResource("Atlas_2")}, {"duration": 1.000, "texture": SubResource("Atlas_3")}],
+"loop": true,
+"name": &"smoke",
+"speed": 6.25
+}]
