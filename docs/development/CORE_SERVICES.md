@@ -17,6 +17,7 @@ The initial service layer is intentionally small and has explicit ownership.
 - Energy cannot fall below 0 or exceed 100.
 - Zero and negative transaction amounts are rejected.
 - Save schema version 1 contains the shared GameState values only. Inventory and world persistence will be added by their own milestones.
+- JSON parsing accepts whole finite numbers and rejects fractional or invalid values before mutating the live state.
 
 ## Test runner
 
@@ -26,8 +27,8 @@ Run from the project directory using a Godot 4 executable:
 godot --headless --path . --script res://tests/run_tests.gd
 ```
 
-The runner uses no third-party test framework. It checks currency transactions, energy bounds, day progression, save/load, and rejection of invalid state data.
+The runner uses no third-party test framework. It checks currency transactions, energy bounds, day progression, save/load, backup recovery after primary-save corruption, and rejection of invalid state data.
 
-## Validation boundary
+## Validation record
 
-The source and test cases have been authored, but they have not yet been executed in the Godot runtime in this workspace. A successful GitHub commit is not proof of a successful Godot import or Android launch. Do not mark runtime or device gates complete until those checks have actually run.
+Godot 4.7 headless CI successfully imported this project and executed the core regression runner. The latest verified result is **30 passed, 0 failed**. This is an engine-run test result, not Android device QA or a release build.

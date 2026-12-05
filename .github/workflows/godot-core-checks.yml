@@ -27,5 +27,8 @@ jobs:
       - name: Import project
         run: godot --headless --editor --path . --quit
 
+      - name: Boot main scene
+        run: godot --headless --path . --quit-after 2
+
       - name: Run core regression tests
         run: godot --headless --path . --script res://tests/run_tests.gd
