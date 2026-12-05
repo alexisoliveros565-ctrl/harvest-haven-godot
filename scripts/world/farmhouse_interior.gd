@@ -20,6 +20,12 @@ func _ready() -> void:
 	queue_redraw()
 
 
+
+func get_bed_interaction_position() -> Vector2:
+	# Stand at the foot of the bed; the mattress itself has collision.
+	return Vector2(481, 203)
+
+
 func _build_room_boundaries() -> void:
 	_add_wall(Vector2(320, 88), Vector2(520, 14))
 	_add_wall(Vector2(58, 220), Vector2(14, 260))
@@ -31,6 +37,7 @@ func _build_room_boundaries() -> void:
 	_add_wall(Vector2(176, 174), Vector2(104, 48))
 	_add_wall(Vector2(423, 230), Vector2(74, 34))
 	_add_wall(Vector2(500, 143), Vector2(56, 26))
+	_add_wall(Vector2(481, 153), Vector2(98, 70))
 
 
 func _add_wall(center: Vector2, dimensions: Vector2) -> void:

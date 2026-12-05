@@ -42,6 +42,9 @@ jobs:
       - name: Run farmhouse interior and sleep tests
         run: godot --headless --path . --script res://tests/interior_smoke.gd
 
+      - name: Run shared clock, music and NPC tests
+        run: godot --headless --path . --script res://tests/time_audio_npc_smoke.gd
+
       - name: Run connected-zone travel and map tests
         run: godot --headless --path . --script res://tests/zone_smoke.gd
 

@@ -16,7 +16,25 @@ const PNG_CASES := [
 	{"path": "res://assets/props/torch_sheet.png", "width": 96, "height": 16},
 	{"path": "res://assets/props/campfire_sheet.png", "width": 96, "height": 16},
 	{"path": "res://assets/buildings/house_red.png", "width": 48, "height": 48},
-	{"path": "res://assets/buildings/shop.png", "width": 48, "height": 48}
+	{"path": "res://assets/buildings/shop.png", "width": 48, "height": 48},
+	{"path": "res://assets/buildings/house_blue.png", "width": 64, "height": 56},
+	{"path": "res://assets/buildings/barn.png", "width": 64, "height": 56},
+	{"path": "res://assets/buildings/blacksmith.png", "width": 64, "height": 56},
+	{"path": "res://assets/buildings/tavern.png", "width": 80, "height": 64},
+	{"path": "res://assets/village_props/barrel.png", "width": 16, "height": 16},
+	{"path": "res://assets/village_props/bench.png", "width": 32, "height": 16},
+	{"path": "res://assets/village_props/cart.png", "width": 32, "height": 24},
+	{"path": "res://assets/village_props/crate.png", "width": 16, "height": 16},
+	{"path": "res://assets/village_props/flower_pot.png", "width": 16, "height": 16},
+	{"path": "res://assets/village_props/haystack.png", "width": 16, "height": 16},
+	{"path": "res://assets/village_props/market_stall_blue.png", "width": 32, "height": 32},
+	{"path": "res://assets/village_props/market_stall_red.png", "width": 32, "height": 32},
+	{"path": "res://assets/village_props/notice_board.png", "width": 32, "height": 24},
+	{"path": "res://assets/village_props/signpost.png", "width": 16, "height": 16},
+	{"path": "res://assets/village_props/well.png", "width": 32, "height": 32},
+	{"path": "res://assets/village_props/woodpile.png", "width": 16, "height": 16},
+	{"path": "res://assets/props/chimney_smoke_sheet.png", "width": 64, "height": 24},
+	{"path": "res://assets/props/lamp_post_sheet.png", "width": 64, "height": 32}
 ]
 
 
@@ -48,6 +66,11 @@ func _run() -> void:
 	_expect(load("res://assets/characters/mage_frames.tres") is SpriteFrames, "mage SpriteFrames resource loads")
 	var torch_frames := load("res://assets/props/torch_frames.tres") as SpriteFrames
 	var campfire_frames := load("res://assets/props/campfire_frames.tres") as SpriteFrames
+	var smoke_frames := load("res://assets/props/chimney_smoke_frames.tres") as SpriteFrames
+	var lamp_frames := load("res://assets/props/lamp_post_frames.tres") as SpriteFrames
+	_expect(smoke_frames != null and smoke_frames.has_animation("smoke"), "CC0 chimney smoke animation loads")
+	_expect(lamp_frames != null and lamp_frames.has_animation("glow"), "CC0 lamp glow animation loads")
+	_expect(FileAccess.file_exists("res://assets/licenses/pixemith-village-map-pack-README.txt"), "CC0 village pack README is preserved")
 	_expect(torch_frames != null, "CC0 torch SpriteFrames resource loads")
 	_expect(campfire_frames != null, "CC0 campfire SpriteFrames resource loads")
 	if torch_frames != null:

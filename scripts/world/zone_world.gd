@@ -10,6 +10,23 @@ const TILE_SIZE: int = 16
 
 const NATURE_TILESET: TileSet = preload("res://assets/tilesets/nature_tileset.tres")
 const HOUSE_TEXTURE: Texture2D = preload("res://assets/buildings/house_red.png")
+const HOUSE_BLUE_TEXTURE: Texture2D = preload("res://assets/buildings/house_blue.png")
+const TAVERN_TEXTURE: Texture2D = preload("res://assets/buildings/tavern.png")
+const BLACKSMITH_TEXTURE: Texture2D = preload("res://assets/buildings/blacksmith.png")
+const BARREL_TEXTURE: Texture2D = preload("res://assets/village_props/barrel.png")
+const BENCH_TEXTURE: Texture2D = preload("res://assets/village_props/bench.png")
+const CART_TEXTURE: Texture2D = preload("res://assets/village_props/cart.png")
+const CRATE_TEXTURE: Texture2D = preload("res://assets/village_props/crate.png")
+const FLOWER_POT_TEXTURE: Texture2D = preload("res://assets/village_props/flower_pot.png")
+const HAYSTACK_TEXTURE: Texture2D = preload("res://assets/village_props/haystack.png")
+const MARKET_STALL_BLUE_TEXTURE: Texture2D = preload("res://assets/village_props/market_stall_blue.png")
+const MARKET_STALL_RED_TEXTURE: Texture2D = preload("res://assets/village_props/market_stall_red.png")
+const NOTICE_BOARD_TEXTURE: Texture2D = preload("res://assets/village_props/notice_board.png")
+const SIGNPOST_TEXTURE: Texture2D = preload("res://assets/village_props/signpost.png")
+const WELL_TEXTURE: Texture2D = preload("res://assets/village_props/well.png")
+const WOODPILE_TEXTURE: Texture2D = preload("res://assets/village_props/woodpile.png")
+const CHIMNEY_SMOKE_FRAMES: SpriteFrames = preload("res://assets/props/chimney_smoke_frames.tres")
+const LAMP_POST_FRAMES: SpriteFrames = preload("res://assets/props/lamp_post_frames.tres")
 const SHOP_TEXTURE: Texture2D = preload("res://assets/buildings/shop.png")
 const MAGE_FRAMES: SpriteFrames = preload("res://assets/characters/mage_frames.tres")
 const OAK_SHEET: Texture2D = preload("res://assets/props/oak_tree_sheet.png")
@@ -22,6 +39,7 @@ var world_seed: int = 20261205
 var _rng := RandomNumberGenerator.new()
 var _ground: TileMapLayer
 var _props: Node2D
+var _lamp_posts: Array[AnimatedSprite2D] = []
 
 
 func _ready() -> void:
@@ -52,6 +70,10 @@ func _ready() -> void:
 		_:
 			_build_village()
 	_build_boundaries()
+	_sync_lamp_posts()
+	var events := get_node_or_null("/root/EventBus")
+	if events != null and not events.is_connected("time_changed", _on_time_changed):
+		events.connect("time_changed", _on_time_changed)
 
 
 func get_zone_name() -> String:
@@ -138,17 +160,31 @@ func _build_village() -> void:
 	_paint_path(36, 0, 36, 47, 2)
 	_paint_path(36, 24, 52, 24, 2)
 
-	_add_building("Cottage_West", HOUSE_TEXTURE, Vector2(15, 15))
-	_add_building("Cottage_East", HOUSE_TEXTURE, Vector2(56, 15))
-	_add_building("VillageShop", SHOP_TEXTURE, Vector2(50, 34))
-	_add_building("Tavern", HOUSE_TEXTURE, Vector2(17, 34))
-	_add_landmark("MarketStall", Vector2(29, 22), 0)
-	_add_landmark("NoticeBoard", Vector2(41, 19), 1)
-	_add_landmark("VillageWell", Vector2(36, 29), 2)
-	_add_landmark("Bench", Vector2(25, 34), 3)
-	_add_landmark("FlowerPlanter", Vector2(46, 31), 4)
+	_add_building("Cottage_West", HOUSE_TEXTURE, Vector2(15, 13))
+	_add_building("Cottage_East", HOUSE_BLUE_TEXTURE, Vector2(57, 13))
+	_add_building("VillageShop", SHOP_TEXTURE, Vector2(50, 35))
+	_add_building("Tavern", TAVERN_TEXTURE, Vector2(15, 35))
+	_add_building("Blacksmith", BLACKSMITH_TEXTURE, Vector2(57, 35))
+
+	# Actual CC0 market and village furniture sprites replace the old hand-drawn stand-ins.
+	_add_sprite_prop("MarketStallRed", MARKET_STALL_RED_TEXTURE, Vector2(29, 22))
+	_add_sprite_prop("MarketStallBlue", MARKET_STALL_BLUE_TEXTURE, Vector2(43, 22))
+	_add_sprite_prop("NoticeBoard", NOTICE_BOARD_TEXTURE, Vector2(39, 18))
+	_add_sprite_prop("VillageWell", WELL_TEXTURE, Vector2(36, 31))
+	_add_sprite_prop("Bench", BENCH_TEXTURE, Vector2(24, 34))
+	_add_sprite_prop("FlowerPot", FLOWER_POT_TEXTURE, Vector2(46, 30))
+	_add_sprite_prop("MarketCart", CART_TEXTURE, Vector2(26, 27))
+	_add_sprite_prop("Barrel", BARREL_TEXTURE, Vector2(49, 29))
+	_add_sprite_prop("SupplyCrate", CRATE_TEXTURE, Vector2(50, 29))
+	_add_sprite_prop("Haystack", HAYSTACK_TEXTURE, Vector2(22, 29))
+	_add_sprite_prop("VillageSignpost", SIGNPOST_TEXTURE, Vector2(10, 23))
+	_add_sprite_prop("SmithWoodpile", WOODPILE_TEXTURE, Vector2(60, 33))
+	_add_lamp_post("MarketLamp_West", Vector2(24, 30))
+	_add_lamp_post("MarketLamp_East", Vector2(48, 30))
+	_add_lamp_post("TavernLamp", Vector2(15, 30))
+
 	_add_npc("VillageResident", Vector2(34, 22), "Mabel's neighbour")
-	_add_npc("MarketKeeper", Vector2(47, 22), "Market keeper")
+	_add_npc("MarketKeeper", Vector2(47, 25), "Market keeper")
 
 
 func _build_woods() -> void:
@@ -168,10 +204,11 @@ func _build_woods() -> void:
 		var cell := Vector2i(_rng.randi_range(5, 66), _rng.randi_range(5, 43))
 		if abs(cell.y - 24) > 3 and abs(cell.x - 35) > 3:
 			_add_grass(cell)
-	_add_landmark("ForestSign", Vector2(35, 20), 1)
+	_add_sprite_prop("ForestSign", SIGNPOST_TEXTURE, Vector2(35, 20))
 	_add_landmark("ForestCamp", Vector2(16, 16), 2)
 	_add_landmark("OldStump", Vector2(59, 32), 3)
 	_add_landmark("MushroomRing", Vector2(24, 34), 4)
+	_add_lamp_post("ForestCampLamp", Vector2(18, 17))
 
 
 func _build_lake() -> void:
@@ -186,7 +223,7 @@ func _build_lake() -> void:
 			if dx * dx + dy * dy < 0.88 and dx * dx + dy * dy > 0.70:
 				_ground.set_cell(Vector2i(x, y), 0, Vector2i(6, 0))
 	_add_landmark("LakeDock", Vector2(29, 24), 5)
-	_add_landmark("LakeSign", Vector2(23, 21), 1)
+	_add_sprite_prop("LakeSign", SIGNPOST_TEXTURE, Vector2(23, 21))
 	_add_landmark("ReedBed", Vector2(61, 18), 4)
 	_add_landmark("RowBoat", Vector2(33, 20), 6)
 	_add_tree(Vector2i(12, 12))
@@ -205,7 +242,8 @@ func _build_mine() -> void:
 	_add_landmark("MineCart", Vector2(27, 21), 8)
 	_add_landmark("WoodCrates", Vector2(43, 21), 9)
 	_add_landmark("OrePile", Vector2(52, 15), 10)
-	_add_landmark("MineSign", Vector2(35, 19), 1)
+	_add_sprite_prop("MineSign", SIGNPOST_TEXTURE, Vector2(35, 19))
+	_add_lamp_post("MineEntranceLamp", Vector2(40, 15))
 	for index in range(18):
 		var cell := Vector2i(_rng.randi_range(5, 66), _rng.randi_range(3, 44))
 		if abs(cell.x - 35) < 4 or cell.y > 40:
@@ -214,12 +252,72 @@ func _build_mine() -> void:
 
 
 func _add_building(node_name: String, texture: Texture2D, cell: Vector2) -> void:
+	var world_position := (cell + Vector2(0.5, 0.5)) * TILE_SIZE
+	var sprite := Sprite2D.new()
+	sprite.name = node_name
+	sprite.texture = texture
+	sprite.position = world_position
+	sprite.z_index = int(sprite.position.y)
+	_props.add_child(sprite)
+
+	var body := StaticBody2D.new()
+	body.name = node_name + "Collision"
+	body.position = world_position + Vector2(0, texture.get_height() * 0.31)
+	var collision := CollisionShape2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = Vector2(maxf(26.0, float(texture.get_width()) * 0.62), 10.0)
+	collision.shape = shape
+	body.add_child(collision)
+	_props.add_child(body)
+
+	if node_name in ["Tavern", "Blacksmith", "Cottage_West", "Cottage_East"]:
+		_add_chimney_smoke(node_name + "Smoke", world_position + Vector2(10, -float(texture.get_height()) * 0.35))
+
+
+
+func _add_sprite_prop(node_name: String, texture: Texture2D, cell: Vector2) -> void:
 	var sprite := Sprite2D.new()
 	sprite.name = node_name
 	sprite.texture = texture
 	sprite.position = (cell + Vector2(0.5, 0.5)) * TILE_SIZE
 	sprite.z_index = int(sprite.position.y)
 	_props.add_child(sprite)
+
+
+func _add_chimney_smoke(node_name: String, world_position: Vector2) -> void:
+	var smoke := AnimatedSprite2D.new()
+	smoke.name = node_name
+	smoke.sprite_frames = CHIMNEY_SMOKE_FRAMES
+	smoke.animation = "smoke"
+	smoke.position = world_position
+	smoke.z_index = int(world_position.y) - 2
+	smoke.speed_scale = 0.72
+	_props.add_child(smoke)
+	smoke.play()
+
+
+func _add_lamp_post(node_name: String, cell: Vector2) -> void:
+	var lamp := AnimatedSprite2D.new()
+	lamp.name = node_name
+	lamp.sprite_frames = LAMP_POST_FRAMES
+	lamp.animation = "glow"
+	lamp.position = (cell + Vector2(0.5, 0.5)) * TILE_SIZE
+	lamp.z_index = int(lamp.position.y)
+	_props.add_child(lamp)
+	_lamp_posts.append(lamp)
+	lamp.play()
+
+
+func _sync_lamp_posts() -> void:
+	var state := get_node_or_null("/root/GameState")
+	var night := bool(state.call("is_night")) if state != null else false
+	for lamp in _lamp_posts:
+		if is_instance_valid(lamp):
+			lamp.visible = night
+
+
+func _on_time_changed(_minutes: int, _clock_text: String, _night: bool) -> void:
+	_sync_lamp_posts()
 
 
 func _add_npc(node_name: String, cell: Vector2, label_text: String) -> void:

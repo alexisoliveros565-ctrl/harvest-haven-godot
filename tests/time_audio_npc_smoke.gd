@@ -1,0 +1,129 @@
+extends SceneTree
+
+## Shared-clock, adaptive music and automatic NPC shop integration checks.
+
+const MainScene: PackedScene = preload("res://scenes/main.tscn")
+const EventBusScript: Script = preload("res://scripts/core/event_bus.gd")
+const GameStateScript: Script = preload("res://scripts/core/game_state.gd")
+const InventoryScript: Script = preload("res://scripts/core/inventory.gd")
+const FarmingScript: Script = preload("res://scripts/systems/farming_system.gd")
+const GatheringScript: Script = preload("res://scripts/systems/gathering_system.gd")
+const EconomyScript: Script = preload("res://scripts/systems/economy_system.gd")
+const SaveServiceScript: Script = preload("res://scripts/core/save_service.gd")
+const AudioScript: Script = preload("res://scripts/audio/audio_manager.gd")
+const WorldManagerScript: Script = preload("res://scripts/core/world_manager.gd")
+const SettingsScript: Script = preload("res://scripts/core/settings_manager.gd")
+
+var passed: int = 0
+var failed: int = 0
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	create_timer(20.0).timeout.connect(_on_watchdog_timeout)
+	_ensure_autoload("EventBus", EventBusScript)
+	_ensure_autoload("GameState", GameStateScript)
+	_ensure_autoload("Inventory", InventoryScript)
+	_ensure_autoload("FarmingSystem", FarmingScript)
+	_ensure_autoload("GatheringSystem", GatheringScript)
+	_ensure_autoload("EconomySystem", EconomyScript)
+	_ensure_autoload("SaveService", SaveServiceScript)
+	_ensure_autoload("AudioManager", AudioScript)
+	_ensure_autoload("WorldManager", WorldManagerScript)
+	_ensure_autoload("SettingsManager", SettingsScript)
+
+	var state := root.get_node("GameState")
+	var audio := root.get_node("AudioManager")
+	state.reset_new_game()
+	state.call("set_clock_running", false)
+	_expect("new day begins at 6:00 AM", state.clock_minutes == 6 * 60)
+	_expect("night is false during morning", not state.call("is_night"))
+
+	# Time advances independently of the active map and pauses when the app is paused.
+	state.call("set_clock_running", true)
+	state.call("_process", 1.0)
+	state.call("set_clock_running", false)
+	_expect("shared clock advances three in-game minutes per real second", state.clock_minutes == 6 * 60 + 3)
+
+	# Nightfall switches the generated original music track.
+	audio.call("play_music", "title", 0.0)
+	var music_player := audio.get_node("MusicPlayer") as AudioStreamPlayer
+	_expect("title theme stream is generated and playing", music_player != null and music_player.playing and music_player.stream != null)
+	_expect("title theme is loopable", music_player != null and music_player.stream is AudioStreamWAV and (music_player.stream as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_FORWARD)
+
+	state.call("set_clock_minutes", 20 * 60)
+	_expect("8 PM is classified as night", state.call("is_night"))
+	_expect("time signal selects the original night score", audio.get("_current_music_track") == "night")
+	state.call("set_clock_minutes", 6 * 60)
+	_expect("6 AM is classified as daytime", not state.call("is_night"))
+	_expect("morning signal selects the original day score", audio.get("_current_music_track") == "day")
+
+	var settings := root.get_node("SettingsManager")
+	settings.call("set_music_volume", 0.25)
+	_expect("music volume setting reaches AudioManager", is_equal_approx(float(settings.music_volume), 0.25) and audio.music_volume_db <= -11.9 and audio.music_volume_db >= -12.2)
+
+	# The shared clock rolls the day forward at 6 AM even outside the original farm scene.
+	var rollover_day: int = state.day
+	state.call("set_clock_minutes", 5 * 60 + 59)
+	state.call("set_clock_running", true)
+	state.call("_process", 1.0)
+	state.call("set_clock_running", false)
+	_expect("clock automatically advances the day at 6 AM", state.day == rollover_day + 1)
+	_expect("clock continues into the new morning after rollover", state.clock_minutes == 6 * 60 + 2)
+
+	var game := MainScene.instantiate()
+	root.add_child(game)
+	await process_frame
+	await process_frame
+	state.call("set_clock_running", false)
+
+	var player := game.get_node("Player") as CharacterBody2D
+	var hud := game.get_node("GameHUD")
+	var dialogue := hud.get_node("HUDRoot/NPCDialoguePanel") as PanelContainer
+	var shop := hud.get_node("HUDRoot/ShopPanel") as PanelContainer
+
+	# Move within the real Mabel NPC radius to trigger dialogue with no ACTION press.
+	player.global_position = Vector2(664, 184)
+	game.call("_process", 0.016)
+	_expect("approaching Mabel automatically opens dialogue", dialogue.visible)
+	_expect("Mabel is identified by her name tag", str(hud.get_node("HUDRoot/NPCDialoguePanel/NPCDialogueLayout/NPCDialogueHeader/NPCName").text) == "MABEL")
+
+	# Selecting Browse Goods opens the existing transactional shop panel.
+	hud.call("_on_npc_shop_pressed")
+	_expect("Mabel dialogue exposes the shop interaction", shop.visible)
+	_expect("shop is branded for Mabel", str(hud.get_node("HUDRoot/ShopPanel/ShopLayout/ShopTitle").text).contains("MABEL"))
+	_expect("shop includes the existing seed purchase", hud.get_node_or_null("HUDRoot/ShopPanel/ShopLayout/BuySeed") != null)
+	_expect("shop includes existing forage and lake sale options", hud.get_node_or_null("HUDRoot/ShopPanel/ShopLayout/SellBlueberries") != null and hud.get_node_or_null("HUDRoot/ShopPanel/ShopLayout/SellLakeFish") != null)
+
+	game.queue_free()
+	await process_frame
+	print("Harvest Haven time/audio/NPC tests: %d passed, %d failed." % [passed, failed])
+	quit(0 if failed == 0 else 1)
+
+
+func _ensure_autoload(node_name: String, script: Script) -> void:
+	if root.get_node_or_null(node_name) != null:
+		return
+	var node := script.new() as Node
+	node.name = node_name
+	root.add_child(node)
+
+
+func _expect(label: String, condition: bool) -> void:
+	if condition:
+		passed += 1
+		print("PASS: " + label)
+	else:
+		failed += 1
+		push_error("FAIL: " + label)
+
+
+
+func _on_watchdog_timeout() -> void:
+	if failed == 0:
+		failed = 1
+	push_error("Time, audio and NPC integration test timed out.")
+	quit(1)

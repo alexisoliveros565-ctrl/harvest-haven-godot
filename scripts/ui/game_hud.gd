@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+signal npc_shop_requested(npc_id: String)
+
 ## Landscape HUD with a compact status card, item hotbar and tactile pixel-style buttons.
 
 const ITEM_ICON_SCRIPT: Script = preload("res://scripts/ui/pixel_item_icon.gd")
@@ -22,6 +24,12 @@ var clock_weather_label: Label
 var message_label: Label
 var energy_bar: ProgressBar
 var shop_panel: PanelContainer
+var shop_title_label: Label
+var npc_dialogue_panel: PanelContainer
+var npc_dialogue_title: Label
+var npc_dialogue_message: Label
+var npc_shop_button: Button
+var _npc_dialogue_id: String = ""
 var shop_button: Button
 var bag_button: Button
 var map_button: Button
@@ -49,6 +57,7 @@ func _ready() -> void:
 	_build_hotbar(root)
 	_build_inventory_panel(root)
 	_build_world_map_panel(root)
+	_build_npc_dialogue_panel(root)
 	_build_message_toast(root)
 
 	var action_button := _make_button("ACTION", Vector2(-120, -64), Vector2(-16, -8), root, true)
@@ -389,6 +398,7 @@ func _on_map_pressed() -> void:
 	if map_panel.visible:
 		map_panel.hide()
 		return
+	hide_npc_dialogue()
 	if inventory_panel != null:
 		inventory_panel.hide()
 	if shop_panel != null:
@@ -432,6 +442,104 @@ func _short_item_name(item_id: String) -> String:
 			return ""
 
 
+
+func _build_npc_dialogue_panel(root: Control) -> void:
+	npc_dialogue_panel = PanelContainer.new()
+	npc_dialogue_panel.name = "NPCDialoguePanel"
+	npc_dialogue_panel.position = Vector2(170.0, 158.0)
+	npc_dialogue_panel.size = Vector2(300.0, 94.0)
+	npc_dialogue_panel.visible = false
+	npc_dialogue_panel.theme = PARCHMENT_THEME
+	root.add_child(npc_dialogue_panel)
+
+	var layout := VBoxContainer.new()
+	layout.name = "NPCDialogueLayout"
+	layout.add_theme_constant_override("separation", 3)
+	npc_dialogue_panel.add_child(layout)
+
+	var header := HBoxContainer.new()
+	header.name = "NPCDialogueHeader"
+	layout.add_child(header)
+	npc_dialogue_title = Label.new()
+	npc_dialogue_title.name = "NPCName"
+	npc_dialogue_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	npc_dialogue_title.add_theme_color_override("font_color", TEXT_GOLD)
+	npc_dialogue_title.add_theme_font_size_override("font_size", 11)
+	header.add_child(npc_dialogue_title)
+
+	var close := Button.new()
+	close.name = "NPCDialogueClose"
+	close.text = "X"
+	close.custom_minimum_size = Vector2(24, 22)
+	close.focus_mode = Control.FOCUS_NONE
+	close.add_theme_font_size_override("font_size", 9)
+	_apply_button_style(close, Color("#81513b"), PANEL_BORDER, Color("#a56849"))
+	close.pressed.connect(hide_npc_dialogue)
+	header.add_child(close)
+
+	npc_dialogue_message = Label.new()
+	npc_dialogue_message.name = "NPCMessage"
+	npc_dialogue_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	npc_dialogue_message.add_theme_color_override("font_color", TEXT_MAIN)
+	npc_dialogue_message.add_theme_font_size_override("font_size", 9)
+	layout.add_child(npc_dialogue_message)
+
+	npc_shop_button = Button.new()
+	npc_shop_button.name = "NPCShopButton"
+	npc_shop_button.text = "BROWSE GOODS"
+	npc_shop_button.custom_minimum_size = Vector2(120, 25)
+	npc_shop_button.focus_mode = Control.FOCUS_NONE
+	npc_shop_button.add_theme_font_size_override("font_size", 9)
+	_apply_button_style(npc_shop_button, Color("#687b4b"), PANEL_BORDER, Color("#80945b"))
+	npc_shop_button.pressed.connect(_on_npc_shop_pressed)
+	layout.add_child(npc_shop_button)
+
+
+func show_npc_dialogue(npc_id: String, display_name: String, message: String, has_shop: bool = false) -> void:
+	_npc_dialogue_id = npc_id
+	if npc_dialogue_title != null:
+		npc_dialogue_title.text = display_name.to_upper()
+	if npc_dialogue_message != null:
+		npc_dialogue_message.text = message
+	if npc_shop_button != null:
+		npc_shop_button.visible = has_shop
+	if inventory_panel != null:
+		inventory_panel.hide()
+	if shop_panel != null:
+		shop_panel.hide()
+	if map_panel != null:
+		map_panel.hide()
+	if npc_dialogue_panel != null:
+		npc_dialogue_panel.show()
+	_play_sound("ui")
+
+
+func hide_npc_dialogue() -> void:
+	if npc_dialogue_panel != null:
+		npc_dialogue_panel.hide()
+	_npc_dialogue_id = ""
+
+
+func _on_npc_shop_pressed() -> void:
+	var npc_id := _npc_dialogue_id
+	hide_npc_dialogue()
+	npc_shop_requested.emit(npc_id)
+	_play_sound("ui")
+
+
+func open_shop_for_npc(npc_id: String) -> void:
+	if shop_panel == null:
+		return
+	hide_npc_dialogue()
+	if inventory_panel != null:
+		inventory_panel.hide()
+	if map_panel != null:
+		map_panel.hide()
+	if shop_title_label != null:
+		shop_title_label.text = "MABEL'S VILLAGE SHOP" if npc_id == "Mabel" else "VILLAGE MARKET"
+	shop_panel.show()
+
+
 func _build_message_toast(root: Control) -> void:
 	var message_panel := PanelContainer.new()
 	message_panel.name = "MessageToast"
@@ -458,6 +566,7 @@ func _connect_gameplay_signals() -> void:
 		events.connect("coins_changed", _on_state_event)
 		events.connect("energy_changed", _on_state_event)
 		events.connect("day_changed", _on_day_event)
+		events.connect("time_changed", _on_time_changed)
 		events.connect("state_reset", _refresh)
 
 	var inventory := get_node_or_null("/root/Inventory")
@@ -477,6 +586,9 @@ func _connect_gameplay_signals() -> void:
 		economy.connect("transaction_completed", _on_shop_message)
 		economy.connect("transaction_failed", _on_shop_message)
 
+	var state := get_node_or_null("/root/GameState")
+	if state != null:
+		_on_time_changed(int(state.clock_minutes), str(state.call("get_clock_text")), bool(state.call("is_night")))
 	var world := get_parent().get_node_or_null("HarvestFarmWorld/WorldAmbience")
 	if world != null and world.has_signal("clock_updated"):
 		world.connect("clock_updated", _on_clock_updated)
@@ -485,15 +597,24 @@ func _connect_gameplay_signals() -> void:
 
 
 func _on_clock_updated(clock_text: String, weather_name: String) -> void:
+	var state := get_node_or_null("/root/GameState")
+	var condition := weather_name.to_upper()
+	if state != null and bool(state.call("is_night")):
+		condition = "NIGHT"
 	if clock_weather_label != null:
-		clock_weather_label.text = "%s  ·  %s" % [clock_text, weather_name.to_upper()]
+		clock_weather_label.text = "%s  ·  %s" % [clock_text, condition]
+
+
+func _on_time_changed(_minutes: int, clock_text: String, night: bool) -> void:
+	if clock_weather_label != null:
+		clock_weather_label.text = "%s  ·  %s" % [clock_text, "NIGHT" if night else "DAY"]
 
 
 func _build_shop_panel(root: Control) -> void:
 	shop_panel = PanelContainer.new()
 	shop_panel.name = "ShopPanel"
-	shop_panel.position = Vector2(390.0, 66.0)
-	shop_panel.size = Vector2(236.0, 218.0)
+	shop_panel.position = Vector2(390.0, 40.0)
+	shop_panel.size = Vector2(236.0, 280.0)
 	shop_panel.visible = false
 	shop_panel.theme = PARCHMENT_THEME
 	root.add_child(shop_panel)
@@ -503,11 +624,12 @@ func _build_shop_panel(root: Control) -> void:
 	layout.add_theme_constant_override("separation", 4)
 	shop_panel.add_child(layout)
 
-	var title := Label.new()
-	title.text = "MABEL'S VILLAGE SHOP"
-	title.add_theme_color_override("font_color", TEXT_GOLD)
-	title.add_theme_font_size_override("font_size", 12)
-	layout.add_child(title)
+	shop_title_label = Label.new()
+	shop_title_label.name = "ShopTitle"
+	shop_title_label.text = "MABEL'S VILLAGE SHOP"
+	shop_title_label.add_theme_color_override("font_color", TEXT_GOLD)
+	shop_title_label.add_theme_font_size_override("font_size", 12)
+	layout.add_child(shop_title_label)
 
 	var subtitle := Label.new()
 	subtitle.text = "SEEDS & FARM SUPPLIES"
@@ -519,11 +641,17 @@ func _build_shop_panel(root: Control) -> void:
 	var sell_turnip := _make_panel_button("Sell turnip  ·  15G", layout, "SellTurnip")
 	var sell_wood := _make_panel_button("Sell wood  ·  4G", layout, "SellWood")
 	var sell_stone := _make_panel_button("Sell stone  ·  3G", layout, "SellStone")
+	var sell_blueberry := _make_panel_button("Sell blueberries  ·  8G", layout, "SellBlueberries")
+	var sell_herb := _make_panel_button("Sell wild herb  ·  6G", layout, "SellWildHerb")
+	var sell_fish := _make_panel_button("Sell lake fish  ·  20G", layout, "SellLakeFish")
 	var close := _make_panel_button("Close shop", layout, "CloseShop")
 	buy_seed.pressed.connect(func() -> void: _run_transaction(true, "turnip_seed"))
 	sell_turnip.pressed.connect(func() -> void: _run_transaction(false, "turnip"))
 	sell_wood.pressed.connect(func() -> void: _run_transaction(false, "wood"))
 	sell_stone.pressed.connect(func() -> void: _run_transaction(false, "stone"))
+	sell_blueberry.pressed.connect(func() -> void: _run_transaction(false, "blueberry"))
+	sell_herb.pressed.connect(func() -> void: _run_transaction(false, "wild_herb"))
+	sell_fish.pressed.connect(func() -> void: _run_transaction(false, "lake_fish"))
 	close.pressed.connect(func() -> void:
 		_play_sound("ui")
 		shop_panel.hide()
@@ -596,10 +724,17 @@ func _on_action_pressed() -> void:
 
 
 func _on_rest_pressed() -> void:
-	var state := get_node_or_null("/root/GameState")
-	if state != null and state.advance_day():
+	var game := get_parent()
+	if game == null or not game.has_method("try_sleep"):
+		_on_action_result("Sleep is unavailable right now.")
+		return
+	var result: Variant = game.call("try_sleep")
+	if typeof(result) != TYPE_DICTIONARY:
+		_on_action_result("Sleep is unavailable right now.")
+		return
+	if bool(result.get("success", false)):
 		_play_sound("sleep")
-		_on_action_result("A new day begins. Your energy is restored.")
+	_on_action_result(str(result.get("message", "You cannot sleep right now.")))
 
 
 func _on_shop_pressed() -> void:
@@ -611,9 +746,7 @@ func _on_shop_pressed() -> void:
 	if player.global_position.distance_to(SHOP_CENTER) > SHOP_INTERACTION_RADIUS:
 		_on_action_result("Walk up to Mabel's shop in Bluebell Village.")
 		return
-	if inventory_panel != null:
-		inventory_panel.hide()
-	shop_panel.visible = true
+	open_shop_for_npc("Mabel")
 	_on_action_result("Mabel: Welcome! Take a look at my goods.")
 
 

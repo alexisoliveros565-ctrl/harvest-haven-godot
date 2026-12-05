@@ -25,6 +25,7 @@ var _inside_house: bool = false
 var _house_entry_cooldown: float = 0.0
 var _zone_transition_cooldown: float = 0.0
 var _current_zone_id: String = "harvest_farm"
+var _nearby_npc_id: String = ""
 
 
 func _ready() -> void:
@@ -67,8 +68,20 @@ func _ready() -> void:
 	add_child(_touch_controls)
 
 	var events := get_node_or_null("/root/EventBus")
-	if events != null and not events.is_connected("day_changed", _on_day_changed):
-		events.connect("day_changed", _on_day_changed)
+	if events != null:
+		if not events.is_connected("day_changed", _on_day_changed):
+			events.connect("day_changed", _on_day_changed)
+		if not events.is_connected("time_changed", _on_time_changed):
+			events.connect("time_changed", _on_time_changed)
+	var state := get_node_or_null("/root/GameState")
+	if state != null:
+		state.call("set_clock_running", true)
+	apply_daylight_tint()
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.call("play_music", "night" if state != null and state.call("is_night") else "day", 1.0)
+	if _hud != null and _hud.has_signal("npc_shop_requested"):
+		_hud.connect("npc_shop_requested", _on_npc_shop_requested)
 
 	var manager := get_node_or_null("/root/WorldManager")
 	if manager != null:
@@ -97,6 +110,7 @@ func _process(delta: float) -> void:
 
 	if _zone_transition_cooldown <= 0.0:
 		_check_zone_exits()
+	_update_npc_proximity()
 
 
 
@@ -156,10 +170,14 @@ func _travel_to_zone(target_zone: String, arrival_position: Vector2) -> void:
 	add_child(_world)
 
 	_current_zone_id = target_zone
+	_nearby_npc_id = ""
+	if _hud != null:
+		_hud.call("hide_npc_dialogue")
 	_player.global_position = arrival_position
 	_zone_transition_cooldown = 1.5
 	_house_entry_cooldown = 1.5
 	_snap_player_camera()
+	apply_daylight_tint()
 	if _hud != null:
 		_hud.call("set_current_location", _current_zone_id)
 		_hud.call("_on_action_result", "Arrived at %s." % manager.get_zone_name(_current_zone_id))
@@ -172,9 +190,95 @@ func _play_transition_sound() -> void:
 		audio.call("play_sfx", "ui")
 
 
+
+func _on_time_changed(_minutes: int, _clock_text: String, _night: bool) -> void:
+	apply_daylight_tint()
+
+
+func apply_daylight_tint() -> void:
+	var state := get_node_or_null("/root/GameState")
+	if state == null:
+		return
+	var tint: Color = state.call("get_daylight_tint")
+	if _world != null:
+		_world.modulate = tint
+	if _player != null:
+		_player.modulate = tint
+	if _interior != null:
+		_interior.modulate = tint
+
+
+func try_sleep() -> Dictionary:
+	if not _inside_house or _player == null or _interior == null:
+		return {"success": false, "message": "You need to be inside your farmhouse to sleep."}
+	var bed_position: Vector2 = _interior.call("get_bed_interaction_position")
+	if _player.global_position.distance_to(INTERIOR_ORIGIN + bed_position) > 28.0:
+		return {"success": false, "message": "Stand beside your bed before sleeping."}
+	var state := get_node_or_null("/root/GameState")
+	if state == null:
+		return {"success": false, "message": "Sleep is unavailable right now."}
+	if not state.call("is_night"):
+		return {"success": false, "message": "It is still daytime. You can sleep after 8:00 PM."}
+	if not state.call("sleep_until_morning"):
+		return {"success": false, "message": "You cannot sleep right now."}
+	_save_current_world()
+	return {"success": true, "message": "You slept through the night. Day %d begins at 6:00 AM." % state.day}
+
+
+func _update_npc_proximity() -> void:
+	if _inside_house or _world == null or _player == null or _hud == null:
+		return
+	var props := _world.get_node_or_null("Props")
+	var nearest: Node2D
+	var nearest_distance: float = 48.0
+	if props != null:
+		for child in props.get_children():
+			if not child is Node2D or child.get_node_or_null("AnimatedSprite2D") == null:
+				continue
+			var npc := child as Node2D
+			var distance := _player.global_position.distance_to(npc.global_position)
+			if distance <= nearest_distance:
+				nearest = npc
+				nearest_distance = distance
+	if nearest == null:
+		if not _nearby_npc_id.is_empty():
+			_nearby_npc_id = ""
+			_hud.call("hide_npc_dialogue")
+		return
+	if nearest.name == _nearby_npc_id:
+		return
+	_nearby_npc_id = str(nearest.name)
+	var shop_available := _nearby_npc_id == "Mabel"
+	var name_node := nearest.get_node_or_null("NameTag") as Label
+	var npc_name := name_node.text if name_node != null else _nearby_npc_id.replace("_", " ")
+	var greeting := "Welcome to the valley. Enjoy your day!"
+	match _nearby_npc_id:
+		"Mabel":
+			greeting = "Hello there! Need seeds or supplies for the farm?"
+		"VillageResident":
+			greeting = "The woods are peaceful today. Follow the eastern road to the lake."
+		"MarketKeeper":
+			greeting = "Fresh goods arrive at the market every morning."
+	_hud.call("show_npc_dialogue", _nearby_npc_id, npc_name, greeting, shop_available)
+
+
+func _on_npc_shop_requested(npc_id: String) -> void:
+	if npc_id != "Mabel":
+		return
+	if _hud != null:
+		_hud.call("open_shop_for_npc", npc_id)
+
+
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_PREDELETE:
+		var state := get_node_or_null("/root/GameState")
+		if state != null:
+			state.call("set_clock_running", false)
 		_save_current_world()
+	elif what == NOTIFICATION_APPLICATION_RESUMED:
+		var state := get_node_or_null("/root/GameState")
+		if state != null:
+			state.call("set_clock_running", true)
 
 
 func is_inside_house() -> bool:
@@ -192,8 +296,12 @@ func _enter_farmhouse() -> void:
 	_interior.position = INTERIOR_ORIGIN
 	add_child(_interior)
 	_inside_house = true
+	_nearby_npc_id = ""
+	if _hud != null:
+		_hud.call("hide_npc_dialogue")
 	_player.global_position = INTERIOR_ORIGIN + INTERIOR_PLAYER_SPAWN
 	_snap_player_camera()
+	apply_daylight_tint()
 	_show_house_message("You step into your farmhouse. The bed is ready whenever you need it.")
 
 

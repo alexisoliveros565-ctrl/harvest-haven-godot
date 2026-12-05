@@ -10,6 +10,8 @@ const TILE_SIZE := 16
 const NATURE_TILESET: TileSet = preload("res://assets/tilesets/nature_tileset.tres")
 const VILLAGE_TILESET: TileSet = preload("res://assets/tilesets/village_tileset.tres")
 const HOUSE_TEXTURE: Texture2D = preload("res://assets/buildings/house_red.png")
+const BARN_TEXTURE: Texture2D = preload("res://assets/buildings/barn.png")
+const CHIMNEY_SMOKE_FRAMES: SpriteFrames = preload("res://assets/props/chimney_smoke_frames.tres")
 const SHOP_TEXTURE: Texture2D = preload("res://assets/buildings/shop.png")
 const OAK_SHEET: Texture2D = preload("res://assets/props/oak_tree_sheet.png")
 const GRASS_SHEET: Texture2D = preload("res://assets/props/tall_grass_sheet.png")
@@ -97,6 +99,7 @@ func _build_pond() -> void:
 func _build_buildings() -> void:
 	_add_building("Farmhouse", HOUSE_TEXTURE, Vector2(10 * TILE_SIZE, 13 * TILE_SIZE))
 	_add_building("VillageShop", SHOP_TEXTURE, Vector2(41 * TILE_SIZE, 10 * TILE_SIZE))
+	_add_building("Barn", BARN_TEXTURE, Vector2(25 * TILE_SIZE, 13 * TILE_SIZE))
 
 
 func _add_building(building_name: String, texture: Texture2D, world_position: Vector2) -> void:
@@ -112,10 +115,21 @@ func _add_building(building_name: String, texture: Texture2D, world_position: Ve
 	body.position = world_position + Vector2(0, 7)
 	var collision := CollisionShape2D.new()
 	var shape := RectangleShape2D.new()
-	shape.size = Vector2(34, 14)
+	shape.size = Vector2(maxf(34.0, float(texture.get_width()) * 0.62), 14)
 	collision.shape = shape
 	body.add_child(collision)
 	add_child(body)
+
+	if building_name in ["Farmhouse", "Barn"]:
+		var smoke := AnimatedSprite2D.new()
+		smoke.name = building_name + "ChimneySmoke"
+		smoke.sprite_frames = CHIMNEY_SMOKE_FRAMES
+		smoke.animation = "smoke"
+		smoke.position = world_position + Vector2(12, -float(texture.get_height()) * 0.35)
+		smoke.z_index = int(smoke.position.y) - 2
+		smoke.speed_scale = 0.72
+		props.add_child(smoke)
+		smoke.play()
 
 
 func _build_mabel() -> void:

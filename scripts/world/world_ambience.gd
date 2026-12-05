@@ -8,11 +8,8 @@ signal clock_updated(clock_text: String, weather_name: String)
 const WORLD_WIDTH_PIXELS: float = 56.0 * 16.0
 const WORLD_HEIGHT_PIXELS: float = 36.0 * 16.0
 const REDRAW_INTERVAL: float = 1.0 / 20.0
-const DAY_LENGTH_SECONDS: float = 480.0
-const START_MINUTES: int = 6 * 60
 
 var _time: float = 0.0
-var _day_seconds: float = 0.0
 var _redraw_timer: float = 0.0
 var _wind_timer: float = 0.0
 var _wind_direction := Vector2.RIGHT
@@ -52,8 +49,11 @@ func _ready() -> void:
 	_begin_wind_gust()
 
 	var events := get_node_or_null("/root/EventBus")
-	if events != null and not events.is_connected("day_changed", _on_day_changed):
-		events.connect("day_changed", _on_day_changed)
+	if events != null:
+		if not events.is_connected("day_changed", _on_day_changed):
+			events.connect("day_changed", _on_day_changed)
+		if not events.is_connected("time_changed", _on_time_changed): 
+			events.connect("time_changed", _on_time_changed)
 	var state := get_node_or_null("/root/GameState")
 	var current_day: int = int(state.day) if state != null else 1
 	_set_weather_for_day(current_day)
@@ -74,11 +74,13 @@ func get_weather_name() -> String:
 
 
 func get_clock_text() -> String:
-	return _format_clock(_get_game_minutes())
+	var state := get_node_or_null("/root/GameState")
+	return str(state.call("get_clock_text")) if state != null else "6:00 AM"
 
 
 func get_daylight_strength() -> float:
-	return _daylight_at_hour(float(_get_game_minutes()) / 60.0)
+	var state := get_node_or_null("/root/GameState")
+	return float(state.call("get_daylight_strength")) if state != null else 1.0
 
 
 func _set_weather_for_day(day_number: int) -> void:
@@ -110,7 +112,6 @@ func _set_weather_for_day(day_number: int) -> void:
 
 
 func _on_day_changed(new_day: int, _previous_day: int) -> void:
-	_day_seconds = 0.0
 	_last_game_minute = -1
 	_set_weather_for_day(new_day)
 	_apply_daylight_tint()
@@ -125,14 +126,6 @@ func _begin_wind_gust() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	_day_seconds += delta
-	if _day_seconds >= DAY_LENGTH_SECONDS:
-		var state := get_node_or_null("/root/GameState")
-		if state != null and state.advance_day():
-			# The day_changed callback resets the clock after crops and resources update.
-			pass
-		else:
-			_day_seconds = 0.0
 	_apply_daylight_tint()
 	_emit_clock_if_changed()
 
@@ -202,8 +195,8 @@ func _process(delta: float) -> void:
 
 
 func _get_game_minutes() -> int:
-	var elapsed_minutes: int = int(floor((_day_seconds / DAY_LENGTH_SECONDS) * 1440.0))
-	return posmod(START_MINUTES + elapsed_minutes, 1440)
+	var state := get_node_or_null("/root/GameState")
+	return int(state.clock_minutes) if state != null else 6 * 60
 
 
 func _format_clock(total_minutes: int) -> String:
@@ -245,14 +238,20 @@ func _apply_daylight_tint() -> void:
 	else:
 		tint = dusk.lerp(night, smoothstep(20.0, 24.0, hour))
 
-	var world_root := get_parent() as CanvasItem
-	if world_root != null:
-		world_root.modulate = tint
 	var main_root := get_parent().get_parent() if get_parent() != null else null
-	if main_root != null:
-		var player := main_root.get_node_or_null("Player") as CanvasItem
-		if player != null:
-			player.modulate = tint
+	if main_root != null and main_root.has_method("apply_daylight_tint"):
+		main_root.call("apply_daylight_tint")
+	else:
+		var world_root := get_parent() as CanvasItem
+		if world_root != null:
+			world_root.modulate = tint
+
+
+
+func _on_time_changed(_minutes: int, _clock_text: String, _night: bool) -> void:
+	_apply_daylight_tint()
+	_emit_clock_if_changed()
+	queue_redraw()
 
 
 func _emit_clock_if_changed(force: bool = false) -> void:
@@ -260,7 +259,7 @@ func _emit_clock_if_changed(force: bool = false) -> void:
 	if not force and current_minute == _last_game_minute:
 		return
 	_last_game_minute = current_minute
-	clock_updated.emit(_format_clock(current_minute), _weather)
+	clock_updated.emit(get_clock_text(), _weather)
 
 
 func _draw() -> void:

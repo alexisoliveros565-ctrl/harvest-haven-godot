@@ -28,6 +28,7 @@ var _world_list: VBoxContainer
 var _continue_button: Button
 var _master_slider: HSlider
 var _sfx_slider: HSlider
+var _music_slider: HSlider
 
 
 func _ready() -> void:
@@ -37,6 +38,9 @@ func _ready() -> void:
 	_build_screen()
 	_refresh_world_state()
 	queue_redraw()
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.call("play_music", "title", 1.0)
 
 
 func _draw() -> void:
@@ -203,7 +207,7 @@ func _build_worlds_panel() -> void:
 
 
 func _build_settings_panel() -> void:
-	_settings_card = _make_card("SettingsPanel", Vector2(266, 92), Vector2(340, 244))
+	_settings_card = _make_card("SettingsPanel", Vector2(266, 72), Vector2(340, 284))
 	_settings_card.visible = false
 	add_child(_settings_card)
 	var column := _make_column(_settings_card)
@@ -226,6 +230,15 @@ func _build_settings_panel() -> void:
 	column.add_child(_sfx_slider)
 	_master_slider.value_changed.connect(_on_master_volume_changed)
 	_sfx_slider.value_changed.connect(_on_sfx_volume_changed)
+	column.add_child(_make_label("MUSIC", 8, MUTED))
+	_music_slider = HSlider.new()
+	_music_slider.name = "MusicVolumeSlider"
+	_music_slider.min_value = 0.0
+	_music_slider.max_value = 1.0
+	_music_slider.step = 0.01
+	_music_slider.value = 0.64
+	column.add_child(_music_slider)
+	_music_slider.value_changed.connect(_on_music_volume_changed)
 	column.add_child(_make_button("BACK", "SettingsBackButton", _show_main))
 	_load_settings_values()
 
@@ -444,10 +457,11 @@ func _on_settings_pressed() -> void:
 
 func _load_settings_values() -> void:
 	var settings := get_node_or_null("/root/SettingsManager")
-	if settings == null or _master_slider == null or _sfx_slider == null:
+	if settings == null or _master_slider == null or _sfx_slider == null or _music_slider == null:
 		return
 	_master_slider.set_value_no_signal(float(settings.master_volume))
 	_sfx_slider.set_value_no_signal(float(settings.sfx_volume))
+	_music_slider.set_value_no_signal(float(settings.music_volume))
 
 
 func _on_master_volume_changed(value: float) -> void:
@@ -460,6 +474,13 @@ func _on_sfx_volume_changed(value: float) -> void:
 	var settings := get_node_or_null("/root/SettingsManager")
 	if settings != null:
 		settings.set_sfx_volume(value)
+
+
+
+func _on_music_volume_changed(value: float) -> void:
+	var settings := get_node_or_null("/root/SettingsManager")
+	if settings != null:
+		settings.call("set_music_volume", value)
 
 
 func _on_exit_pressed() -> void:

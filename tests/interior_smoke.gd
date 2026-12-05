@@ -1,6 +1,6 @@
 extends SceneTree
 
-## Verifies proximity entry, a bounded walkable room, automatic exit and repeatable sleep.
+## Verifies automatic farmhouse entry/exit and bed-only night sleep.
 
 const MainScene: PackedScene = preload("res://scenes/main.tscn")
 const EventBusScript: Script = preload("res://scripts/core/event_bus.gd")
@@ -61,15 +61,40 @@ func _run() -> void:
 	_expect("farm world returns after exit", world.visible)
 	_expect("player returns to outside doorway", player.global_position.distance_to(Vector2(160, 268)) < 1.0)
 
-	# Sleep is deliberately available anywhere and has no one-press cooldown.
+	# Sleeping is blocked outdoors, then blocked indoors until the player is beside the bed at night.
 	var state := root.get_node("GameState")
 	state.reset_new_game()
+	state.call("set_clock_running", false)
 	var hud := game.get_node("GameHUD")
 	var day_before: int = state.day
 	hud.call("_on_rest_pressed")
+	_expect("sleep is refused while outside the farmhouse", state.day == day_before)
+
+	# Re-enter automatically to test the actual bed interaction point.
+	player.global_position = Vector2(160, 223)
+	game.set("_house_entry_cooldown", 0.0)
+	game.call("_process", 0.016)
+	await process_frame
+	await process_frame
+	_expect("player can re-enter farmhouse for bed use", game.call("is_inside_house"))
+	var room := game.get_node("FarmhouseInterior") as Node2D
+	var bed_local: Vector2 = room.call("get_bed_interaction_position")
+	player.global_position = room.global_position + bed_local
+
 	hud.call("_on_rest_pressed")
-	_expect("sleep button can be used outside the house", state.day == day_before + 2)
-	_expect("repeated sleep restores energy on successive days", state.energy == state.MAX_ENERGY)
+	_expect("sleep is refused beside the bed during daytime", state.day == day_before)
+	_expect("daytime sleep refusal keeps the morning clock", state.clock_minutes == 6 * 60)
+
+	state.call("set_clock_minutes", 19 * 60 + 59)
+	hud.call("_on_rest_pressed")
+	_expect("sleep remains locked before 8 PM", state.day == day_before)
+
+	state.call("set_clock_minutes", 20 * 60)
+	state.spend_energy(60)
+	hud.call("_on_rest_pressed")
+	_expect("bed sleep succeeds at night", state.day == day_before + 1)
+	_expect("sleep advances the shared clock to 6 AM", state.clock_minutes == 6 * 60)
+	_expect("sleep restores player energy", state.energy == state.MAX_ENERGY)
 
 	game.queue_free()
 	print("Harvest Haven interior tests: %d passed, %d failed." % [passed, failed])
