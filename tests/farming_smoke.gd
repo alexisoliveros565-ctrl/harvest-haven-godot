@@ -35,9 +35,9 @@ func _run() -> void:
 	state.advance_day()
 	_expect_equal("first watered day advances crop growth", farming.get_plot_data(crop_cell).get("days_grown", -1), 1)
 	_expect_false("crop needs watering again after day rollover", farming.get_plot_data(crop_cell).get("watered", true))
-	farming.interact_at_cell(crop_cell)
+	_expect_true("crop can be watered on the second day", farming.interact_at_cell(crop_cell))
 	state.advance_day()
-	farming.interact_at_cell(crop_cell)
+	_expect_true("crop can be watered on the third day", farming.interact_at_cell(crop_cell))
 	state.advance_day()
 	_expect_equal("crop becomes ready after three watered days", farming.get_plot_state(crop_cell), "ready")
 
@@ -52,10 +52,10 @@ func _run() -> void:
 	_expect_true("mature crop can be harvested after making room", farming.interact_at_cell(crop_cell))
 	_expect_equal("harvest adds one turnip", inventory.get_count("turnip"), 1)
 	_expect_equal("harvested plot returns to empty", farming.get_plot_state(crop_cell), "empty")
-	_expect_false("harvested plot cannot be harvested twice", farming.interact_at_cell(crop_cell))
-	_expect_equal("second harvest attempt does not duplicate crop", inventory.get_count("turnip"), 1)
+	_expect_true("empty harvested plot can be tilled again", farming.interact_at_cell(crop_cell))
+	_expect_equal("new till action does not duplicate the previous harvest", inventory.get_count("turnip"), 1)
 
-	inventory.slot_limit = InventoryScript.MAX_SLOTS
+	inventory.slot_limit = 24
 	_expect_false("inventory rejects a stack above its limit", inventory.add_item("turnip", 99))
 	_expect_equal("rejected stack addition preserves amount", inventory.get_count("turnip"), 1)
 
