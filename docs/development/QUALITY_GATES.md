@@ -1,8 +1,30 @@
 # Quality gates
 
-1. Source review: inspect changed files and references.
-2. Static checks: verify required files, scene/script paths, configuration keys, and basic syntax patterns.
-3. Godot validation: import project and run the main scene in the target Godot version.
-4. Android validation: install APK and verify touch input, orientation, performance, suspend/resume, and save persistence.
+Every gameplay milestone must pass the applicable checks before it is marked complete.
 
-A gate may only be marked passed when its check was actually executed. Static review is not a substitute for runtime validation. Self-review must not be described as independent review.
+## 1. Source review
+
+- Clear ownership and boundaries between systems.
+- No hidden mutations that bypass domain rules.
+- Defensive handling of invalid data and missing dependencies.
+- No broken resource paths or untracked binary assets.
+
+## 2. Automated checks
+
+- Run the project test runner in Godot 4 headless mode.
+- Add regression tests for every discovered bug.
+- Preserve the test output and exact engine version used.
+
+## 3. Godot validation
+
+- Import the project in the target Godot 4 editor.
+- Run the main scene and inspect the debugger for errors and warnings.
+- Exercise each acceptance path in the running game.
+
+## 4. Android validation
+
+- Launch on the target Android device.
+- Check landscape orientation, safe areas, touch input, readability, memory, and frame pacing.
+- Do not call an APK release-ready until install and gameplay are confirmed on-device.
+
+**Boundary:** Static review is not runtime testing. A self-review is not an independent review. A successful commit is not proof that the project imports or runs.
