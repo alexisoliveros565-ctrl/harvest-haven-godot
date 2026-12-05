@@ -4,6 +4,7 @@ extends Control
 ## These are drawn at native pixel scale to keep the project's art crisp.
 
 @export var item_id: String = "turnip_seed"
+@export_range(1.0, 5.0, 0.5) var render_scale: float = 1.0
 
 var _origin := Vector2.ZERO
 
@@ -33,12 +34,15 @@ func _ready() -> void:
 
 
 func _draw() -> void:
-	_origin = Vector2(floor((size.x - 16.0) * 0.5), floor((size.y - 16.0) * 0.5))
+	var drawn_size := Vector2(16.0, 16.0) * render_scale
+	_origin = Vector2(floor((size.x - drawn_size.x) * 0.5), floor((size.y - drawn_size.y) * 0.5))
 	match item_id:
 		"turnip_seed":
 			_draw_seed_sack()
 		"turnip":
 			_draw_turnip()
+		"turnip_plant":
+			_draw_turnip_plant()
 		"wood":
 			_draw_wood()
 		"stone":
@@ -55,7 +59,7 @@ func _draw() -> void:
 
 
 func _pixel(x: int, y: int, width: int, height: int, tint: Color) -> void:
-	draw_rect(Rect2(_origin + Vector2(x, y), Vector2(width, height)), tint)
+	draw_rect(Rect2(_origin + Vector2(x, y) * render_scale, Vector2(width, height) * render_scale), tint)
 
 
 func _draw_seed_sack() -> void:
@@ -66,6 +70,22 @@ func _draw_seed_sack() -> void:
 	_pixel(10, 6, 1, 5, WOOD_DARK)
 	_pixel(5, 12, 7, 2, WOOD_DARK)
 	_pixel(7, 3, 2, 1, LEAF)
+
+
+func _draw_turnip_plant() -> void:
+	_pixel(1, 13, 14, 2, WOOD_DARK)
+	_pixel(3, 12, 10, 1, WOOD)
+	_pixel(7, 9, 2, 4, CREAM)
+	_pixel(6, 11, 4, 2, Color("#e8d7b2"))
+	_pixel(8, 3, 2, 7, LEAF_DARK)
+	_pixel(3, 3, 6, 3, LEAF)
+	_pixel(2, 2, 5, 2, LEAF_LIGHT)
+	_pixel(4, 1, 3, 2, LEAF)
+	_pixel(9, 2, 5, 3, LEAF)
+	_pixel(11, 1, 3, 2, LEAF_LIGHT)
+	_pixel(9, 5, 4, 2, LEAF_DARK)
+	_pixel(5, 5, 4, 2, LEAF_LIGHT)
+	_pixel(7, 7, 4, 2, CREAM)
 
 
 func _draw_turnip() -> void:

@@ -26,6 +26,11 @@ func _run() -> void:
 	var world := game.get_node_or_null("HarvestFarmWorld")
 	_expect(world != null, "farm world exists")
 	if world != null:
+		var ground := world.get_node("Ground") as TileMapLayer
+		_expect(ground.get_cell_atlas_coords(Vector2i(28, 7)) == Vector2i(6, 0), "pond has a sandy shoreline terrain tile")
+		_expect(ground.get_cell_atlas_coords(Vector2i(46, 28)) == Vector2i(7, 0), "farm has a separate stony terrain patch")
+		_expect(ground.get_cell_atlas_coords(Vector2i(10, 17)) == Vector2i(5, 0), "winding dirt path still connects the farmhouse approach")
+	if world != null:
 		var props := world.get_node_or_null("Props")
 		_expect(props != null, "world prop layer exists")
 		if props != null:
@@ -147,6 +152,18 @@ func _run() -> void:
 			farming != null and farming.get_plot_state(Vector2i(12, 23)) == "tilled",
 			"real farm interaction still works with feedback enabled"
 		)
+
+	var menu_scene := load("res://scenes/menu.tscn") as PackedScene
+	_expect(menu_scene != null, "pixel title scene loads")
+	if menu_scene != null:
+		var menu := menu_scene.instantiate() as Control
+		root.add_child(menu)
+		await process_frame
+		var before_clock: float = float(menu.get("_background_clock"))
+		menu.call("_process", 0.25)
+		_expect(float(menu.get("_background_clock")) > before_clock, "title valley background animates")
+		_expect(menu.get_node_or_null("MainMenuCard") != null, "animated title keeps its interactive menu")
+		menu.queue_free()
 
 	print("Harvest Haven visual feedback tests: %d passed, %d failed." % [passed, failed])
 	quit(0 if failed == 0 else 1)

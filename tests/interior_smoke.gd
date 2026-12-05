@@ -68,6 +68,19 @@ func _run() -> void:
 	_expect("farm world returns after exit", world.visible)
 	_expect("player returns to outside doorway", player.global_position.distance_to(Vector2(160, 268)) < 1.0)
 
+	# The front-door trigger is forgiving from either side of the porch.
+	player.global_position = Vector2(205, 270)
+	game.call("_process", 1.5)
+	player.global_position = Vector2(184, 230)
+	_expect("approaching the door from the side activates its larger trigger", game.call("is_near_farmhouse_door"))
+	game.call("_process", 0.016)
+	await process_frame
+	_expect("side approach can also enter the farmhouse", game.call("is_inside_house"))
+	player.global_position = game.get_node("FarmhouseInterior").position + Vector2(320, 340)
+	game.call("_process", 0.016)
+	await process_frame
+	_expect("player can leave after a side-door entry", not game.call("is_inside_house"))
+
 	# Sleeping is blocked outdoors, then blocked indoors until the player is beside the bed at night.
 	var state := root.get_node("GameState")
 	state.reset_new_game()

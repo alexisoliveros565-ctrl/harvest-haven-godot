@@ -67,18 +67,39 @@ func _build_ground() -> void:
 
 
 func _build_path_and_farm() -> void:
+	# A broader, gently winding path replaces the old ruler-straight strip.
 	for x in range(WORLD_WIDTH):
-		ground.set_cell(Vector2i(x, 19), 0, Vector2i(5, 0))
-		if x % 2 == 0:
-			ground.set_cell(Vector2i(x, 18), 0, Vector2i(5, 0))
+		var bend := int(round(sin(float(x) * 0.105) * 1.15 + sin(float(x) * 0.027) * 0.7))
+		var path_y := 19 + bend
+		for offset in range(-1, 2):
+			var cell := Vector2i(x, path_y + offset)
+			ground.set_cell(cell, 0, Vector2i(5, 0))
+		# Worn sandy shoulders break up the repeated dirt-tile silhouette.
+		if x % 6 == 2:
+			ground.set_cell(Vector2i(x, path_y - 2), 0, Vector2i(6, 0))
+		if x % 8 == 5:
+			ground.set_cell(Vector2i(x, path_y + 2), 0, Vector2i(6, 0))
 
-	for y in range(13, 20):
-		ground.set_cell(Vector2i(12, y), 0, Vector2i(5, 0))
-	for y in range(12, 20):
-		ground.set_cell(Vector2i(39, y), 0, Vector2i(5, 0))
+	# Clear footpaths to the farmhouse, barn, village gate and pond.
+	for y in range(13, 21):
+		for x in [10, 25, 39]:
+			ground.set_cell(Vector2i(x, y), 0, Vector2i(5, 0))
 	for x in range(39, 46):
 		ground.set_cell(Vector2i(x, 12), 0, Vector2i(5, 0))
+	for y in range(11, 19):
+		ground.set_cell(Vector2i(29, y), 0, Vector2i(5, 0))
 
+	# A pale sandy edge and stony patch add two clearly different terrain zones.
+	for y in range(6, 13):
+		for x in range(28, 37):
+			if x in [28, 36] or y in [6, 12]:
+				ground.set_cell(Vector2i(x, y), 0, Vector2i(6, 0))
+	for y in range(26, 31):
+		for x in range(43, 49):
+			if (x + y) % 3 != 0:
+				ground.set_cell(Vector2i(x, y), 0, Vector2i(7, 0))
+
+	# Keep the established seven-by-five crop block unchanged.
 	for y in range(23, 28):
 		for x in range(8, 15):
 			farm_tiles.set_cell(Vector2i(x, y), 0, Vector2i(6, 1))

@@ -39,6 +39,10 @@ func _run() -> void:
 	_expect(panel.visible, "shop panel opens near Mabel")
 	_expect(bool(hud.get_node("HUDRoot/ModalScrim").visible), "shop opens the blocking modal scrim")
 	_expect(not hud.get_node("HUDRoot/ActionButton").visible, "shop hides gameplay controls while open")
+	var shop_x := panel.get_node("ShopLayout/ShopHeader/ShopClose") as Button
+	_expect(shop_x != null and shop_x.text == "X", "shop has an obvious header X close button")
+	var plant_preview := panel.get_node("ShopLayout/ShopColumns/ShopSupplies/SeedPreviewCard/SeedPreviewRow/TurnipPlantPreview") as Control
+	_expect(plant_preview != null and str(plant_preview.get("item_id")) == "turnip_plant", "shop shows a large pixel-art turnip plant preview")
 
 	var state := root.get_node("GameState")
 	var inventory := root.get_node("Inventory")
@@ -47,11 +51,28 @@ func _run() -> void:
 	_expect_equal("buy button spends five coins", state.coins, 95)
 	_expect_equal("buy button adds one seed", inventory.get_count("turnip_seed"), 11)
 
-	var close_button := panel.get_node("ShopLayout/ShopFooter/CloseShop") as Button
-	close_button.pressed.emit()
-	_expect(not panel.visible, "close button hides shop panel")
-	_expect(not hud.get_node("HUDRoot/ModalScrim").visible, "closing shop removes the modal scrim")
-	_expect(hud.get_node("HUDRoot/ActionButton").visible, "closing shop restores gameplay controls")
+	shop_x.pressed.emit()
+	_expect(not panel.visible, "shop header X closes the shop")
+	_expect(not hud.get_node("HUDRoot/ModalScrim").visible, "shop X removes the modal scrim")
+	_expect(hud.get_node("HUDRoot/ActionButton").visible, "shop X restores gameplay controls")
+
+	# System Back/Escape must close an open shop on Android and desktop.
+	hud.call("open_shop_for_npc", "Mabel")
+	var cancel_event := InputEventAction.new()
+	cancel_event.action = "ui_cancel"
+	cancel_event.pressed = true
+	hud.call("_unhandled_input", cancel_event)
+	_expect(not panel.visible, "ui_cancel closes the shop with Back/Escape")
+	_expect(not hud.get_node("HUDRoot/ModalScrim").visible, "Back/Escape also removes the scrim")
+
+	# The dialogue X must work too; once closed, the player can walk away.
+	hud.call("show_npc_dialogue", "Mabel", "Mabel", "Welcome!", true)
+	var dialogue := hud.get_node("HUDRoot/NPCDialoguePanel") as Control
+	hud.get_node("HUDRoot/NPCDialoguePanel/NPCDialogueLayout/NPCDialogueHeader/NPCDialogueClose").pressed.emit()
+	_expect(not dialogue.visible, "NPC dialogue X closes its panel")
+	player.global_position = Vector2(600, 280)
+	game.call("_process", 0.1)
+	_expect(not panel.visible and player.global_position.x == 600, "player can walk away after closing the shop")
 
 	print("Harvest Haven shop UI tests: %d passed, %d failed." % [passed, failed])
 	quit(0 if failed == 0 else 1)

@@ -26,6 +26,9 @@ var energy_bar: ProgressBar
 var shop_panel: PanelContainer
 var modal_scrim: ColorRect
 var shop_currency_label: Label
+var shop_close_button: Button
+var shop_preview_icon: Control
+var shop_preview_description: Label
 var _gameplay_buttons: Array[Control] = []
 var shop_title_label: Label
 var npc_dialogue_panel: PanelContainer
@@ -585,6 +588,31 @@ func _close_modal(panel: PanelContainer) -> void:
 	_play_sound("ui_cancel")
 
 
+func _close_active_overlay() -> bool:
+	for panel in [shop_panel, inventory_panel, map_panel]:
+		if panel != null and panel.visible:
+			_close_modal(panel)
+			return true
+	if npc_dialogue_panel != null and npc_dialogue_panel.visible:
+		hide_npc_dialogue()
+		_play_sound("ui_cancel")
+		return true
+	return false
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") or (
+		event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE
+	):
+		if _close_active_overlay():
+			get_viewport().set_input_as_handled()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		_close_active_overlay()
+
+
 func _build_message_toast(root: Control) -> void:
 	var message_panel := PanelContainer.new()
 	message_panel.name = "MessageToast"
@@ -692,6 +720,13 @@ func _build_shop_panel(root: Control) -> void:
 	shop_currency_label.add_theme_font_size_override("font_size", 10)
 	header.add_child(shop_currency_label)
 
+	shop_close_button = _make_panel_button("X", header, "ShopClose")
+	shop_close_button.custom_minimum_size = Vector2(26, 24)
+	shop_close_button.tooltip_text = "Close shop"
+	shop_close_button.pressed.connect(func() -> void:
+		_close_modal(shop_panel)
+	)
+
 	var subtitle := Label.new()
 	subtitle.name = "ShopSubtitle"
 	subtitle.text = "SEEDS, SUPPLIES & FAIR TRADES"
@@ -721,6 +756,46 @@ func _build_shop_panel(root: Control) -> void:
 	supplies_title.add_theme_color_override("font_color", TEXT_GOLD)
 	supplies_title.add_theme_font_size_override("font_size", 10)
 	supplies.add_child(supplies_title)
+
+	var preview_card := PanelContainer.new()
+	preview_card.name = "SeedPreviewCard"
+	preview_card.custom_minimum_size = Vector2(0, 78)
+	preview_card.add_theme_stylebox_override("panel", _panel_style(Color("#49382b"), Color("#8f6a45")))
+	supplies.add_child(preview_card)
+
+	var preview_row := HBoxContainer.new()
+	preview_row.name = "SeedPreviewRow"
+	preview_row.add_theme_constant_override("separation", 8)
+	preview_card.add_child(preview_row)
+
+	var icon_script: Script = preload("res://scripts/ui/pixel_item_icon.gd")
+	shop_preview_icon = Control.new()
+	shop_preview_icon.name = "TurnipPlantPreview"
+	shop_preview_icon.set_script(icon_script)
+	shop_preview_icon.set("item_id", "turnip_plant")
+	shop_preview_icon.set("render_scale", 3.0)
+	shop_preview_icon.custom_minimum_size = Vector2(60, 60)
+	preview_row.add_child(shop_preview_icon)
+
+	var preview_copy := VBoxContainer.new()
+	preview_copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	preview_copy.add_theme_constant_override("separation", 3)
+	preview_row.add_child(preview_copy)
+
+	var preview_title := Label.new()
+	preview_title.name = "PreviewTitle"
+	preview_title.text = "MATURE TURNIP"
+	preview_title.add_theme_color_override("font_color", TEXT_GOLD)
+	preview_title.add_theme_font_size_override("font_size", 9)
+	preview_copy.add_child(preview_title)
+
+	shop_preview_description = Label.new()
+	shop_preview_description.name = "PreviewDescription"
+	shop_preview_description.text = "A pale root with leafy greens. Grows from the seeds below."
+	shop_preview_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	shop_preview_description.add_theme_color_override("font_color", Color("#e6d2a9"))
+	shop_preview_description.add_theme_font_size_override("font_size", 8)
+	preview_copy.add_child(shop_preview_description)
 
 	var buy_seed := _make_panel_button("TURNIP SEEDS    5G", supplies, "BuySeed")
 	buy_seed.custom_minimum_size = Vector2(0, 38)

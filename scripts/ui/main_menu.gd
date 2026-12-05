@@ -29,12 +29,15 @@ var _continue_button: Button
 var _master_slider: HSlider
 var _sfx_slider: HSlider
 var _music_slider: HSlider
+var _background_clock: float = 0.0
+var _background_redraw_timer: float = 0.0
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = PARCHMENT_THEME
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_build_screen()
 	_refresh_world_state()
 	queue_redraw()
@@ -43,71 +46,110 @@ func _ready() -> void:
 		audio.call("play_music", "title", 1.0)
 
 
+func _process(delta: float) -> void:
+	_background_clock += delta
+	_background_redraw_timer += delta
+	if _background_redraw_timer >= 0.08:
+		_background_redraw_timer = fposmod(_background_redraw_timer, 0.08)
+		queue_redraw()
+
+
 func _draw() -> void:
-	# Layered dusky valley illustration; every shape lands on whole pixels.
-	draw_rect(Rect2(Vector2.ZERO, Vector2(640, 360)), Color("#c3b58f"))
-	for index in range(18):
-		var ratio := float(index) / 18.0
-		var band := Color("#e5c999").lerp(Color("#80906d"), ratio)
-		draw_rect(Rect2(0, index * 9, 640, 9), band)
+	# 640x360 original pixel-art valley. All details snap to whole pixels.
+	draw_rect(Rect2(0, 0, 640, 360), Color("#b8b58f"))
+	for band in range(15):
+		var tint := Color("#e8d6ad").lerp(Color("#82916f"), float(band) / 15.0)
+		draw_rect(Rect2(0, band * 8, 640, 8), tint)
 
-	# Warm sunset and distant hills.
-	draw_circle(Vector2(465, 83), 34, Color("#e8c47f"))
-	draw_circle(Vector2(465, 83), 27, Color("#f0d99b"))
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(0, 171), Vector2(76, 118), Vector2(144, 154),
-		Vector2(225, 106), Vector2(321, 158), Vector2(392, 126),
-		Vector2(497, 168), Vector2(640, 128), Vector2(640, 360), Vector2(0, 360)
-	]), Color("#8d9270"))
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(0, 210), Vector2(116, 168), Vector2(218, 197),
-		Vector2(346, 153), Vector2(454, 205), Vector2(555, 169),
-		Vector2(640, 207), Vector2(640, 360), Vector2(0, 360)
-	]), Color("#687b55"))
+	# Square sunset and drifting block clouds.
+	var sun_y := 74 + int(round(sin(_background_clock * 0.22) * 2.0))
+	draw_rect(Rect2(450, sun_y - 8, 32, 32), Color("#d7a86e"))
+	draw_rect(Rect2(454, sun_y - 12, 24, 40), Color("#e9c47f"))
+	draw_rect(Rect2(446, sun_y - 4, 40, 24), Color("#e9c47f"))
+	draw_rect(Rect2(458, sun_y - 4, 16, 24), Color("#f4dfa6"))
+	for cloud_index in range(3):
+		var cloud_x := int(fposmod(float(cloud_index * 205) + _background_clock * (3.0 + float(cloud_index)), 760.0)) - 70
+		var cloud_y := 43 + cloud_index * 29
+		var cloud_tint := Color("#e7d8b5", 0.84)
+		draw_rect(Rect2(cloud_x + 9, cloud_y, 28, 6), cloud_tint)
+		draw_rect(Rect2(cloud_x, cloud_y + 5, 46, 7), cloud_tint)
+		draw_rect(Rect2(cloud_x + 6, cloud_y + 11, 33, 4), Color("#c7c4a4", 0.9))
 
-	# Meadow floor and the winding village path.
-	draw_rect(Rect2(Vector2(0, 210), Vector2(640, 150)), Color("#526c43"))
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(0, 281), Vector2(112, 246), Vector2(204, 257),
-		Vector2(302, 233), Vector2(390, 253), Vector2(494, 226),
-		Vector2(640, 249), Vector2(640, 291), Vector2(499, 270),
-		Vector2(386, 294), Vector2(291, 267), Vector2(195, 293),
-		Vector2(107, 278), Vector2(0, 315)
-	]), Color("#b49b6b"))
-	draw_line(Vector2(0, 281), Vector2(112, 246), Color("#d4b987"), 2.0)
-	draw_line(Vector2(300, 233), Vector2(390, 253), Color("#d4b987"), 2.0)
+	# Distant ridges are built as stepped blocks, not smooth polygons.
+	for hill_x in range(0, 640, 16):
+		var ridge := 144 + int(12.0 * sin(float(hill_x) * 0.021)) + int(5.0 * sin(float(hill_x) * 0.047))
+		draw_rect(Rect2(hill_x, ridge, 16, 220), Color("#839071"))
+		draw_rect(Rect2(hill_x, ridge + 16, 16, 204), Color("#738664"))
+		draw_rect(Rect2(hill_x, ridge + 7, 16, 3), Color("#9aa17b"))
 
-	# Farmhouse silhouette on the middle horizon.
-	draw_rect(Rect2(Vector2(357, 180), Vector2(90, 62)), Color("#684b37"))
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(344, 183), Vector2(400, 140), Vector2(460, 183)
-	]), Color("#8b523e"))
-	draw_rect(Rect2(Vector2(393, 202), Vector2(20, 40)), Color("#3d3028"))
-	draw_rect(Rect2(Vector2(366, 194), Vector2(15, 14)), Color("#efce84"))
-	draw_rect(Rect2(Vector2(423, 194), Vector2(15, 14)), Color("#efce84"))
-	draw_rect(Rect2(Vector2(372, 200), Vector2(3, 3)), Color("#fff0bc"))
-	draw_rect(Rect2(Vector2(429, 200), Vector2(3, 3)), Color("#fff0bc"))
+	draw_rect(Rect2(0, 218, 640, 142), Color("#557247"))
+	draw_rect(Rect2(0, 238, 640, 122), Color("#4c693f"))
+	for x in range(0, 640, 32):
+		var height := 5 + int(3.0 * (0.5 + 0.5 * sin(float(x) * 0.07)))
+		draw_rect(Rect2(x, 232 - height, 16, height), Color("#718652"))
 
-	# Large old oak on the right creates a strong title-screen silhouette.
-	draw_rect(Rect2(Vector2(548, 120), Vector2(31, 188)), Color("#49372b"))
-	draw_rect(Rect2(Vector2(541, 168), Vector2(12, 93)), Color("#49372b"))
-	draw_rect(Rect2(Vector2(574, 160), Vector2(13, 112)), Color("#49372b"))
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(514, 154), Vector2(520, 94), Vector2(553, 57),
-		Vector2(592, 69), Vector2(628, 105), Vector2(641, 174),
-		Vector2(612, 193), Vector2(541, 190)
-	]), Color("#3f5c3b"))
-	draw_rect(Rect2(Vector2(530, 115), Vector2(22, 24)), Color("#527348"))
-	draw_rect(Rect2(Vector2(568, 85), Vector2(31, 22)), Color("#65804a"))
-	draw_rect(Rect2(Vector2(601, 122), Vector2(25, 21)), Color("#4a693d"))
+	# Winding dirt path with lighter shoulder, darker earth and occasional pebbles.
+	for step in range(0, 640, 8):
+		var path_y := 283 + int(9.0 * sin(float(step) * 0.013)) + int(4.0 * sin(float(step) * 0.029))
+		draw_rect(Rect2(step, path_y, 8, 20), Color("#b69b6a"))
+		draw_rect(Rect2(step, path_y + 2, 8, 2), Color("#d4b987"))
+		draw_rect(Rect2(step, path_y + 17, 8, 3), Color("#8f7652"))
+		if step % 24 == 0:
+			draw_rect(Rect2(step + 2, path_y + 8, 3, 2), Color("#9e8359"))
 
-	# Foreground grasses and small flowers.
-	for index in range(38):
-		var x := float((index * 73 + 19) % 640)
-		var y := float(292 + (index * 31) % 57)
-		draw_rect(Rect2(Vector2(x, y), Vector2(2, 5)), Color("#83935a"))
+	# Pixel farmhouse with warm windows and a slowly rising chimney puff.
+	draw_rect(Rect2(350, 174, 96, 68), Color("#604733"))
+	draw_rect(Rect2(342, 171, 112, 9), Color("#8b523e"))
+	draw_rect(Rect2(354, 158, 15, 14), Color("#8b523e"))
+	draw_rect(Rect2(366, 148, 15, 20), Color("#8b523e"))
+	draw_rect(Rect2(382, 144, 22, 27), Color("#8b523e"))
+	draw_rect(Rect2(400, 174, 5, 67), Color("#4a362b"))
+	draw_rect(Rect2(405, 202, 22, 40), Color("#3d3028"))
+	draw_rect(Rect2(362, 190, 16, 15), Color("#e4c07b"))
+	draw_rect(Rect2(420, 190, 16, 15), Color("#e4c07b"))
+	draw_rect(Rect2(366, 194, 7, 7), Color("#fff0bc"))
+	draw_rect(Rect2(424, 194, 7, 7), Color("#fff0bc"))
+	for puff in range(3):
+		var smoke_y := 143 - int(fposmod(_background_clock * 7.0 + puff * 11.0, 32.0))
+		draw_rect(Rect2(365 + puff * 3, smoke_y, 5, 4), Color("#d6d1b9", 0.38))
+
+	# Old oak canopy is composed of crisp stepped clusters that sway subtly.
+	draw_rect(Rect2(548, 150, 30, 171), Color("#49372b"))
+	draw_rect(Rect2(535, 202, 15, 79), Color("#49372b"))
+	draw_rect(Rect2(577, 191, 15, 96), Color("#49372b"))
+	for leaf_row in range(5):
+		var row_width := 86 - leaf_row * 8
+		var leaf_y := 67 + leaf_row * 17
+		draw_rect(Rect2(558 - int(row_width / 2), leaf_y, row_width, 18), Color("#3f5c3b"))
+		for cluster in range(4):
+			var leaf_x := 528 + cluster * 28 + ((leaf_row + cluster) % 2) * 5
+			var leaf_color := Color("#62814b") if int(_background_clock * 2.0 + cluster + leaf_row) % 3 == 0 else Color("#4e6c41")
+			var leaf_sway := int(round(sin(_background_clock * 1.4 + float(cluster + leaf_row)) * 1.0))
+			draw_rect(Rect2(leaf_x + leaf_sway, leaf_y - 4, 18, 10), leaf_color)
+
+	# Animated pixel river across the foreground.
+	draw_rect(Rect2(0, 322, 640, 38), Color("#426b72"))
+	draw_rect(Rect2(0, 326, 640, 29), Color("#4e8790"))
+	draw_rect(Rect2(0, 333, 640, 14), Color("#5c99a0"))
+	for ripple_index in range(12):
+		var ripple_x := int(fposmod(float(ripple_index * 61) + _background_clock * (16.0 + float(ripple_index % 3) * 4.0), 660.0)) - 10
+		var ripple_y := 328 + (ripple_index * 11) % 25
+		draw_rect(Rect2(ripple_x, ripple_y, 12, 2), Color("#b1d0b5", 0.70))
+		draw_rect(Rect2(ripple_x + 3, ripple_y - 2, 5, 1), Color("#e4e5c4", 0.68))
+
+	# Pixel grasses, flowers and fireflies finish the parallax-like motion.
+	for index in range(44):
+		var x := (index * 73 + 19) % 640
+		var y := 292 + (index * 31) % 28
+		var sway := int(round(sin(_background_clock * 2.0 + float(index)) * 1.0))
+		draw_rect(Rect2(x, y - 3 + sway, 2, 5), Color("#83935a"))
 		if index % 5 == 0:
-			draw_rect(Rect2(Vector2(x - 1, y - 2), Vector2(4, 3)), Color("#d7bd7c"))
+			draw_rect(Rect2(x - 1, y - 5 + sway, 4, 3), Color("#d7bd7c"))
+	for fly in range(6):
+		var fly_x := int(fposmod(float(fly * 113) + _background_clock * (5.0 + float(fly)), 632.0))
+		var fly_y := 252 + (fly * 17) % 56 + int(sin(_background_clock + float(fly)) * 3.0)
+		if int(_background_clock * 3.0 + fly) % 4 != 0:
+			draw_rect(Rect2(fly_x, fly_y, 2, 2), Color("#f2df9b", 0.8))
 
 
 func _build_screen() -> void:

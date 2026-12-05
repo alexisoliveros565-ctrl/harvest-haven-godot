@@ -33,6 +33,9 @@ const OAK_SHEET: Texture2D = preload("res://assets/props/oak_tree_sheet.png")
 const GRASS_SHEET: Texture2D = preload("res://assets/props/tall_grass_sheet.png")
 const LANDMARK_SCRIPT: Script = preload("res://scripts/world/zone_landmark.gd")
 const NPC_MOTION_SCRIPT: Script = preload("res://scripts/world/npc_motion.gd")
+const ZONE_WATER_SCRIPT: Script = preload("res://scripts/world/zone_water.gd")
+const RIVER_BRIDGE_SCRIPT: Script = preload("res://scripts/world/river_bridge.gd")
+const FARMER_FRAMES: SpriteFrames = preload("res://assets/characters/farmer_frames.tres")
 const ZONE_AMBIENCE_SCRIPT: Script = preload("res://scripts/world/zone_ambience.gd")
 
 var zone_id: String = "bluebell_village"
@@ -73,6 +76,12 @@ func _ready() -> void:
 			_build_village()
 	_build_boundaries()
 	_sync_lamp_posts()
+	var water_animation := Node2D.new()
+	water_animation.name = "ZoneWaterAnimation"
+	water_animation.set_script(ZONE_WATER_SCRIPT)
+	water_animation.set("zone_id", zone_id)
+	water_animation.z_index = -18
+	add_child(water_animation)
 	var ambience := Node2D.new()
 	ambience.name = "ZoneAmbience"
 	ambience.set_script(ZONE_AMBIENCE_SCRIPT)
@@ -160,6 +169,7 @@ func _paint_water(center: Vector2i, width: int, height: int) -> void:
 
 
 func _build_village() -> void:
+	_build_village_river()
 	# Stone market square, road running between the western and woodland gates.
 	for y in range(18, 31):
 		for x in range(25, 48):
@@ -193,6 +203,56 @@ func _build_village() -> void:
 
 	_add_npc("VillageResident", Vector2(34, 22), "Mabel's neighbour")
 	_add_npc("MarketKeeper", Vector2(47, 25), "Market keeper")
+	_add_npc("Baker", Vector2(28, 31), "Village baker")
+	_add_npc("Gardener", Vector2(20, 28), "Village gardener")
+	_add_npc("Traveler", Vector2(57, 26), "Passing traveler")
+
+
+func _build_village_river() -> void:
+	# A broad river separates the northern greenbank from the market.
+	# The main north-south road is kept open as a wooden bridge.
+	for x in range(4, 68):
+		_ground.set_cell(Vector2i(x, 6), 0, Vector2i(6, 0))
+		_ground.set_cell(Vector2i(x, 11), 0, Vector2i(6, 0))
+		for y in range(7, 11):
+			if x >= 34 and x <= 38:
+				_ground.set_cell(Vector2i(x, y), 0, Vector2i(5, 0))
+			else:
+				var water_tile := Vector2i(0, 1) if (x + y) % 3 != 0 else Vector2i(1, 1)
+				_ground.set_cell(Vector2i(x, y), 0, water_tile)
+
+	# Water collision is split around the bridge, so the bridge is the only crossing.
+	_add_water_collision(Vector2(19.0 * TILE_SIZE, 9.0 * TILE_SIZE), Vector2(30.0 * TILE_SIZE, 4.0 * TILE_SIZE))
+	_add_water_collision(Vector2(53.5 * TILE_SIZE, 9.0 * TILE_SIZE), Vector2(29.0 * TILE_SIZE, 4.0 * TILE_SIZE))
+
+	var bridge := Node2D.new()
+	bridge.name = "Willowbridge"
+	bridge.position = Vector2(36.5 * TILE_SIZE, 9.0 * TILE_SIZE)
+	bridge.z_index = -8
+	bridge.set_script(RIVER_BRIDGE_SCRIPT)
+	add_child(bridge)
+
+	# Greenbank and south-bank details make the river feel connected to the village.
+	_add_tree(Vector2i(9, 4))
+	_add_tree(Vector2i(22, 4))
+	_add_tree(Vector2i(51, 4))
+	_add_sprite_prop("NorthBankBarrel", BARREL_TEXTURE, Vector2(11, 12))
+	_add_sprite_prop("NorthBankCrate", CRATE_TEXTURE, Vector2(13, 12))
+	_add_sprite_prop("RiverbankFlowers", FLOWER_POT_TEXTURE, Vector2(60, 12))
+
+
+func _add_water_collision(center: Vector2, dimensions: Vector2) -> void:
+	var body := StaticBody2D.new()
+	body.name = "RiverCollision_%d" % roundi(center.x)
+	body.position = center
+	body.collision_layer = 1
+	body.collision_mask = 1
+	var collision := CollisionShape2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = dimensions
+	collision.shape = shape
+	body.add_child(collision)
+	add_child(body)
 
 
 func _build_woods() -> void:
@@ -339,7 +399,7 @@ func _add_npc(node_name: String, cell: Vector2, label_text: String) -> void:
 	npc.z_index = int(npc.position.y)
 	var sprite := AnimatedSprite2D.new()
 	sprite.name = "AnimatedSprite2D"
-	sprite.sprite_frames = MAGE_FRAMES
+	sprite.sprite_frames = FARMER_FRAMES if node_name in ["Baker", "Gardener"] else MAGE_FRAMES
 	sprite.animation = "walk_down"
 	sprite.frame = 0
 	sprite.stop()

@@ -59,6 +59,15 @@ func _run() -> void:
 	_expect(game.call("get_current_zone_id") == "bluebell_village", "farm exit automatically enters Bluebell Village")
 	var village := game.get_node("Zone_bluebell_village")
 	_expect(village.call("get_ground_cell_count") == 72 * 48, "village generates a full 72x48 tile map")
+	_expect(village.get_node_or_null("Willowbridge") != null, "Bluebell Village has a walkable wooden river bridge")
+	_expect(village.get_node_or_null("RiverCollision_304") != null and village.get_node_or_null("RiverCollision_856") != null, "river water blocks both banks but leaves the bridge crossing open")
+	var water_animator := village.get_node_or_null("ZoneWaterAnimation")
+	_expect(water_animator != null and int(water_animator.call("get_ripple_count")) >= 14, "village river has animated pixel ripples")
+	for bystander_id in ["Baker", "Gardener", "Traveler"]:
+		var bystander := village.get_node_or_null("Props/" + bystander_id) as Node2D
+		_expect(bystander != null and bystander.is_in_group("interactable_npc"), bystander_id + " is a walking interactable bystander")
+		_expect(bystander != null and bystander.get_script() != null and str(bystander.get_script().resource_path).ends_with("npc_motion.gd"), bystander_id + " uses the NPC animation controller")
+	_expect(village.get_node("Willowbridge").get_script() != null and str(village.get_node("Willowbridge").get_script().resource_path).ends_with("river_bridge.gd"), "Willowbridge uses its pixel-art bridge renderer")
 	var zone_ambience := village.get_node_or_null("ZoneAmbience")
 	_expect(zone_ambience != null, "generated village has a background ambience layer")
 	_expect(zone_ambience != null and int(zone_ambience.call("get_particle_count")) >= 30, "generated zones animate pixel motes, leaves and fireflies")

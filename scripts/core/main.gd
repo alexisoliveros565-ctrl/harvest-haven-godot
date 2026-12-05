@@ -11,7 +11,7 @@ const ZONE_WORLD_SCRIPT: Script = preload("res://scripts/world/zone_world.gd")
 
 const HOUSE_DOOR_POSITION := Vector2(160.0, 234.0)
 const HOUSE_EXIT_POSITION := Vector2(160.0, 268.0)
-const HOUSE_INTERACTION_RADIUS: float = 25.0
+const HOUSE_INTERACTION_RADIUS: float = 36.0
 const INTERIOR_ORIGIN := Vector2(5000.0, 5000.0)
 const INTERIOR_PLAYER_SPAWN := Vector2(320.0, 250.0)
 const INTERIOR_EXIT_POINT := Vector2(320.0, 340.0)
@@ -259,6 +259,12 @@ func _update_npc_proximity() -> void:
 			greeting = "The woods are peaceful today. Follow the eastern road to the lake."
 		"MarketKeeper":
 			greeting = "Fresh goods arrive at the market every morning."
+		"Baker":
+			greeting = "The ovens are warm and the bread is nearly ready."
+		"Gardener":
+			greeting = "The riverbank soil is rich. I am growing herbs and flowers there."
+		"Traveler":
+			greeting = "I crossed Willowbridge on my way into the valley. Lovely place, isn't it?"
 	_hud.call("show_npc_dialogue", _nearby_npc_id, npc_name, greeting, shop_available)
 
 
@@ -306,6 +312,15 @@ func _enter_farmhouse() -> void:
 	_snap_player_camera()
 	apply_daylight_tint()
 	_show_house_message("You step into your farmhouse. The bed is ready whenever you need it.")
+
+
+func is_near_farmhouse_door() -> bool:
+	return (
+		not _inside_house
+		and _current_zone_id == "harvest_farm"
+		and _player != null
+		and _player.global_position.distance_to(HOUSE_DOOR_POSITION) <= HOUSE_INTERACTION_RADIUS
+	)
 
 
 func _exit_farmhouse() -> void:
