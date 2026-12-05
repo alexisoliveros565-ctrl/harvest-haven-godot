@@ -4,6 +4,10 @@ extends Node
 ## A malformed or unsupported save is rejected; it is never silently replaced.
 
 const SAVE_SCHEMA_VERSION: int = 1
+const MAX_COINS: int = 999_999_999
+const MAX_DAY: int = 2_147_483_647
+const MAX_ENERGY: int = 100
+
 @export var save_path: String = "user://harvest_haven_save.json"
 
 
@@ -114,9 +118,8 @@ func _read_valid_save(path: String) -> Dictionary:
 		return {}
 
 	var payload: Dictionary = parser.data
-	if typeof(payload.get("schema_version")) != TYPE_INT:
-		return {}
-	if payload["schema_version"] != SAVE_SCHEMA_VERSION:
+	var schema_version: Variant = _as_integer(payload.get("schema_version"))
+	if schema_version == null or int(schema_version) != SAVE_SCHEMA_VERSION:
 		return {}
 	if typeof(payload.get("game_state")) != TYPE_DICTIONARY:
 		return {}
@@ -128,24 +131,41 @@ func _read_valid_save(path: String) -> Dictionary:
 
 
 func _has_valid_state_fields(data: Dictionary) -> bool:
-	var coins: Variant = data.get("coins")
-	var day: Variant = data.get("day")
-	var energy: Variant = data.get("energy")
+	var coins_value: Variant = _as_integer(data.get("coins"))
+	var day_value: Variant = _as_integer(data.get("day"))
+	var energy_value: Variant = _as_integer(data.get("energy"))
 
-	if typeof(coins) != TYPE_INT or typeof(day) != TYPE_INT or typeof(energy) != TYPE_INT:
+	if coins_value == null or day_value == null or energy_value == null:
 		return false
-	if coins < 0 or coins > 999_999_999:
+
+	var coins: int = int(coins_value)
+	var day: int = int(day_value)
+	var energy: int = int(energy_value)
+
+	if coins < 0 or coins > MAX_COINS:
 		return false
-	if day < 1 or day > 2_147_483_647:
+	if day < 1 or day > MAX_DAY:
 		return false
-	if energy < 0 or energy > 100:
+	if energy < 0 or energy > MAX_ENERGY:
 		return false
 	return true
 
 
+func _as_integer(value: Variant) -> Variant:
+	if typeof(value) == TYPE_INT:
+		return value
+	if typeof(value) != TYPE_FLOAT:
+		return null
+
+	var number: float = float(value)
+	if not is_finite(number) or number != floor(number):
+		return null
+	return int(number)
+
+
 func _restore_primary_from_backup(payload: Dictionary) -> void:
-	# Rebuild the primary file from the already-validated backup so the next
-	# save does not rotate a damaged primary over the only known-good backup.
+	# Rebuild primary from the validated backup so the next save cannot rotate
+	# a damaged primary over the only known-good backup.
 	var restore_path := save_path + ".restore"
 	var file := FileAccess.open(restore_path, FileAccess.WRITE)
 	if file == null:

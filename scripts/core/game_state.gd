@@ -107,21 +107,23 @@ func export_save_data() -> Dictionary:
 	}
 
 
-## Validates every field before changing any live state.
+## Validates every field before changing any live state. JSON.parse returns
+## integral JSON numbers as floats, so whole finite floats are accepted too.
 func apply_save_data(data: Variant) -> bool:
 	if typeof(data) != TYPE_DICTIONARY:
 		return false
 
-	var new_coins: Variant = data.get("coins")
-	var new_day: Variant = data.get("day")
-	var new_energy: Variant = data.get("energy")
+	var coins_value: Variant = _as_integer(data.get("coins"))
+	var day_value: Variant = _as_integer(data.get("day"))
+	var energy_value: Variant = _as_integer(data.get("energy"))
 
-	if typeof(new_coins) != TYPE_INT:
+	if coins_value == null or day_value == null or energy_value == null:
 		return false
-	if typeof(new_day) != TYPE_INT:
-		return false
-	if typeof(new_energy) != TYPE_INT:
-		return false
+
+	var new_coins: int = int(coins_value)
+	var new_day: int = int(day_value)
+	var new_energy: int = int(energy_value)
+
 	if new_coins < 0 or new_coins > MAX_COINS:
 		return false
 	if new_day < 1 or new_day > MAX_DAY:
@@ -146,3 +148,15 @@ func apply_save_data(data: Variant) -> bool:
 		if energy != old_energy:
 			events.emit_signal("energy_changed", energy, energy - old_energy)
 	return true
+
+
+func _as_integer(value: Variant) -> Variant:
+	if typeof(value) == TYPE_INT:
+		return value
+	if typeof(value) != TYPE_FLOAT:
+		return null
+
+	var number: float = float(value)
+	if not is_finite(number) or number != floor(number):
+		return null
+	return int(number)

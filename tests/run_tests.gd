@@ -17,6 +17,7 @@ func _initialize() -> void:
 
 
 func _run_tests() -> void:
+	# Reuse project autoloads when available; otherwise attach isolated nodes.
 	var events: Variant = root.get_node_or_null("EventBus")
 	if events == null:
 		events = EventBusScript.new()
@@ -63,15 +64,7 @@ func _run_tests() -> void:
 	state.day = 9
 	state.energy = 3
 	_expect_true("second save rotates the previous save to backup", saver.save_game())
-
-	var backup_path := test_save_path + ".bak"
-	_expect_true("backup file exists after rotation", FileAccess.file_exists(backup_path))
-	var backup_raw := FileAccess.get_file_as_string(backup_path)
-	print("Backup raw contents: ", backup_raw)
-	var backup_parser := JSON.new()
-	var backup_parse_error := backup_parser.parse(backup_raw)
-	print("Backup parser code: ", backup_parse_error, " parsed data: ", backup_parser.data)
-	print("Backup validator snapshot: ", saver.call("_read_valid_save", backup_path))
+	_expect_true("backup file exists after rotation", FileAccess.file_exists(test_save_path + ".bak"))
 
 	var corrupt_file := FileAccess.open(test_save_path, FileAccess.WRITE)
 	_expect_true("test can open primary save for corruption check", corrupt_file != null)
@@ -86,9 +79,11 @@ func _run_tests() -> void:
 	_expect_equal("recovered coins match previous save", state.coins, 110)
 	_expect_equal("recovered day matches previous save", state.day, 2)
 	_expect_equal("recovered energy matches previous save", state.energy, 100)
+	_expect_true("recovery restores a valid primary save", saver.call("_read_valid_save", test_save_path).size() > 0)
 
 	var before_invalid_load: Dictionary = state.export_save_data()
 	_expect_false("invalid state payload is rejected", state.apply_save_data({"coins": -1, "day": 50, "energy": 40}))
+	_expect_false("fractional coin value is rejected", state.apply_save_data({"coins": 4.5, "day": 3, "energy": 80}))
 	_expect_equal("invalid load does not partially mutate state", state.export_save_data(), before_invalid_load)
 
 	_cleanup_test_files()
