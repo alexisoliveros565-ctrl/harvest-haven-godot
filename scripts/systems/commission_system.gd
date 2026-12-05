@@ -2,8 +2,6 @@ extends Node
 
 ## Rotating village delivery requests. Item removal and coin rewards use the
 ## same authoritative Inventory and GameState as the regular market.
-signal order_updated(order: Dictionary)
-signal order_completed(item_id: String, quantity: int, reward: int)
 
 const DAILY_ORDERS: Array[Dictionary] = [
 	{"item_id": "wood", "quantity": 4, "reward": 40, "title": "A Stack of Firewood", "description": "The tavern needs dry timber before tonight's supper rush."},
@@ -12,10 +10,6 @@ const DAILY_ORDERS: Array[Dictionary] = [
 	{"item_id": "turnip", "quantity": 3, "reward": 62, "title": "Fresh Turnips", "description": "Mabel wants fresh roots for the market's vegetable crates."}
 ]
 
-func _ready() -> void:
-	var events := get_node_or_null("/root/EventBus")
-	if events != null and not events.is_connected("day_changed", _on_day_changed):
-		events.connect("day_changed", _on_day_changed)
 
 func get_current_order() -> Dictionary:
 	var state := get_node_or_null("/root/GameState")
@@ -27,6 +21,7 @@ func get_current_order() -> Dictionary:
 	order["day"] = current_day
 	return order
 
+
 func get_progress() -> int:
 	var order := get_current_order()
 	var inventory := get_node_or_null("/root/Inventory")
@@ -34,9 +29,11 @@ func get_progress() -> int:
 		return 0
 	return mini(int(order["quantity"]), int(inventory.call("get_count", str(order["item_id"]))))
 
+
 func is_completed_today() -> bool:
 	var state := get_node_or_null("/root/GameState")
 	return state != null and bool(state.call("has_completed_daily_order"))
+
 
 func can_complete() -> bool:
 	if is_completed_today():
@@ -51,6 +48,7 @@ func can_complete() -> bool:
 	var reward := int(order["reward"])
 	return bool(inventory.call("has_item", item_id, quantity)) and bool(state.call("can_add_coins", reward))
 
+
 func claim_order() -> bool:
 	if is_completed_today():
 		return false
@@ -59,6 +57,7 @@ func claim_order() -> bool:
 	var inventory := get_node_or_null("/root/Inventory")
 	if order.is_empty() or state == null or inventory == null:
 		return false
+
 	var item_id := str(order["item_id"])
 	var quantity := int(order["quantity"])
 	var reward := int(order["reward"])
@@ -73,9 +72,4 @@ func claim_order() -> bool:
 		state.call("spend_coins", reward)
 		inventory.call("add_item", item_id, quantity)
 		return false
-	order_completed.emit(item_id, quantity, reward)
-	order_updated.emit(get_current_order())
 	return true
-
-func _on_day_changed(_new_day: int, _previous_day: int) -> void:
-	order_updated.emit(get_current_order())

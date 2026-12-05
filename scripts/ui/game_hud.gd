@@ -843,12 +843,6 @@ func _connect_gameplay_signals() -> void:
 	if inventory != null:
 		inventory.connect("inventory_changed", _refresh)
 
-	var commission_system := get_node_or_null("/root/CommissionSystem")
-	if commission_system != null and commission_system.has_signal("order_updated"):
-		commission_system.connect("order_updated", func(_order: Dictionary) -> void:
-			_refresh_commission_board()
-		)
-
 	var farming := get_node_or_null("/root/FarmingSystem")
 	if farming != null:
 		farming.connect("action_result", _on_action_result)
