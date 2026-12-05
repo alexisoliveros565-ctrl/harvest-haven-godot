@@ -27,11 +27,11 @@ func _initialize() -> void:
 func _run() -> void:
 	var wood_theme := load("res://pixemith_ui/pixemith_wood_theme.tres") as Theme
 	var parchment_theme := load("res://pixemith_ui/pixemith_parchment_theme.tres") as Theme
-	_expect("CC0 wood Godot theme loads", wood_theme != null)
-	_expect("CC0 parchment Godot theme loads", parchment_theme != null)
-	_expect("wood pixel panel texture exists", FileAccess.file_exists("res://pixemith_ui/themes/wood/panel.png"))
-	_expect("parchment pixel panel texture exists", FileAccess.file_exists("res://pixemith_ui/themes/parchment/panel.png"))
-	_expect("Pixel UI bitmap font source exists", FileAccess.file_exists("res://pixemith_ui/fonts/pixemith_regular.fnt"))
+	_expect(wood_theme != null, "CC0 wood Godot theme loads")
+	_expect(parchment_theme != null, "CC0 parchment Godot theme loads")
+	_expect(FileAccess.file_exists("res://pixemith_ui/themes/wood/panel.png"), "wood pixel panel texture exists")
+	_expect(FileAccess.file_exists("res://pixemith_ui/themes/parchment/panel.png"), "parchment pixel panel texture exists")
+	_expect(FileAccess.file_exists("res://pixemith_ui/fonts/pixemith_regular.fnt"), "Pixel UI bitmap font source exists")
 	for entry in PNG_CASES:
 		var bytes: PackedByteArray = FileAccess.get_file_as_bytes(entry["path"])
 		var image := Image.new()
