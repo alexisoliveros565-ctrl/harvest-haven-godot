@@ -15,10 +15,10 @@ Native implementation in the private repository with explicitly labeled self-rev
 - [x] Add minimal boot scene and script
 - [x] Add ignore rules and project README
 - [x] Import project successfully in Godot 4.7 headless editor
-- [ ] Boot the main scene in Godot runtime smoke test
+- [x] Boot the main scene in Godot 4.7 headless runtime smoke test
 - [ ] Review on Android device
 
-**Status:** Import check passed in CI. Main-scene smoke test and Android device validation remain pending.
+**Status:** Godot 4.7 headless import and main-scene boot both passed in CI. Android device validation remains pending.
 
 ## Task 2 — Core services and test foundation
 
@@ -30,12 +30,12 @@ Native implementation in the private repository with explicitly labeled self-rev
 - [x] Verify corrupted primary save recovers from the previous valid backup
 - [ ] Review runtime behavior in the Godot Android editor/device
 
-**Status:** Source committed and the CI test suite passed on Godot 4.7. Device validation remains pending.
+**Status:** Source committed and test suite passed in Godot 4.7 CI. Device validation remains pending.
 
 ## Constraints and quality notes
 
 - Legacy project is reference-only and remains untouched.
-- CC0 art packs are not yet integrated.
+- CC0 art packs have been retrieved and integrity-checked, but are not yet integrated into the Godot project.
 - Inventory, world, farming, NPC, and audio state are not yet part of the save schema.
 - No APK has been built or tested.
 - CI headless validation does not substitute for Android device QA.
