@@ -6,6 +6,22 @@ const WORLD_SCENE: PackedScene = preload("res://scenes/world/world.tscn")
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 const JOYSTICK_SCRIPT: Script = preload("res://scripts/ui/virtual_joystick.gd")
 const HUD_SCRIPT: Script = preload("res://scripts/ui/game_hud.gd")
+const INTERIOR_SCRIPT: Script = preload("res://scripts/world/farmhouse_interior.gd")
+
+const HOUSE_DOOR_POSITION := Vector2(160.0, 234.0)
+const HOUSE_EXIT_POSITION := Vector2(160.0, 268.0)
+const HOUSE_INTERACTION_RADIUS: float = 25.0
+const INTERIOR_ORIGIN := Vector2(5000.0, 5000.0)
+const INTERIOR_PLAYER_SPAWN := Vector2(320.0, 250.0)
+const INTERIOR_EXIT_POINT := Vector2(320.0, 340.0)
+
+var _world: Node2D
+var _player: CharacterBody2D
+var _hud: CanvasLayer
+var _touch_controls: CanvasLayer
+var _interior: Node2D
+var _inside_house: bool = false
+var _house_entry_cooldown: float = 0.0
 
 
 func _ready() -> void:
@@ -17,35 +33,122 @@ func _ready() -> void:
 		"/root/GatheringSystem",
 		"/root/EconomySystem",
 		"/root/SaveService",
-		"/root/AudioManager"
+		"/root/AudioManager",
+		"/root/WorldManager",
+		"/root/SettingsManager"
 	]:
 		if get_node_or_null(service_path) == null:
 			push_error("Harvest Haven startup error: missing service %s" % service_path)
 			return
 
-	var world := WORLD_SCENE.instantiate()
-	world.name = "HarvestFarmWorld"
-	add_child(world)
+	_world = WORLD_SCENE.instantiate() as Node2D
+	_world.name = "HarvestFarmWorld"
+	add_child(_world)
 
-	var player := PLAYER_SCENE.instantiate()
-	player.name = "Player"
-	player.position = Vector2(12 * 16 + 8, 22 * 16 + 8)
-	player.interaction_requested.connect(_on_player_interaction_requested)
-	add_child(player)
+	_player = PLAYER_SCENE.instantiate() as CharacterBody2D
+	_player.name = "Player"
+	_player.position = Vector2(12 * 16 + 8, 22 * 16 + 8)
+	_player.interaction_requested.connect(_on_player_interaction_requested)
+	add_child(_player)
 
-	var hud := CanvasLayer.new()
-	hud.set_script(HUD_SCRIPT)
-	hud.name = "GameHUD"
-	add_child(hud)
+	_hud = CanvasLayer.new()
+	_hud.set_script(HUD_SCRIPT)
+	_hud.name = "GameHUD"
+	add_child(_hud)
 
-	var joystick := CanvasLayer.new()
-	joystick.name = "TouchControls"
+	_touch_controls = CanvasLayer.new()
+	_touch_controls.name = "TouchControls"
 	var joystick_control := Control.new()
 	joystick_control.set_script(JOYSTICK_SCRIPT)
-	joystick.add_child(joystick_control)
-	add_child(joystick)
+	_touch_controls.add_child(joystick_control)
+	add_child(_touch_controls)
 
-	print("Harvest Haven farm slice booted.")
+	var events := get_node_or_null("/root/EventBus")
+	if events != null and not events.is_connected("day_changed", _on_day_changed):
+		events.connect("day_changed", _on_day_changed)
+
+	var manager := get_node_or_null("/root/WorldManager")
+	print("Harvest Haven farm loaded: %s" % (str(manager.current_world_name) if manager != null else ""))
+
+
+
+func _process(delta: float) -> void:
+	_house_entry_cooldown = maxf(0.0, _house_entry_cooldown - delta)
+	if _player == null:
+		return
+	if _inside_house:
+		var exit_world_position := INTERIOR_ORIGIN + INTERIOR_EXIT_POINT
+		if _player.global_position.distance_to(exit_world_position) <= 22.0:
+			_exit_farmhouse()
+	elif _house_entry_cooldown <= 0.0:
+		if _player.global_position.distance_to(HOUSE_DOOR_POSITION) <= HOUSE_INTERACTION_RADIUS:
+			_enter_farmhouse()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
+		_save_current_world()
+
+
+func is_inside_house() -> bool:
+	return _inside_house
+
+
+func _enter_farmhouse() -> void:
+	if _inside_house or _player == null or _world == null:
+		return
+	_save_current_world()
+	_world.visible = false
+	_interior = Node2D.new()
+	_interior.name = "FarmhouseInterior"
+	_interior.set_script(INTERIOR_SCRIPT)
+	_interior.position = INTERIOR_ORIGIN
+	add_child(_interior)
+	_inside_house = true
+	_player.global_position = INTERIOR_ORIGIN + INTERIOR_PLAYER_SPAWN
+	_snap_player_camera()
+	_show_house_message("You step into your farmhouse. The bed is ready whenever you need it.")
+
+
+func _exit_farmhouse() -> void:
+	if not _inside_house:
+		return
+	_save_current_world()
+	_inside_house = false
+	if _interior != null:
+		_interior.queue_free()
+		_interior = null
+	_world.visible = true
+	_player.global_position = HOUSE_EXIT_POSITION
+	_house_entry_cooldown = 1.4
+	_snap_player_camera()
+	_show_house_message("Back outside. The valley is waiting.")
+
+
+func _snap_player_camera() -> void:
+	if _player == null:
+		return
+	var camera := _player.get_node_or_null("Camera2D") as Camera2D
+	if camera == null:
+		return
+	camera.position_smoothing_enabled = false
+	camera.reset_smoothing()
+	camera.position_smoothing_enabled = true
+
+
+func _on_day_changed(_new_day: int, _previous_day: int) -> void:
+	_save_current_world()
+
+
+func _save_current_world() -> void:
+	var save_service := get_node_or_null("/root/SaveService")
+	if save_service != null:
+		save_service.call("save_game")
+
+
+func _show_house_message(message: String) -> void:
+	if _hud != null and _hud.has_method("_on_action_result"):
+		_hud.call("_on_action_result", message)
 
 
 func _on_player_interaction_requested(cell: Vector2i) -> void:

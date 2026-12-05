@@ -39,6 +39,9 @@ jobs:
       - name: Run gameplay integration smoke tests
         run: godot --headless --path . --script res://tests/gameplay_smoke.gd
 
+      - name: Run farmhouse interior and sleep tests
+        run: godot --headless --path . --script res://tests/interior_smoke.gd
+
       - name: Run farming and inventory tests
         run: godot --headless --path . --script res://tests/farming_smoke.gd
 

@@ -1,0 +1,93 @@
+extends SceneTree
+
+## Verifies proximity entry, a bounded walkable room, automatic exit and repeatable sleep.
+
+const MainScene: PackedScene = preload("res://scenes/main.tscn")
+const EventBusScript: Script = preload("res://scripts/core/event_bus.gd")
+const GameStateScript: Script = preload("res://scripts/core/game_state.gd")
+const InventoryScript: Script = preload("res://scripts/core/inventory.gd")
+const FarmingScript: Script = preload("res://scripts/systems/farming_system.gd")
+const GatheringScript: Script = preload("res://scripts/systems/gathering_system.gd")
+const EconomyScript: Script = preload("res://scripts/systems/economy_system.gd")
+const SaveServiceScript: Script = preload("res://scripts/core/save_service.gd")
+const AudioScript: Script = preload("res://scripts/audio/audio_manager.gd")
+const WorldManagerScript: Script = preload("res://scripts/core/world_manager.gd")
+const SettingsScript: Script = preload("res://scripts/core/settings_manager.gd")
+
+var passed: int = 0
+var failed: int = 0
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	_ensure_autoload("EventBus", EventBusScript)
+	_ensure_autoload("GameState", GameStateScript)
+	_ensure_autoload("Inventory", InventoryScript)
+	_ensure_autoload("FarmingSystem", FarmingScript)
+	_ensure_autoload("GatheringSystem", GatheringScript)
+	_ensure_autoload("EconomySystem", EconomyScript)
+	_ensure_autoload("SaveService", SaveServiceScript)
+	_ensure_autoload("AudioManager", AudioScript)
+	_ensure_autoload("WorldManager", WorldManagerScript)
+	_ensure_autoload("SettingsManager", SettingsScript)
+
+	var game := MainScene.instantiate()
+	root.add_child(game)
+	await process_frame
+	await process_frame
+
+	var player := game.get_node("Player") as CharacterBody2D
+	var world := game.get_node("HarvestFarmWorld") as Node2D
+	_expect("farm world exists", world != null)
+	_expect("player exists", player != null)
+
+	# Approach the front door: the player enters without pressing ACTION.
+	player.global_position = Vector2(160, 223)
+	game.call("_process", 0.016)
+	await process_frame
+	_expect("approaching farmhouse automatically enters interior", game.call("is_inside_house"))
+	_expect("walkable interior is created", game.get_node_or_null("FarmhouseInterior") != null)
+	_expect("farm world is hidden while indoors", not world.visible)
+
+	var interior := game.get_node("FarmhouseInterior") as Node2D
+	var expected_exit := interior.position + Vector2(320, 340)
+	player.global_position = expected_exit
+	game.call("_process", 0.016)
+	await process_frame
+	_expect("reaching interior doorway automatically exits", not game.call("is_inside_house"))
+	_expect("farm world returns after exit", world.visible)
+	_expect("player returns to outside doorway", player.global_position.distance_to(Vector2(160, 268)) < 1.0)
+
+	# Sleep is deliberately available anywhere and has no one-press cooldown.
+	var state := root.get_node("GameState")
+	state.reset_new_game()
+	var hud := game.get_node("GameHUD")
+	var day_before: int = state.day
+	hud.call("_on_rest_pressed")
+	hud.call("_on_rest_pressed")
+	_expect("sleep button can be used outside the house", state.day == day_before + 2)
+	_expect("repeated sleep restores energy on successive days", state.energy == state.MAX_ENERGY)
+
+	game.queue_free()
+	print("Harvest Haven interior tests: %d passed, %d failed." % [passed, failed])
+	quit(0 if failed == 0 else 1)
+
+
+func _ensure_autoload(node_name: String, script: Script) -> void:
+	if root.get_node_or_null(node_name) != null:
+		return
+	var node := script.new() as Node
+	node.name = node_name
+	root.add_child(node)
+
+
+func _expect(label: String, condition: bool) -> void:
+	if condition:
+		passed += 1
+		print("PASS: " + label)
+	else:
+		failed += 1
+		push_error("FAIL: " + label)

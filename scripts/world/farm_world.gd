@@ -27,7 +27,8 @@ var rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
-	rng.seed = 20261205
+	var manager := get_node_or_null("/root/WorldManager")
+	rng.seed = int(manager.current_world_seed) if manager != null else 20261205
 	ground.tile_set = NATURE_TILESET
 	farm_tiles.tile_set = VILLAGE_TILESET
 	_build_ground()

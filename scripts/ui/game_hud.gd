@@ -45,7 +45,10 @@ func _ready() -> void:
 	var action_button := _make_button("ACTION", Vector2(-120, -64), Vector2(-16, -8), root, true)
 	var rest_button := _make_button("SLEEP", Vector2(-224, -64), Vector2(-128, -8), root, false)
 	shop_button = _make_button("SHOP", Vector2(-120, -120), Vector2(-16, -72), root, false)
+	shop_button.name = "ShopButton"
+	action_button.name = "ActionButton"
 	action_button.pressed.connect(_on_action_pressed)
+	rest_button.name = "SleepButton"
 	rest_button.pressed.connect(_on_rest_pressed)
 	shop_button.pressed.connect(_on_shop_pressed)
 
