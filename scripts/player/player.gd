@@ -54,7 +54,7 @@ func _physics_process(delta: float) -> void:
 		animated_sprite.frame = 0
 		_footstep_timer = 0.0
 
-	z_index = int(global_position.y)
+	z_index = clampi(int(global_position.y), -4096, 4096)
 	move_and_slide()
 
 

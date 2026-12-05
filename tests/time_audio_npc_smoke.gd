@@ -97,7 +97,7 @@ func _run() -> void:
 	_expect("Mabel dialogue exposes the shop interaction", shop.visible)
 	_expect("shop opens modal scrim", bool(hud.get_node("HUDRoot/ModalScrim").visible))
 	_expect("action buttons are hidden while shop is open", not hud.get_node("HUDRoot/ActionButton").visible and not hud.get_node("HUDRoot/SleepButton").visible)
-	_expect("shop is branded for Mabel", str(hud.get_node("HUDRoot/ShopPanel/ShopLayout/ShopTitle").text).contains("MABEL"))
+	_expect("shop is branded for Mabel", str(hud.get_node("HUDRoot/ShopPanel/ShopLayout/ShopHeader/ShopTitle").text).contains("MABEL"))
 	_expect("shop includes the existing seed purchase", hud.get_node_or_null("HUDRoot/ShopPanel/ShopLayout/ShopColumns/ShopSupplies/BuySeed") != null)
 	_expect("shop includes existing forage and lake sale options", hud.get_node_or_null("HUDRoot/ShopPanel/ShopLayout/ShopColumns/ShopGoods/SellGoodsGrid/SellBlueberries") != null and hud.get_node_or_null("HUDRoot/ShopPanel/ShopLayout/ShopColumns/ShopGoods/SellGoodsGrid/SellLakeFish") != null)
 

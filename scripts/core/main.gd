@@ -270,6 +270,8 @@ func _on_npc_shop_requested(npc_id: String) -> void:
 
 
 func _notification(what: int) -> void:
+	if not is_inside_tree():
+		return
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_PREDELETE:
 		var state := get_node_or_null("/root/GameState")
 		if state != null:
@@ -336,6 +338,8 @@ func _on_day_changed(_new_day: int, _previous_day: int) -> void:
 
 
 func _save_current_world() -> void:
+	if not is_inside_tree():
+		return
 	var save_service := get_node_or_null("/root/SaveService")
 	if save_service != null:
 		save_service.call("save_game")
