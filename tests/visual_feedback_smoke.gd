@@ -69,6 +69,14 @@ func _run() -> void:
 		var hotbar_seed_icon := hud.get_node_or_null("HUDRoot/Hotbar/HotbarSlots/Slot_turnip_seed/SlotContent/Icon")
 		_expect(hotbar_seed_icon != null, "hotbar seed has a real pixel icon")
 		_expect(hud.get_node_or_null("HUDRoot/BagButton") != null, "inventory bag button exists")
+		_expect(hud.get_node_or_null("HUDRoot/MapButton") != null, "world map button exists")
+		_expect(hud.get_node_or_null("HUDRoot/WorldMapPanel") != null, "world map panel exists")
+		hud.call("_on_map_pressed")
+		var world_map_panel := hud.get_node_or_null("HUDRoot/WorldMapPanel") as PanelContainer
+		_expect(world_map_panel != null and world_map_panel.visible, "world map opens from its button handler")
+		if world_map_panel != null:
+			hud.get_node("HUDRoot/WorldMapPanel/MapLayout/MapClose").pressed.emit()
+			_expect(not world_map_panel.visible, "world map closes from its close control")
 		_expect(hud.get_node_or_null("HUDRoot/Hotbar/HotbarSlots/Slot_blueberry/SlotContent/Icon") != null, "blueberry has a quick-bar pixel icon")
 		_expect(hud.get_node_or_null("HUDRoot/Hotbar/HotbarSlots/Slot_wild_herb/SlotContent/Icon") != null, "wild herb has a quick-bar pixel icon")
 

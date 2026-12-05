@@ -42,6 +42,9 @@ jobs:
       - name: Run farmhouse interior and sleep tests
         run: godot --headless --path . --script res://tests/interior_smoke.gd
 
+      - name: Run connected-zone travel and map tests
+        run: godot --headless --path . --script res://tests/zone_smoke.gd
+
       - name: Run farming and inventory tests
         run: godot --headless --path . --script res://tests/farming_smoke.gd
 

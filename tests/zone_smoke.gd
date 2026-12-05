@@ -1,0 +1,157 @@
+extends SceneTree
+
+## End-to-end tests for automatic region travel and the discovered-area map.
+
+const MainScene: PackedScene = preload("res://scenes/main.tscn")
+const EventBusScript: Script = preload("res://scripts/core/event_bus.gd")
+const GameStateScript: Script = preload("res://scripts/core/game_state.gd")
+const InventoryScript: Script = preload("res://scripts/core/inventory.gd")
+const FarmingScript: Script = preload("res://scripts/systems/farming_system.gd")
+const GatheringScript: Script = preload("res://scripts/systems/gathering_system.gd")
+const EconomyScript: Script = preload("res://scripts/systems/economy_system.gd")
+const SaveServiceScript: Script = preload("res://scripts/core/save_service.gd")
+const AudioScript: Script = preload("res://scripts/audio/audio_manager.gd")
+const WorldManagerScript: Script = preload("res://scripts/core/world_manager.gd")
+const SettingsScript: Script = preload("res://scripts/core/settings_manager.gd")
+
+var passed: int = 0
+var failed: int = 0
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	create_timer(15.0).timeout.connect(_on_test_watchdog_timeout)
+	_ensure_autoload("EventBus", EventBusScript)
+	_ensure_autoload("GameState", GameStateScript)
+	_ensure_autoload("Inventory", InventoryScript)
+	_ensure_autoload("FarmingSystem", FarmingScript)
+	_ensure_autoload("GatheringSystem", GatheringScript)
+	_ensure_autoload("EconomySystem", EconomyScript)
+	_ensure_autoload("SaveService", SaveServiceScript)
+	_ensure_autoload("AudioManager", AudioScript)
+	_ensure_autoload("WorldManager", WorldManagerScript)
+	_ensure_autoload("SettingsManager", SettingsScript)
+
+	var manager := root.get_node("WorldManager")
+	var world_id: String = manager.call("create_world", "Zone Travel Test", 731905)
+	_expect(not world_id.is_empty(), "zone test world is created")
+	if world_id.is_empty():
+		quit(1)
+		return
+
+	var game := MainScene.instantiate()
+	root.add_child(game)
+	await process_frame
+	await process_frame
+	var player := game.get_node("Player") as CharacterBody2D
+	_expect(game.call("get_current_zone_id") == "harvest_farm", "new world begins at Harvest Farm")
+	_expect(manager.call("get_discovered_zones").has("harvest_farm"), "starting farm is discovered")
+
+	# Leave the farm to the market square.
+	player.global_position = Vector2(872, 312)
+	game.set("_zone_transition_cooldown", 0.0)
+	game.call("_process", 0.016)
+	await process_frame
+	await process_frame
+	_expect(game.call("get_current_zone_id") == "bluebell_village", "farm exit automatically enters Bluebell Village")
+	var village := game.get_node("Zone_bluebell_village")
+	_expect(village.call("get_ground_cell_count") == 72 * 48, "village generates a full 72x48 tile map")
+	_expect(manager.call("get_discovered_zones").has("bluebell_village"), "village discovery is persisted")
+
+	# Walk east through the market to the woodland trail.
+	player.global_position = Vector2(1128, 392)
+	game.set("_zone_transition_cooldown", 0.0)
+	game.call("_process", 0.016)
+	await process_frame
+	await process_frame
+	_expect(game.call("get_current_zone_id") == "whispering_woods", "village east road enters Whispering Woods")
+	var woods := game.get_node("Zone_whispering_woods")
+	_expect(woods.call("get_ground_cell_count") == 72 * 48, "woods generates a full 72x48 tile map")
+
+	# Visit the lake from the eastern woodland path.
+	player.global_position = Vector2(1128, 392)
+	game.set("_zone_transition_cooldown", 0.0)
+	game.call("_process", 0.016)
+	await process_frame
+	await process_frame
+	_expect(game.call("get_current_zone_id") == "bluebell_lake", "woods east path enters Bluebell Lake")
+	_expect(manager.call("get_discovered_zones").has("bluebell_lake"), "lake discovery is persisted")
+
+	# Return west to the woods and approach the southern mine trail.
+	player.global_position = Vector2(24, 392)
+	game.set("_zone_transition_cooldown", 0.0)
+	game.call("_process", 0.016)
+	await process_frame
+	await process_frame
+	_expect(game.call("get_current_zone_id") == "whispering_woods", "lake west path returns to Whispering Woods")
+
+	player.global_position = Vector2(568, 744)
+	game.set("_zone_transition_cooldown", 0.0)
+	game.call("_process", 0.016)
+	await process_frame
+	await process_frame
+	_expect(game.call("get_current_zone_id") == "stonefall_mine", "southern forest trail enters Stonefall Mine")
+	_expect(manager.call("get_discovered_zones").has("stonefall_mine"), "mine discovery is persisted")
+
+	# Use the map button: all visited places should be visible and current location highlighted.
+	var hud := game.get_node("GameHUD")
+	hud.call("_on_map_pressed")
+	var map_panel := hud.get_node("HUDRoot/WorldMapPanel") as PanelContainer
+	var map_view := hud.get_node("HUDRoot/WorldMapPanel/MapLayout/WorldMapView")
+	_expect(map_panel.visible, "map button opens valley map")
+	_expect(map_view.discovered_zones.size() == 5, "map reveals each visited destination")
+	_expect(map_view.current_zone == "stonefall_mine", "map highlights current destination")
+
+	# Exit the mine north, then walk back through the woods and village to the farm.
+	player.global_position = Vector2(568, 24)
+	game.set("_zone_transition_cooldown", 0.0)
+	game.call("_process", 0.016)
+	await process_frame
+	await process_frame
+	_expect(game.call("get_current_zone_id") == "whispering_woods", "mine entrance returns to the forest path")
+
+	player.global_position = Vector2(24, 392)
+	game.set("_zone_transition_cooldown", 0.0)
+	game.call("_process", 0.016)
+	await process_frame
+	await process_frame
+	_expect(game.call("get_current_zone_id") == "bluebell_village", "woodland west trail returns to the village")
+
+	player.global_position = Vector2(24, 392)
+	game.set("_zone_transition_cooldown", 0.0)
+	game.call("_process", 0.016)
+	await process_frame
+	await process_frame
+	_expect(game.call("get_current_zone_id") == "harvest_farm", "village west gate returns to the home farm")
+
+	game.queue_free()
+	print("Harvest Haven zone tests: %d passed, %d failed." % [passed, failed])
+	quit(0 if failed == 0 else 1)
+
+
+func _ensure_autoload(node_name: String, script: Script) -> void:
+	if root.get_node_or_null(node_name) != null:
+		return
+	var node := script.new() as Node
+	node.name = node_name
+	root.add_child(node)
+
+
+func _expect(condition: bool, label: String) -> void:
+	if condition:
+		passed += 1
+		print("PASS: " + label)
+	else:
+		failed += 1
+		push_error("FAIL: " + label)
+
+
+func _on_test_watchdog_timeout() -> void:
+	if failed == 0:
+		failed = 1
+	push_error("Zone travel integration test timed out.")
+	print("Harvest Haven zone tests: %d passed, %d failed (watchdog)." % [passed, failed])
+	quit(1)
