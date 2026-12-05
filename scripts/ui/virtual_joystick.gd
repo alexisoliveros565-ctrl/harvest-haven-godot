@@ -4,8 +4,8 @@ extends Control
 
 @export var radius: float = 48.0
 @export var knob_radius: float = 19.0
-@export var activation_left_fraction: float = 0.45
-@export var activation_bottom_fraction: float = 0.48
+@export var activation_left_fraction: float = 0.25
+@export var activation_bottom_fraction: float = 0.52
 
 var _active_touch: int = -1
 var _active_mouse: bool = false

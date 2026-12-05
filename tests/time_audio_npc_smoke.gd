@@ -37,6 +37,7 @@ func _run() -> void:
 
 	var state := root.get_node("GameState")
 	var audio := root.get_node("AudioManager")
+	_expect("distinct open, cancel and hover UI sounds are available", audio.has_sfx("ui_open") and audio.has_sfx("ui_cancel") and audio.has_sfx("ui_hover"))
 	state.reset_new_game()
 	state.call("set_clock_running", false)
 	_expect("new day begins at 6:00 AM", state.clock_minutes == 6 * 60)
@@ -94,9 +95,11 @@ func _run() -> void:
 	# Selecting Browse Goods opens the existing transactional shop panel.
 	hud.call("_on_npc_shop_pressed")
 	_expect("Mabel dialogue exposes the shop interaction", shop.visible)
+	_expect("shop opens modal scrim", bool(hud.get_node("HUDRoot/ModalScrim").visible))
+	_expect("action buttons are hidden while shop is open", not hud.get_node("HUDRoot/ActionButton").visible and not hud.get_node("HUDRoot/SleepButton").visible)
 	_expect("shop is branded for Mabel", str(hud.get_node("HUDRoot/ShopPanel/ShopLayout/ShopTitle").text).contains("MABEL"))
-	_expect("shop includes the existing seed purchase", hud.get_node_or_null("HUDRoot/ShopPanel/ShopLayout/BuySeed") != null)
-	_expect("shop includes existing forage and lake sale options", hud.get_node_or_null("HUDRoot/ShopPanel/ShopLayout/SellBlueberries") != null and hud.get_node_or_null("HUDRoot/ShopPanel/ShopLayout/SellLakeFish") != null)
+	_expect("shop includes the existing seed purchase", hud.get_node_or_null("HUDRoot/ShopPanel/ShopLayout/ShopColumns/ShopSupplies/BuySeed") != null)
+	_expect("shop includes existing forage and lake sale options", hud.get_node_or_null("HUDRoot/ShopPanel/ShopLayout/ShopColumns/ShopGoods/SellGoodsGrid/SellBlueberries") != null and hud.get_node_or_null("HUDRoot/ShopPanel/ShopLayout/ShopColumns/ShopGoods/SellGoodsGrid/SellLakeFish") != null)
 
 	game.queue_free()
 	await process_frame

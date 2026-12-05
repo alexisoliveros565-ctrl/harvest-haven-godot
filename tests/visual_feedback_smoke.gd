@@ -70,13 +70,31 @@ func _run() -> void:
 		_expect(hotbar_seed_icon != null, "hotbar seed has a real pixel icon")
 		_expect(hud.get_node_or_null("HUDRoot/BagButton") != null, "inventory bag button exists")
 		_expect(hud.get_node_or_null("HUDRoot/MapButton") != null, "world map button exists")
+		var hotbar := hud.get_node("HUDRoot/Hotbar") as Control
+		var action_button := hud.get_node("HUDRoot/ActionButton") as Control
+		var sleep_button := hud.get_node("HUDRoot/SleepButton") as Control
+		_expect(not action_button.get_global_rect().intersects(hotbar.get_global_rect()), "action button is clear of the hotbar")
+		_expect(not sleep_button.get_global_rect().intersects(hotbar.get_global_rect()), "sleep button is clear of the hotbar")
+		_expect(not hud.get_node("HUDRoot/BagButton").get_global_rect().intersects(hud.get_node("HUDRoot/MapButton").get_global_rect()), "bag and map buttons do not overlap")
+		hud.call("_on_bag_pressed")
+		var modal_bag_panel := hud.get_node("HUDRoot/InventoryPanel") as PanelContainer
+		var modal_scrim := hud.get_node("HUDRoot/ModalScrim") as ColorRect
+		_expect(modal_bag_panel.visible and modal_scrim.visible, "inventory opens with a blocking modal overlay")
+		_expect(not action_button.visible and not sleep_button.visible, "gameplay controls hide while inventory is open")
+		hud.get_node("HUDRoot/InventoryPanel/InventoryLayout/BagHeader/BagClose").pressed.emit()
+		_expect(not modal_bag_panel.visible and not modal_scrim.visible, "closing inventory restores the game view")
+		_expect(action_button.visible and sleep_button.visible, "closing inventory restores action controls")
 		_expect(hud.get_node_or_null("HUDRoot/WorldMapPanel") != null, "world map panel exists")
 		hud.call("_on_map_pressed")
 		var world_map_panel := hud.get_node_or_null("HUDRoot/WorldMapPanel") as PanelContainer
+		var scrim := modal_scrim
 		_expect(world_map_panel != null and world_map_panel.visible, "world map opens from its button handler")
+		_expect(scrim.visible, "world map opens its touch-blocking modal scrim")
+		_expect(not action_button.visible and not sleep_button.visible, "gameplay buttons hide while a modal is open")
 		if world_map_panel != null:
 			hud.get_node("HUDRoot/WorldMapPanel/MapLayout/MapHeader/MapClose").pressed.emit()
 			_expect(not world_map_panel.visible, "world map closes from its close control")
+			_expect(not scrim.visible and action_button.visible and sleep_button.visible, "closing the map restores the gameplay controls")
 		_expect(hud.get_node_or_null("HUDRoot/Hotbar/HotbarSlots/Slot_blueberry/SlotContent/Icon") != null, "blueberry has a quick-bar pixel icon")
 		_expect(hud.get_node_or_null("HUDRoot/Hotbar/HotbarSlots/Slot_wild_herb/SlotContent/Icon") != null, "wild herb has a quick-bar pixel icon")
 

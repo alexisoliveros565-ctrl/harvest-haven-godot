@@ -24,6 +24,9 @@ var clock_weather_label: Label
 var message_label: Label
 var energy_bar: ProgressBar
 var shop_panel: PanelContainer
+var modal_scrim: ColorRect
+var shop_currency_label: Label
+var _gameplay_buttons: Array[Control] = []
 var shop_title_label: Label
 var npc_dialogue_panel: PanelContainer
 var npc_dialogue_title: Label
@@ -60,9 +63,9 @@ func _ready() -> void:
 	_build_npc_dialogue_panel(root)
 	_build_message_toast(root)
 
-	var action_button := _make_button("ACTION", Vector2(-120, -64), Vector2(-16, -8), root, true)
-	var rest_button := _make_button("SLEEP", Vector2(-224, -64), Vector2(-128, -8), root, false)
-	shop_button = _make_button("SHOP", Vector2(-120, -120), Vector2(-16, -72), root, false)
+	var action_button := _make_button("ACTION", Vector2(-120, -128), Vector2(-16, -72), root, true)
+	var rest_button := _make_button("SLEEP", Vector2(-224, -128), Vector2(-128, -72), root, false)
+	shop_button = _make_button("SHOP", Vector2(-120, -190), Vector2(-16, -134), root, false)
 	shop_button.name = "ShopButton"
 	action_button.name = "ActionButton"
 	action_button.pressed.connect(_on_action_pressed)
@@ -71,6 +74,8 @@ func _ready() -> void:
 	shop_button.pressed.connect(_on_shop_pressed)
 
 	_build_shop_panel(root)
+	_build_modal_scrim(root)
+	_gameplay_buttons = [action_button, rest_button, shop_button, bag_button, map_button]
 	_connect_gameplay_signals()
 	_refresh()
 
@@ -245,8 +250,9 @@ func _build_inventory_panel(root: Control) -> void:
 
 	inventory_panel = PanelContainer.new()
 	inventory_panel.name = "InventoryPanel"
-	inventory_panel.position = Vector2(190.0, 58.0)
-	inventory_panel.size = Vector2(260.0, 238.0)
+	inventory_panel.position = Vector2(144.0, 50.0)
+	inventory_panel.size = Vector2(352.0, 260.0)
+	inventory_panel.z_index = 20
 	inventory_panel.visible = false
 	inventory_panel.theme = PARCHMENT_THEME
 	root.add_child(inventory_panel)
@@ -257,6 +263,7 @@ func _build_inventory_panel(root: Control) -> void:
 	inventory_panel.add_child(layout)
 
 	var title_row := HBoxContainer.new()
+	title_row.name = "BagHeader"
 	title_row.add_theme_constant_override("separation", 4)
 	layout.add_child(title_row)
 
@@ -275,8 +282,7 @@ func _build_inventory_panel(root: Control) -> void:
 	close.add_theme_font_size_override("font_size", 9)
 	_apply_button_style(close, Color(0.20, 0.31, 0.22), PANEL_BORDER, Color(0.29, 0.41, 0.27))
 	close.pressed.connect(func() -> void:
-		_play_sound("ui")
-		inventory_panel.hide()
+		_close_modal(inventory_panel)
 	)
 	title_row.add_child(close)
 
@@ -300,7 +306,7 @@ func _build_inventory_panel(root: Control) -> void:
 		var item_id: String = str(item_ids[slot_index]) if slot_index < item_ids.size() else ""
 		var slot := PanelContainer.new()
 		slot.name = "BagSlot_" + (item_id if not item_id.is_empty() else "%02d" % slot_index)
-		slot.custom_minimum_size = Vector2(36.0, 39.0)
+		slot.custom_minimum_size = Vector2(46.0, 45.0)
 		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		slot.theme = PARCHMENT_THEME
 		grid.add_child(slot)
@@ -314,13 +320,13 @@ func _build_inventory_panel(root: Control) -> void:
 
 		if not item_id.is_empty():
 			var icon_holder := CenterContainer.new()
-			icon_holder.custom_minimum_size = Vector2(28.0, 22.0)
+			icon_holder.custom_minimum_size = Vector2(34.0, 26.0)
 			column.add_child(icon_holder)
 			var icon := Control.new()
 			icon.name = "Icon"
 			icon.set_script(ITEM_ICON_SCRIPT)
 			icon.set("item_id", item_id)
-			icon.custom_minimum_size = Vector2(20.0, 20.0)
+			icon.custom_minimum_size = Vector2(24.0, 24.0)
 			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			icon_holder.add_child(icon)
 
@@ -345,8 +351,9 @@ func _build_inventory_panel(root: Control) -> void:
 func _build_world_map_panel(root: Control) -> void:
 	map_panel = PanelContainer.new()
 	map_panel.name = "WorldMapPanel"
-	map_panel.position = Vector2(160.0, 64.0)
-	map_panel.size = Vector2(320.0, 228.0)
+	map_panel.position = Vector2(120.0, 48.0)
+	map_panel.size = Vector2(400.0, 264.0)
+	map_panel.z_index = 20
 	map_panel.visible = false
 	map_panel.theme = PARCHMENT_THEME
 	root.add_child(map_panel)
@@ -375,15 +382,14 @@ func _build_world_map_panel(root: Control) -> void:
 	close.add_theme_font_size_override("font_size", 9)
 	_apply_button_style(close, Color(0.20, 0.31, 0.22), PANEL_BORDER, Color(0.29, 0.41, 0.27))
 	close.pressed.connect(func() -> void:
-		_play_sound("ui")
-		map_panel.hide()
+		_close_modal(map_panel)
 	)
 	header.add_child(close)
 
 	map_view = Control.new()
 	map_view.name = "WorldMapView"
 	map_view.set_script(WORLD_MAP_SCRIPT)
-	map_view.custom_minimum_size = Vector2(292, 174)
+	map_view.custom_minimum_size = Vector2(368, 208)
 	map_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	layout.add_child(map_view)
 	var manager := get_node_or_null("/root/WorldManager")
@@ -392,17 +398,11 @@ func _build_world_map_panel(root: Control) -> void:
 
 
 func _on_map_pressed() -> void:
-	_play_sound("ui")
 	if map_panel == null:
 		return
 	if map_panel.visible:
-		map_panel.hide()
+		_close_modal(map_panel)
 		return
-	hide_npc_dialogue()
-	if inventory_panel != null:
-		inventory_panel.hide()
-	if shop_panel != null:
-		shop_panel.hide()
 	var manager := get_node_or_null("/root/WorldManager")
 	var zone_id := "harvest_farm"
 	var game := get_parent()
@@ -410,7 +410,7 @@ func _on_map_pressed() -> void:
 		zone_id = str(game.call("get_current_zone_id"))
 	if manager != null and map_view != null:
 		map_view.call("set_map_data", manager.get_discovered_zones(), zone_id)
-	map_panel.show()
+	_open_modal(map_panel)
 
 
 func set_current_location(zone_id: String) -> void:
@@ -446,8 +446,8 @@ func _short_item_name(item_id: String) -> String:
 func _build_npc_dialogue_panel(root: Control) -> void:
 	npc_dialogue_panel = PanelContainer.new()
 	npc_dialogue_panel.name = "NPCDialoguePanel"
-	npc_dialogue_panel.position = Vector2(170.0, 158.0)
-	npc_dialogue_panel.size = Vector2(300.0, 94.0)
+	npc_dialogue_panel.position = Vector2(160.0, 166.0)
+	npc_dialogue_panel.size = Vector2(320.0, 88.0)
 	npc_dialogue_panel.visible = false
 	npc_dialogue_panel.theme = PARCHMENT_THEME
 	root.add_child(npc_dialogue_panel)
@@ -536,8 +536,53 @@ func open_shop_for_npc(npc_id: String) -> void:
 	if map_panel != null:
 		map_panel.hide()
 	if shop_title_label != null:
-		shop_title_label.text = "MABEL'S VILLAGE SHOP" if npc_id == "Mabel" else "VILLAGE MARKET"
-	shop_panel.show()
+		shop_title_label.text = "MABEL'S MARKET" if npc_id == "Mabel" else "VILLAGE MARKET"
+	_open_modal(shop_panel)
+
+
+
+func _build_modal_scrim(root: Control) -> void:
+	modal_scrim = ColorRect.new()
+	modal_scrim.name = "ModalScrim"
+	modal_scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	modal_scrim.color = Color(0.035, 0.050, 0.040, 0.72)
+	modal_scrim.mouse_filter = Control.MOUSE_FILTER_STOP
+	modal_scrim.z_index = 10
+	modal_scrim.visible = false
+	root.add_child(modal_scrim)
+
+
+func _refresh_modal_state() -> void:
+	var modal_open := (
+		(inventory_panel != null and inventory_panel.visible)
+		or (map_panel != null and map_panel.visible)
+		or (shop_panel != null and shop_panel.visible)
+	)
+	if modal_scrim != null:
+		modal_scrim.visible = modal_open
+	for control in _gameplay_buttons:
+		if is_instance_valid(control):
+			control.visible = not modal_open
+
+
+func _open_modal(panel: PanelContainer) -> void:
+	if panel == null:
+		return
+	hide_npc_dialogue()
+	for other in [inventory_panel, map_panel, shop_panel]:
+		if other != null and other != panel:
+			other.hide()
+	panel.show()
+	_refresh_modal_state()
+	_play_sound("ui_open")
+
+
+func _close_modal(panel: PanelContainer) -> void:
+	if panel == null or not panel.visible:
+		return
+	panel.hide()
+	_refresh_modal_state()
+	_play_sound("ui_cancel")
 
 
 func _build_message_toast(root: Control) -> void:
@@ -613,38 +658,127 @@ func _on_time_changed(_minutes: int, clock_text: String, night: bool) -> void:
 func _build_shop_panel(root: Control) -> void:
 	shop_panel = PanelContainer.new()
 	shop_panel.name = "ShopPanel"
-	shop_panel.position = Vector2(390.0, 40.0)
-	shop_panel.size = Vector2(236.0, 280.0)
+	shop_panel.position = Vector2(82.0, 42.0)
+	shop_panel.size = Vector2(476.0, 276.0)
 	shop_panel.visible = false
-	shop_panel.theme = PARCHMENT_THEME
+	shop_panel.z_index = 20
+	shop_panel.theme = WOOD_THEME
+	shop_panel.add_theme_stylebox_override("panel", _panel_style(Color("#38291f"), Color("#d0a45e")))
 	root.add_child(shop_panel)
 
 	var layout := VBoxContainer.new()
 	layout.name = "ShopLayout"
-	layout.add_theme_constant_override("separation", 4)
+	layout.add_theme_constant_override("separation", 5)
 	shop_panel.add_child(layout)
+
+	var header := HBoxContainer.new()
+	header.name = "ShopHeader"
+	header.add_theme_constant_override("separation", 8)
+	layout.add_child(header)
 
 	shop_title_label = Label.new()
 	shop_title_label.name = "ShopTitle"
-	shop_title_label.text = "MABEL'S VILLAGE SHOP"
+	shop_title_label.text = "MABEL'S MARKET"
+	shop_title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	shop_title_label.add_theme_color_override("font_color", TEXT_GOLD)
-	shop_title_label.add_theme_font_size_override("font_size", 12)
-	layout.add_child(shop_title_label)
+	shop_title_label.add_theme_font_size_override("font_size", 15)
+	header.add_child(shop_title_label)
+
+	shop_currency_label = Label.new()
+	shop_currency_label.name = "ShopCurrency"
+	shop_currency_label.text = "GOLD 000G"
+	shop_currency_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	shop_currency_label.add_theme_color_override("font_color", Color("#f5d78b"))
+	shop_currency_label.add_theme_font_size_override("font_size", 10)
+	header.add_child(shop_currency_label)
 
 	var subtitle := Label.new()
-	subtitle.text = "SEEDS & FARM SUPPLIES"
+	subtitle.name = "ShopSubtitle"
+	subtitle.text = "SEEDS, SUPPLIES & FAIR TRADES"
 	subtitle.add_theme_color_override("font_color", TEXT_MUTED)
 	subtitle.add_theme_font_size_override("font_size", 8)
 	layout.add_child(subtitle)
 
-	var buy_seed := _make_panel_button("Buy turnip seed  ·  5G", layout, "BuySeed")
-	var sell_turnip := _make_panel_button("Sell turnip  ·  15G", layout, "SellTurnip")
-	var sell_wood := _make_panel_button("Sell wood  ·  4G", layout, "SellWood")
-	var sell_stone := _make_panel_button("Sell stone  ·  3G", layout, "SellStone")
-	var sell_blueberry := _make_panel_button("Sell blueberries  ·  8G", layout, "SellBlueberries")
-	var sell_herb := _make_panel_button("Sell wild herb  ·  6G", layout, "SellWildHerb")
-	var sell_fish := _make_panel_button("Sell lake fish  ·  20G", layout, "SellLakeFish")
-	var close := _make_panel_button("Close shop", layout, "CloseShop")
+	var rule := ColorRect.new()
+	rule.name = "ShopRule"
+	rule.color = Color("#8a6844")
+	rule.custom_minimum_size = Vector2(0, 2)
+	layout.add_child(rule)
+
+	var columns := HBoxContainer.new()
+	columns.name = "ShopColumns"
+	columns.add_theme_constant_override("separation", 12)
+	layout.add_child(columns)
+
+	var supplies := VBoxContainer.new()
+	supplies.name = "ShopSupplies"
+	supplies.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	supplies.add_theme_constant_override("separation", 5)
+	columns.add_child(supplies)
+
+	var supplies_title := Label.new()
+	supplies_title.text = "SUPPLIES"
+	supplies_title.add_theme_color_override("font_color", TEXT_GOLD)
+	supplies_title.add_theme_font_size_override("font_size", 10)
+	supplies.add_child(supplies_title)
+
+	var buy_seed := _make_panel_button("TURNIP SEEDS    5G", supplies, "BuySeed")
+	buy_seed.custom_minimum_size = Vector2(0, 38)
+	buy_seed.add_theme_font_size_override("font_size", 10)
+
+	var stock_note := Label.new()
+	stock_note.text = "Plant, water and harvest.\nMabel buys your extra goods."
+	stock_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	stock_note.add_theme_color_override("font_color", TEXT_MUTED)
+	stock_note.add_theme_font_size_override("font_size", 8)
+	supplies.add_child(stock_note)
+
+	var sell_column := VBoxContainer.new()
+	sell_column.name = "ShopGoods"
+	sell_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sell_column.add_theme_constant_override("separation", 4)
+	columns.add_child(sell_column)
+
+	var sell_title := Label.new()
+	sell_title.text = "SELL YOUR HARVEST"
+	sell_title.add_theme_color_override("font_color", TEXT_GOLD)
+	sell_title.add_theme_font_size_override("font_size", 10)
+	sell_column.add_child(sell_title)
+
+	var goods_grid := GridContainer.new()
+	goods_grid.name = "SellGoodsGrid"
+	goods_grid.columns = 2
+	goods_grid.add_theme_constant_override("h_separation", 5)
+	goods_grid.add_theme_constant_override("v_separation", 4)
+	sell_column.add_child(goods_grid)
+
+	var sell_turnip := _make_panel_button("TURNIP  15G", goods_grid, "SellTurnip")
+	var sell_wood := _make_panel_button("WOOD  4G", goods_grid, "SellWood")
+	var sell_stone := _make_panel_button("STONE  3G", goods_grid, "SellStone")
+	var sell_blueberry := _make_panel_button("BERRY  8G", goods_grid, "SellBlueberries")
+	var sell_herb := _make_panel_button("HERB  6G", goods_grid, "SellWildHerb")
+	var sell_fish := _make_panel_button("FISH  20G", goods_grid, "SellLakeFish")
+	for button in [sell_turnip, sell_wood, sell_stone, sell_blueberry, sell_herb, sell_fish]:
+		button.custom_minimum_size = Vector2(104, 34)
+		button.add_theme_font_size_override("font_size", 8)
+
+	var footer := HBoxContainer.new()
+	footer.name = "ShopFooter"
+	layout.add_child(footer)
+	var hint := Label.new()
+	hint.text = "Prices are per item"
+	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hint.add_theme_color_override("font_color", TEXT_MUTED)
+	hint.add_theme_font_size_override("font_size", 8)
+	footer.add_child(hint)
+
+	var close := _make_panel_button("CLOSE", footer, "CloseShop")
+	close.custom_minimum_size = Vector2(84, 27)
+	close.add_theme_font_size_override("font_size", 9)
+	close.pressed.connect(func() -> void:
+		_close_modal(shop_panel)
+	)
+
 	buy_seed.pressed.connect(func() -> void: _run_transaction(true, "turnip_seed"))
 	sell_turnip.pressed.connect(func() -> void: _run_transaction(false, "turnip"))
 	sell_wood.pressed.connect(func() -> void: _run_transaction(false, "wood"))
@@ -652,13 +786,9 @@ func _build_shop_panel(root: Control) -> void:
 	sell_blueberry.pressed.connect(func() -> void: _run_transaction(false, "blueberry"))
 	sell_herb.pressed.connect(func() -> void: _run_transaction(false, "wild_herb"))
 	sell_fish.pressed.connect(func() -> void: _run_transaction(false, "lake_fish"))
-	close.pressed.connect(func() -> void:
-		_play_sound("ui")
-		shop_panel.hide()
-	)
 
 
-func _make_panel_button(label: String, parent: VBoxContainer, node_name: String) -> Button:
+func _make_panel_button(label: String, parent: Control, node_name: String) -> Button:
 	var button := Button.new()
 	button.name = node_name
 	button.text = label
@@ -697,6 +827,11 @@ func _make_button(
 
 
 func _apply_button_style(button: Button, _fill: Color, _border: Color, _hover_fill: Color) -> void:
+	if not button.has_meta("ui_hover_connected"):
+		button.set_meta("ui_hover_connected", true)
+		button.mouse_entered.connect(func() -> void:
+			_play_sound("ui_hover")
+		)
 	button.theme = WOOD_THEME
 	button.add_theme_color_override("font_color", Color("#f1e2bf"))
 	button.add_theme_color_override("font_hover_color", Color("#fff2d5"))
@@ -752,15 +887,12 @@ func _on_shop_pressed() -> void:
 
 
 func _on_bag_pressed() -> void:
-	_play_sound("ui")
 	if inventory_panel == null:
 		return
 	if inventory_panel.visible:
-		inventory_panel.hide()
+		_close_modal(inventory_panel)
 	else:
-		if shop_panel != null:
-			shop_panel.hide()
-		inventory_panel.show()
+		_open_modal(inventory_panel)
 		_refresh()
 
 
@@ -815,7 +947,9 @@ func _refresh() -> void:
 	if state == null or inventory == null:
 		return
 
-	status_label.text = "DAY %02d     GOLD %dG" % [state.day, state.coins]
+	status_label.text = "DAY %02d   %dG" % [state.day, state.coins]
+	if shop_currency_label != null:
+		shop_currency_label.text = "GOLD %dG" % state.coins
 	inventory_label.text = "SEEDS %02d   TURNIPS %02d   WOOD %02d" % [
 		inventory.get_count("turnip_seed"),
 		inventory.get_count("turnip"),
