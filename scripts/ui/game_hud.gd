@@ -202,6 +202,7 @@ func _build_inventory_panel(root: Control) -> void:
 	root.add_child(inventory_panel)
 
 	var layout := VBoxContainer.new()
+	layout.name = "InventoryLayout"
 	layout.add_theme_constant_override("separation", 3)
 	inventory_panel.add_child(layout)
 

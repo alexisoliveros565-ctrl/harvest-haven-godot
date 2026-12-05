@@ -51,18 +51,37 @@ func _run() -> void:
 		var hotbar_seed_icon := hud.get_node_or_null("HUDRoot/Hotbar/HotbarSlots/Slot_turnip_seed/SlotContent/Icon")
 		_expect(hotbar_seed_icon != null, "hotbar seed has a real pixel icon")
 		_expect(hud.get_node_or_null("HUDRoot/BagButton") != null, "inventory bag button exists")
-		_expect(hud.get_node_or_null("HUDRoot/InventoryPanel/BagGrid") != null, "24-slot inventory grid exists")
+
+		var bag_panel := hud.get_node_or_null("HUDRoot/InventoryPanel")
+		var bag_grid := hud.get_node_or_null("HUDRoot/InventoryPanel/InventoryLayout/BagGrid") as GridContainer
+		_expect(bag_grid != null, "24-slot inventory grid exists")
+		if bag_grid != null:
+			_expect_equal("bag has twenty-four visible slots", bag_grid.get_child_count(), 24)
+
 		hud.call("_on_bag_pressed")
 		var inventory := root.get_node("Inventory")
-		var seed_count := hud.get_node("HUDRoot/InventoryPanel/BagGrid/BagSlot_turnip_seed/SlotContent/Count") as Label
-		_expect(hud.get_node("HUDRoot/InventoryPanel").visible, "bag opens from its button handler")
-		_expect_equal("bag reads actual seed inventory", seed_count.text, "10")
-		inventory.add_item("wood", 2)
-		var wood_count := hud.get_node("HUDRoot/InventoryPanel/BagGrid/BagSlot_wood/SlotContent/Count") as Label
-		_expect_equal("bag refreshes after inventory changes", wood_count.text, "02")
-		inventory.remove_item("wood", 2)
+		_expect(bag_panel != null and bag_panel.visible, "bag opens from its button handler")
+		if bag_grid != null:
+			var seed_slot := bag_grid.get_node_or_null("BagSlot_turnip_seed")
+			var seed_count: Label = null
+			if seed_slot != null:
+				seed_count = seed_slot.get_node_or_null("SlotContent/Count") as Label
+			_expect(seed_count != null, "seed inventory counter exists")
+			if seed_count != null:
+				_expect_equal("bag reads actual seed inventory", seed_count.text, "10")
+
+			inventory.add_item("wood", 2)
+			var wood_slot := bag_grid.get_node_or_null("BagSlot_wood")
+			var wood_count: Label = null
+			if wood_slot != null:
+				wood_count = wood_slot.get_node_or_null("SlotContent/Count") as Label
+			_expect(wood_count != null, "wood inventory counter exists")
+			if wood_count != null:
+				_expect_equal("bag refreshes after inventory changes", wood_count.text, "02")
+			inventory.remove_item("wood", 2)
+
 		hud.call("_on_bag_pressed")
-		_expect(not hud.get_node("HUDRoot/InventoryPanel").visible, "bag closes from its button handler")
+		_expect(bag_panel != null and not bag_panel.visible, "bag closes from its button handler")
 		_expect(hud.get_node_or_null("HUDRoot/MessageToast") != null, "message toast exists")
 
 	var player := game.get_node_or_null("Player")
