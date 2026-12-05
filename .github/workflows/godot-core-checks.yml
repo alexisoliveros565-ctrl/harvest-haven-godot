@@ -39,6 +39,9 @@ jobs:
       - name: Run farming and inventory tests
         run: godot --headless --path . --script res://tests/farming_smoke.gd
 
+      - name: Run gathering and regrowth tests
+        run: godot --headless --path . --script res://tests/gathering_smoke.gd
+
       - name: Run economy transaction tests
         run: godot --headless --path . --script res://tests/economy_smoke.gd
 

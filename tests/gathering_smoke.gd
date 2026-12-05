@@ -1,0 +1,90 @@
+extends SceneTree
+
+## Resource gathering tests, including depletion, regrowth and no-loss failures.
+
+const EventBusScript: Script = preload("res://scripts/core/event_bus.gd")
+const GameStateScript: Script = preload("res://scripts/core/game_state.gd")
+const InventoryScript: Script = preload("res://scripts/core/inventory.gd")
+const GatheringScript: Script = preload("res://scripts/systems/gathering_system.gd")
+
+var passed: int = 0
+var failed: int = 0
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	_ensure_autoload("EventBus", EventBusScript)
+	_ensure_autoload("GameState", GameStateScript)
+	_ensure_autoload("Inventory", InventoryScript)
+	_ensure_autoload("GatheringSystem", GatheringScript)
+
+	var state := root.get_node("GameState")
+	var inventory := root.get_node("Inventory")
+	var gathering := root.get_node("GatheringSystem")
+	state.reset_new_game(100)
+	inventory.reset_new_game()
+	gathering.reset_new_game()
+
+	var first_tree := Vector2i(4, 5)
+	_expect_true("known tree coordinate is gatherable", gathering.is_resource_cell(first_tree))
+	_expect_false("ordinary ground coordinate is not gatherable", gathering.is_resource_cell(Vector2i(3, 5)))
+	_expect_true("healthy tree can be harvested", gathering.gather_at_cell(first_tree))
+	_expect_equal("harvesting adds two wood", inventory.get_count("wood"), 2)
+	_expect_equal("harvesting spends four energy", state.energy, 96)
+	_expect_true("harvested tree becomes depleted", gathering.is_depleted(first_tree))
+	_expect_false("depleted tree cannot be harvested twice", gathering.gather_at_cell(first_tree))
+	_expect_equal("repeat attempt does not duplicate wood", inventory.get_count("wood"), 2)
+
+	state.advance_day()
+	state.advance_day()
+	_expect_true("tree remains depleted before three days", gathering.is_depleted(first_tree))
+	state.advance_day()
+	_expect_false("tree regrows after three day transitions", gathering.is_depleted(first_tree))
+
+	inventory.remove_item("turnip_seed", inventory.get_count("turnip_seed"))
+	_expect_true("wood stack can be raised to 98", inventory.add_item("wood", 96))
+	var energy_before_full_stack := state.energy
+	_expect_false("gathering is rejected when two wood exceed stack limit", gathering.gather_at_cell(first_tree))
+	_expect_equal("full-stack rejection preserves current wood", inventory.get_count("wood"), 98)
+	_expect_equal("full-stack rejection does not spend energy", state.energy, energy_before_full_stack)
+	_expect_false("failed gathering does not deplete tree", gathering.is_depleted(first_tree))
+
+	inventory.remove_item("wood", 98)
+	inventory.slot_limit = 1
+	_expect_true("full-slot test adds one stone stack", inventory.add_item("stone", 1))
+	var energy_before_slot_failure := state.energy
+	_expect_false("gathering is rejected when inventory has no free slot", gathering.gather_at_cell(first_tree))
+	_expect_equal("full-slot failure preserves existing stone", inventory.get_count("stone"), 1)
+	_expect_equal("full-slot failure does not spend energy", state.energy, energy_before_slot_failure)
+	_expect_false("full-slot failure leaves tree available", gathering.is_depleted(first_tree))
+
+	print("Harvest Haven gathering tests: %d passed, %d failed." % [passed, failed])
+	quit(0 if failed == 0 else 1)
+
+
+func _ensure_autoload(node_name: String, script: Script) -> void:
+	if root.get_node_or_null(node_name) != null:
+		return
+	var service_node: Node = script.new() as Node
+	service_node.name = node_name
+	root.add_child(service_node)
+
+
+func _expect_true(label: String, condition: bool) -> void:
+	if condition:
+		passed += 1
+		print("PASS: " + label)
+	else:
+		failed += 1
+		push_error("FAIL: " + label)
+
+
+func _expect_false(label: String, condition: bool) -> void:
+	_expect_true(label, not condition)
+
+
+func _expect_equal(label: String, actual: Variant, expected: Variant) -> void:
+	_expect_true(label, actual == expected)

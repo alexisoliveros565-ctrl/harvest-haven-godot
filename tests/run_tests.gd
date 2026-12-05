@@ -7,6 +7,7 @@ const EventBusScript = preload("res://scripts/core/event_bus.gd")
 const GameStateScript = preload("res://scripts/core/game_state.gd")
 const InventoryScript = preload("res://scripts/core/inventory.gd")
 const FarmingScript = preload("res://scripts/systems/farming_system.gd")
+const GatheringScript = preload("res://scripts/systems/gathering_system.gd")
 const SaveServiceScript = preload("res://scripts/core/save_service.gd")
 
 var passed: int = 0
@@ -23,17 +24,20 @@ func _run_tests() -> void:
 	_ensure_autoload("GameState", GameStateScript)
 	_ensure_autoload("Inventory", InventoryScript)
 	_ensure_autoload("FarmingSystem", FarmingScript)
+	_ensure_autoload("GatheringSystem", GatheringScript)
 	_ensure_autoload("SaveService", SaveServiceScript)
 
 	var state := root.get_node("GameState")
 	var inventory := root.get_node("Inventory")
 	var farming := root.get_node("FarmingSystem")
+	var gathering := root.get_node("GatheringSystem")
 	var saver := root.get_node("SaveService")
 	saver.save_path = test_save_path
 
 	state.reset_new_game(100)
 	inventory.reset_new_game()
 	farming.reset_new_game()
+	gathering.reset_new_game()
 
 	_expect_equal("default starting coins", state.coins, 100)
 	_expect_equal("default day", state.day, 1)
@@ -58,19 +62,22 @@ func _run_tests() -> void:
 	var saved_plot := Vector2i(8, 23)
 	_expect_true("test plot is tilled before saving", farming.interact_at_cell(saved_plot))
 	_expect_equal("farm action changes saved energy", state.energy, 97)
+	_expect_true("tree can be gathered before first save", gathering.gather_at_cell(Vector2i(4, 5)))
+	_expect_equal("first resource harvest adds two wood", inventory.get_count("wood"), 2)
 	_expect_true("initial save writes successfully", saver.save_game())
 
 	state.coins = 7
 	state.day = 9
-	state.energy = 3
+	state.energy = 10
 	inventory.add_item("wood", 1)
+	_expect_true("later tree can be gathered after save", gathering.gather_at_cell(Vector2i(7, 6)))
 	farming.interact_at_cell(Vector2i(9, 23))
-	_expect_true("second save rotates the previous save to backup", saver.save_game())
+	_expect_true("second save rotates previous save to backup", saver.save_game())
 
 	var backup_path := test_save_path + ".bak"
 	_expect_true("backup file exists after rotation", FileAccess.file_exists(backup_path))
 	var backup_payload: Dictionary = saver.call("_read_valid_save", backup_path)
-	_expect_true("backup payload passes v2 validation", not backup_payload.is_empty())
+	_expect_true("backup payload passes v3 validation", not backup_payload.is_empty())
 
 	var corrupt_file := FileAccess.open(test_save_path, FileAccess.WRITE)
 	_expect_true("test can open primary save for corruption check", corrupt_file != null)
@@ -78,19 +85,21 @@ func _run_tests() -> void:
 		corrupt_file.store_string("not valid JSON")
 		corrupt_file.close()
 
-	state.coins = 0
-	state.day = 1
-	state.energy = 0
+	state.reset_new_game(0)
 	inventory.reset_new_game()
 	farming.reset_new_game()
+	gathering.reset_new_game()
 	_expect_true("corrupt primary recovers from valid backup", saver.load_game())
 	_expect_equal("recovered coins match previous save", state.coins, 110)
 	_expect_equal("recovered day matches previous save", state.day, 2)
-	_expect_equal("recovered energy matches previous save", state.energy, 97)
+	_expect_equal("recovered energy matches previous save", state.energy, 93)
 	_expect_equal("recovered inventory has original seed count", inventory.get_count("turnip_seed"), 10)
-	_expect_equal("recovered inventory excludes later wood change", inventory.get_count("wood"), 0)
+	_expect_equal("recovered inventory has original wood count", inventory.get_count("wood"), 2)
+	_expect_equal("later wood changes are absent from backup", inventory.get_count("wood"), 2)
 	_expect_equal("recovered farm plot remains tilled", farming.get_plot_state(saved_plot), "tilled")
 	_expect_equal("later farm plot is absent from recovered backup", farming.get_plot_state(Vector2i(9, 23)), "empty")
+	_expect_true("first harvested tree remains depleted after load", gathering.is_depleted(Vector2i(4, 5)))
+	_expect_false("later harvested tree is restored as available", gathering.is_depleted(Vector2i(7, 6)))
 	_expect_true("recovery restores a valid primary save", not saver.call("_read_valid_save", test_save_path).is_empty())
 
 	var before_invalid_load: Dictionary = state.export_save_data()

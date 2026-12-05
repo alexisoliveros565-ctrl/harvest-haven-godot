@@ -85,6 +85,10 @@ func _ready() -> void:
 	if farming != null:
 		farming.connect("action_result", _on_action_result)
 
+	var gathering := get_node_or_null("/root/GatheringSystem")
+	if gathering != null:
+		gathering.connect("action_result", _on_action_result)
+
 	var economy := get_node_or_null("/root/EconomySystem")
 	if economy != null:
 		economy.connect("transaction_completed", _on_shop_message)
