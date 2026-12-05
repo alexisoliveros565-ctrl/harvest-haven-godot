@@ -9,6 +9,7 @@ const SaveServiceScript = preload("res://scripts/core/save_service.gd")
 
 var passed: int = 0
 var failed: int = 0
+var test_save_path: String = "user://harvest_haven_test_save.json"
 
 
 func _initialize() -> void:
@@ -16,18 +17,28 @@ func _initialize() -> void:
 
 
 func _run_tests() -> void:
-	var events := EventBusScript.new()
-	events.name = "EventBus"
-	root.add_child(events)
+	# Reuse project autoloads when Godot creates them for --script; otherwise
+	# attach isolated instances. This avoids duplicate singleton names.
+	var events: Variant = root.get_node_or_null("EventBus")
+	if events == null:
+		events = EventBusScript.new()
+		events.name = "EventBus"
+		root.add_child(events)
 
-	var state := GameStateScript.new()
-	state.name = "GameState"
-	root.add_child(state)
+	var state: Variant = root.get_node_or_null("GameState")
+	if state == null:
+		state = GameStateScript.new()
+		state.name = "GameState"
+		root.add_child(state)
 
-	var saver := SaveServiceScript.new()
-	saver.name = "SaveService"
-	saver.save_path = "user://harvest_haven_test_save.json"
-	root.add_child(saver)
+	var saver: Variant = root.get_node_or_null("SaveService")
+	if saver == null:
+		saver = SaveServiceScript.new()
+		saver.name = "SaveService"
+		root.add_child(saver)
+
+	saver.save_path = test_save_path
+	state.reset_new_game(100)
 
 	_expect_equal("default starting coins", state.coins, 100)
 	_expect_equal("default day", state.day, 1)
@@ -52,24 +63,42 @@ func _run_tests() -> void:
 	_expect_true("day advances", state.advance_day())
 	_expect_equal("day increments exactly once", state.day, 2)
 
-	_expect_true("save writes successfully", saver.save_game())
+	_expect_true("initial save writes successfully", saver.save_game())
 	state.coins = 7
 	state.day = 9
 	state.energy = 3
-	_expect_true("load restores saved state", saver.load_game())
-	_expect_equal("loaded coins match saved value", state.coins, 110)
-	_expect_equal("loaded day matches saved value", state.day, 2)
-	_expect_equal("loaded energy matches saved value", state.energy, 100)
+	_expect_true("second save rotates the previous save to backup", saver.save_game())
 
-	var before_invalid_load := state.export_save_data()
+	var corrupt_file := FileAccess.open(test_save_path, FileAccess.WRITE)
+	_expect_true("test can open primary save for corruption check", corrupt_file != null)
+	if corrupt_file != null:
+		corrupt_file.store_string("not valid JSON")
+		corrupt_file.close()
+
+	state.coins = 0
+	state.day = 1
+	state.energy = 0
+	_expect_true("corrupt primary recovers from valid backup", saver.load_game())
+	_expect_equal("recovered coins match previous save", state.coins, 110)
+	_expect_equal("recovered day matches previous save", state.day, 2)
+	_expect_equal("recovered energy matches previous save", state.energy, 100)
+
+	var before_invalid_load: Dictionary = state.export_save_data()
 	_expect_false(
 		"invalid state payload is rejected",
 		state.apply_save_data({"coins": -1, "day": 50, "energy": 40})
 	)
 	_expect_equal("invalid load does not partially mutate state", state.export_save_data(), before_invalid_load)
 
+	_cleanup_test_files()
 	print("Harvest Haven core tests: %d passed, %d failed." % [passed, failed])
 	quit(0 if failed == 0 else 1)
+
+
+func _cleanup_test_files() -> void:
+	for path in [test_save_path, test_save_path + ".tmp", test_save_path + ".bak"]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
 func _expect_true(label: String, condition: bool) -> void:

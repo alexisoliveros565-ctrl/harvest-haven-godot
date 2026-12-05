@@ -25,7 +25,11 @@ func save_game() -> bool:
 
 	file.store_string(JSON.stringify(payload))
 	file.flush()
+	var write_error := file.get_error()
 	file.close()
+	if write_error != OK:
+		_remove_file(temporary_path)
+		return _fail("Could not write the complete save file. Error: %s" % error_string(write_error))
 
 	if FileAccess.file_exists(save_path):
 		if FileAccess.file_exists(backup_path):
@@ -64,6 +68,7 @@ func save_game() -> bool:
 func load_game() -> bool:
 	var primary_data := _read_valid_save(save_path)
 	var loaded_path := save_path
+	var loaded_backup := false
 
 	if primary_data.is_empty():
 		var backup_path := save_path + ".bak"
@@ -72,6 +77,7 @@ func load_game() -> bool:
 			return _fail("No valid save or recovery backup was found.")
 		primary_data = backup_data
 		loaded_path = backup_path
+		loaded_backup = true
 
 	var state := get_node_or_null("/root/GameState")
 	if state == null or not state.has_method("apply_save_data"):
@@ -80,6 +86,9 @@ func load_game() -> bool:
 	var applied: bool = state.call("apply_save_data", primary_data["game_state"])
 	if not applied:
 		return _fail("The save data failed GameState validation.")
+
+	if loaded_backup:
+		_restore_primary_from_backup(primary_data)
 
 	var events := get_node_or_null("/root/EventBus")
 	if events != null:
@@ -132,6 +141,40 @@ func _has_valid_state_fields(data: Dictionary) -> bool:
 	if energy < 0 or energy > 100:
 		return false
 	return true
+
+
+func _restore_primary_from_backup(payload: Dictionary) -> void:
+	# Rebuild the primary file from the already-validated backup so the next
+	# save does not rotate a damaged primary over the only known-good backup.
+	var restore_path := save_path + ".restore"
+	var file := FileAccess.open(restore_path, FileAccess.WRITE)
+	if file == null:
+		_fail("Loaded the backup, but could not stage primary-save recovery.")
+		return
+
+	file.store_string(JSON.stringify(payload))
+	file.flush()
+	var write_error := file.get_error()
+	file.close()
+	if write_error != OK:
+		_remove_file(restore_path)
+		_fail("Loaded the backup, but could not write the recovery file.")
+		return
+
+	if FileAccess.file_exists(save_path):
+		var remove_error := DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
+		if remove_error != OK:
+			_remove_file(restore_path)
+			_fail("Loaded the backup, but could not replace the damaged primary save.")
+			return
+
+	var restore_error := DirAccess.rename_absolute(
+		ProjectSettings.globalize_path(restore_path),
+		ProjectSettings.globalize_path(save_path)
+	)
+	if restore_error != OK:
+		_remove_file(restore_path)
+		_fail("Loaded the backup, but could not finalize primary-save recovery.")
 
 
 func _remove_file(path: String) -> void:

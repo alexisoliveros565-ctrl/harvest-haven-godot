@@ -87,13 +87,15 @@ func advance_day() -> bool:
 		return false
 
 	var previous_day := day
+	var previous_energy := energy
 	day += 1
 	energy = MAX_ENERGY
 
 	var events := get_node_or_null("/root/EventBus")
 	if events != null:
 		events.emit_signal("day_changed", day, previous_day)
-		events.emit_signal("energy_changed", energy, 0)
+		if energy != previous_energy:
+			events.emit_signal("energy_changed", energy, energy - previous_energy)
 	return true
 
 
