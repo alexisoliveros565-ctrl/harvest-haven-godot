@@ -66,7 +66,19 @@ func _run() -> void:
 	_expect_equal("herb gathering costs one energy", state.energy, herb_energy_before - 1)
 	_expect_true("harvested herb patch becomes depleted", gathering.is_depleted(herb_cell))
 	state.advance_day()
+	_expect_true("wild herb remains depleted after one day", gathering.is_depleted(herb_cell))
+	state.advance_day()
 	_expect_false("wild herb regrows after two days", gathering.is_depleted(herb_cell))
+
+	# Schema v3 tree-only saves from before forage was added remain loadable.
+	var legacy_nodes: Dictionary = {}
+	for cell in GatheringScript.WOOD_CELLS:
+		legacy_nodes["%d,%d" % [cell.x, cell.y]] = {"kind": "wood_tree", "depleted_day": -1}
+	var legacy_payload := {"nodes": legacy_nodes}
+	_expect_true("legacy tree-only resource save validates", gathering.validate_save_data(legacy_payload))
+	_expect_true("legacy tree-only resource save restores", gathering.apply_save_data(legacy_payload))
+	_expect_false("new blueberry nodes are available after legacy load", gathering.is_depleted(berry_cell))
+	_expect_false("new herb nodes are available after legacy load", gathering.is_depleted(herb_cell))
 
 	inventory.remove_item("blueberry", inventory.get_count("blueberry"))
 	inventory.remove_item("wild_herb", inventory.get_count("wild_herb"))
