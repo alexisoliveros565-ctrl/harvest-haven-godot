@@ -68,6 +68,9 @@ func _run_tests() -> void:
 	state.day = 9
 	state.energy = 3
 	_expect_true("second save rotates the previous save to backup", saver.save_game())
+	_expect_true("backup file exists after rotation", FileAccess.file_exists(test_save_path + ".bak"))
+	var backup_snapshot: Dictionary = saver.call("_read_valid_save", test_save_path + ".bak")
+	print("Backup validation diagnostic: ", backup_snapshot)
 
 	var corrupt_file := FileAccess.open(test_save_path, FileAccess.WRITE)
 	_expect_true("test can open primary save for corruption check", corrupt_file != null)
@@ -96,7 +99,7 @@ func _run_tests() -> void:
 
 
 func _cleanup_test_files() -> void:
-	for path in [test_save_path, test_save_path + ".tmp", test_save_path + ".bak"]:
+	for path in [test_save_path, test_save_path + ".tmp", test_save_path + ".bak", test_save_path + ".restore"]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
