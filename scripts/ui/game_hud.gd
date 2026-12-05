@@ -9,7 +9,6 @@ const WOOD_THEME: Theme = preload("res://pixemith_ui/pixemith_wood_theme.tres")
 const PARCHMENT_THEME: Theme = preload("res://pixemith_ui/pixemith_parchment_theme.tres")
 const WORLD_MAP_SCRIPT: Script = preload("res://scripts/ui/world_map_view.gd")
 
-const SHOP_CENTER := Vector2(41 * 16 + 8, 10 * 16 + 8)
 const SHOP_INTERACTION_RADIUS: float = 80.0
 const PANEL_DARK := Color(0.09, 0.15, 0.11, 0.96)
 const PANEL_MID := Color(0.16, 0.25, 0.17, 0.98)
@@ -51,6 +50,7 @@ var _message_tween: Tween
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	var root := Control.new()
 	root.name = "HUDRoot"
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -66,9 +66,9 @@ func _ready() -> void:
 	_build_npc_dialogue_panel(root)
 	_build_message_toast(root)
 
-	var action_button := _make_button("ACTION", Vector2(-120, -128), Vector2(-16, -72), root, true)
-	var rest_button := _make_button("SLEEP", Vector2(-224, -128), Vector2(-128, -72), root, false)
-	shop_button = _make_button("SHOP", Vector2(-120, -190), Vector2(-16, -134), root, false)
+	var action_button := _make_button("ACT", Vector2(-120, -132), Vector2(-64, -76), root, true)
+	var rest_button := _make_button("REST", Vector2(-188, -132), Vector2(-132, -76), root, false)
+	shop_button = _make_button("SHOP", Vector2(-120, -200), Vector2(-64, -144), root, false)
 	shop_button.name = "ShopButton"
 	action_button.name = "ActionButton"
 	action_button.pressed.connect(_on_action_pressed)
@@ -223,14 +223,15 @@ func _build_inventory_panel(root: Control) -> void:
 	bag_button.tooltip_text = "Open your inventory"
 	bag_button.anchor_left = 1.0
 	bag_button.anchor_right = 1.0
-	bag_button.offset_left = -76.0
-	bag_button.offset_top = 10.0
-	bag_button.offset_right = -12.0
-	bag_button.offset_bottom = 42.0
-	bag_button.custom_minimum_size = Vector2(64.0, 32.0)
+	bag_button.offset_left = -56.0
+	bag_button.offset_top = 8.0
+	bag_button.offset_right = -8.0
+	bag_button.offset_bottom = 56.0
+	bag_button.custom_minimum_size = Vector2(48.0, 48.0)
 	bag_button.focus_mode = Control.FOCUS_NONE
 	bag_button.add_theme_font_size_override("font_size", 10)
-	_apply_button_style(bag_button, Color(0.20, 0.31, 0.22), PANEL_BORDER, Color(0.29, 0.41, 0.27))
+	_apply_circular_button_style(bag_button, Color(0.20, 0.31, 0.22), PANEL_BORDER, Color(0.29, 0.41, 0.27), 48.0)
+	bag_button.add_theme_font_size_override("font_size", 8)
 	bag_button.pressed.connect(_on_bag_pressed)
 	root.add_child(bag_button)
 
@@ -240,14 +241,15 @@ func _build_inventory_panel(root: Control) -> void:
 	map_button.tooltip_text = "View discovered places"
 	map_button.anchor_left = 1.0
 	map_button.anchor_right = 1.0
-	map_button.offset_left = -148.0
-	map_button.offset_top = 10.0
-	map_button.offset_right = -82.0
-	map_button.offset_bottom = 42.0
-	map_button.custom_minimum_size = Vector2(66.0, 32.0)
+	map_button.offset_left = -108.0
+	map_button.offset_top = 8.0
+	map_button.offset_right = -60.0
+	map_button.offset_bottom = 56.0
+	map_button.custom_minimum_size = Vector2(48.0, 48.0)
 	map_button.focus_mode = Control.FOCUS_NONE
 	map_button.add_theme_font_size_override("font_size", 10)
-	_apply_button_style(map_button, Color(0.20, 0.31, 0.22), PANEL_BORDER, Color(0.29, 0.41, 0.27))
+	_apply_circular_button_style(map_button, Color(0.20, 0.31, 0.22), PANEL_BORDER, Color(0.29, 0.41, 0.27), 48.0)
+	map_button.add_theme_font_size_override("font_size", 8)
 	map_button.pressed.connect(_on_map_pressed)
 	root.add_child(map_button)
 
@@ -539,7 +541,7 @@ func open_shop_for_npc(npc_id: String) -> void:
 	if map_panel != null:
 		map_panel.hide()
 	if shop_title_label != null:
-		shop_title_label.text = "MABEL'S MARKET" if npc_id == "Mabel" else "VILLAGE MARKET"
+		shop_title_label.text = "MABEL'S MARKET" if npc_id == "Mabel" else "BLUEBELL MARKET"
 	_open_modal(shop_panel)
 
 
@@ -550,6 +552,7 @@ func _build_modal_scrim(root: Control) -> void:
 	modal_scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	modal_scrim.color = Color(0.035, 0.050, 0.040, 0.72)
 	modal_scrim.mouse_filter = Control.MOUSE_FILTER_STOP
+	modal_scrim.gui_input.connect(_on_modal_scrim_gui_input)
 	modal_scrim.z_index = 10
 	modal_scrim.visible = false
 	root.add_child(modal_scrim)
@@ -601,11 +604,8 @@ func _close_active_overlay() -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") or (
-		event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE
-	):
-		if _close_active_overlay():
-			get_viewport().set_input_as_handled()
+	if _is_cancel_event(event) and _close_active_overlay():
+		get_viewport().set_input_as_handled()
 
 
 func _notification(what: int) -> void:
@@ -721,8 +721,10 @@ func _build_shop_panel(root: Control) -> void:
 	header.add_child(shop_currency_label)
 
 	shop_close_button = _make_panel_button("X", header, "ShopClose")
-	shop_close_button.custom_minimum_size = Vector2(26, 24)
+	shop_close_button.custom_minimum_size = Vector2(34, 34)
 	shop_close_button.tooltip_text = "Close shop"
+	shop_close_button.add_theme_font_size_override("font_size", 15)
+	_apply_circular_button_style(shop_close_button, Color("#8b4a3b"), Color("#e1b778"), Color("#a95a45"), 34.0)
 	shop_close_button.pressed.connect(func() -> void:
 		_close_modal(shop_panel)
 	)
@@ -847,8 +849,8 @@ func _build_shop_panel(root: Control) -> void:
 	hint.add_theme_font_size_override("font_size", 8)
 	footer.add_child(hint)
 
-	var close := _make_panel_button("CLOSE", footer, "CloseShop")
-	close.custom_minimum_size = Vector2(84, 27)
+	var close := _make_panel_button("BACK TO GAME", footer, "CloseShop")
+	close.custom_minimum_size = Vector2(104, 30)
 	close.add_theme_font_size_override("font_size", 9)
 	close.pressed.connect(func() -> void:
 		_close_modal(shop_panel)
@@ -896,9 +898,65 @@ func _make_button(
 	button.add_theme_font_size_override("font_size", 12 if is_primary else 10)
 	button.custom_minimum_size = Vector2(92.0, 48.0)
 	var fill := Color(0.25, 0.38, 0.24) if is_primary else Color(0.17, 0.27, 0.19)
-	_apply_button_style(button, fill, PANEL_BORDER, Color(0.34, 0.47, 0.29))
+	_apply_circular_button_style(button, fill, PANEL_BORDER, Color(0.34, 0.47, 0.29), 56.0)
+	button.add_theme_font_size_override("font_size", 8)
 	parent.add_child(button)
 	return button
+
+
+func _make_circle_style(fill: Color, border: Color, diameter: float) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = border
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(int(diameter * 0.5))
+	style.shadow_color = Color(0.10, 0.13, 0.09, 0.65)
+	style.shadow_size = 2
+	style.shadow_offset = Vector2(0, 2)
+	style.content_margin_left = 2.0
+	style.content_margin_right = 2.0
+	style.content_margin_top = 2.0
+	style.content_margin_bottom = 2.0
+	return style
+
+
+func _apply_circular_button_style(button: Button, fill: Color, border: Color, hover_fill: Color, diameter: float) -> void:
+	button.theme = WOOD_THEME
+	button.add_theme_stylebox_override("normal", _make_circle_style(fill, border, diameter))
+	button.add_theme_stylebox_override("hover", _make_circle_style(hover_fill, Color("#f0d59a"), diameter))
+	button.add_theme_stylebox_override("pressed", _make_circle_style(fill.darkened(0.22), Color("#f5d58d"), diameter))
+	button.add_theme_stylebox_override("disabled", _make_circle_style(Color("#4f5743"), Color("#80765d"), diameter))
+	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	button.add_theme_color_override("font_color", Color("#f5e8c7"))
+	button.add_theme_color_override("font_hover_color", Color("#fff4d8"))
+	button.add_theme_color_override("font_pressed_color", Color("#f1d49b"))
+	button.add_theme_color_override("font_disabled_color", Color("#aaa18a"))
+	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.custom_minimum_size = Vector2(diameter, diameter)
+	button.focus_mode = Control.FOCUS_NONE
+
+
+func _is_cancel_event(event: InputEvent) -> bool:
+	if event.is_action_pressed("ui_cancel"):
+		return true
+	if event is InputEventKey and event.pressed and not event.echo:
+		return event.keycode == KEY_ESCAPE
+	return false
+
+
+func _input(event: InputEvent) -> void:
+	if _is_cancel_event(event) and _close_active_overlay():
+		get_viewport().set_input_as_handled()
+
+
+func _on_modal_scrim_gui_input(event: InputEvent) -> void:
+	var pressed := false
+	if event is InputEventMouseButton:
+		pressed = event.pressed and event.button_index == MOUSE_BUTTON_LEFT
+	elif event is InputEventScreenTouch:
+		pressed = event.pressed
+	if pressed and _close_active_overlay():
+		get_viewport().set_input_as_handled()
 
 
 func _apply_button_style(button: Button, _fill: Color, _border: Color, _hover_fill: Color) -> void:
@@ -949,15 +1007,22 @@ func _on_rest_pressed() -> void:
 
 func _on_shop_pressed() -> void:
 	_play_sound("ui")
-	var player := get_parent().get_node_or_null("Player")
+	var game := get_parent()
+	var player: Node2D = null
+	if game != null:
+		player = game.get_node_or_null("Player") as Node2D
 	if player == null:
 		_on_action_result("The shop is unavailable right now.")
 		return
-	if player.global_position.distance_to(SHOP_CENTER) > SHOP_INTERACTION_RADIUS:
-		_on_action_result("Walk up to Mabel's shop in Bluebell Village.")
-		return
-	open_shop_for_npc("Mabel")
-	_on_action_result("Mabel: Welcome! Take a look at my goods.")
+	for shopkeeper_path in ["HarvestFarmWorld/Props/Mabel", "Zone_bluebell_village/Props/MarketKeeper"]:
+		var shopkeeper := game.get_node_or_null(shopkeeper_path) as Node2D
+		if shopkeeper == null:
+			continue
+		if player.global_position.distance_to(shopkeeper.global_position) <= SHOP_INTERACTION_RADIUS:
+			open_shop_for_npc(shopkeeper.name)
+			_on_action_result("%s: Welcome! Take a look at the goods." % shopkeeper.name)
+			return
+	_on_action_result("Visit Mabel at the farm or the Market Keeper in Bluebell Village to trade.")
 
 
 

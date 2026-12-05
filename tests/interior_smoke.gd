@@ -55,6 +55,10 @@ func _run() -> void:
 	for prop_name in ["IndoorBench", "StorageBarrel", "StorageCrate", "FirewoodStack", "WindowPlanter", "BedsideCrate"]:
 		_expect("farmhouse has " + prop_name, room.get_node_or_null(prop_name) != null)
 	_expect("furniture has collision blockers", room.get_node_or_null("IndoorBenchCollision") != null and room.get_node_or_null("StorageBarrelCollision") != null)
+	var indoor_bench := room.get_node("IndoorBench") as Sprite2D
+	var storage_barrel := room.get_node("StorageBarrel") as Sprite2D
+	_expect("bench art uses native 1x pixel scale", indoor_bench.scale == Vector2.ONE)
+	_expect("storage furniture uses native 1x pixel scale", storage_barrel.scale == Vector2.ONE)
 	player.call("_physics_process", 0.016)
 	_expect("player depth is local to the farmhouse room", player.z_index == 250)
 	_expect("bed interaction point is preserved", room.call("get_bed_interaction_position") == Vector2(481, 203))

@@ -37,6 +37,7 @@ const ZONE_WATER_SCRIPT: Script = preload("res://scripts/world/zone_water.gd")
 const RIVER_BRIDGE_SCRIPT: Script = preload("res://scripts/world/river_bridge.gd")
 const FARMER_FRAMES: SpriteFrames = preload("res://assets/characters/farmer_frames.tres")
 const ZONE_AMBIENCE_SCRIPT: Script = preload("res://scripts/world/zone_ambience.gd")
+const PIXEL_DETAIL_SCRIPT: Script = preload("res://scripts/world/pixel_detail_prop.gd")
 
 var zone_id: String = "bluebell_village"
 var world_seed: int = 20261205
@@ -197,6 +198,15 @@ func _build_village() -> void:
 	_add_sprite_prop("Haystack", HAYSTACK_TEXTURE, Vector2(22, 29))
 	_add_sprite_prop("VillageSignpost", SIGNPOST_TEXTURE, Vector2(10, 23))
 	_add_sprite_prop("SmithWoodpile", WOODPILE_TEXTURE, Vector2(60, 33))
+	# Produce, banners and garden clusters give each stall a readable identity.
+	_add_pixel_detail_prop("MarketRedProduce", "produce_basket", Vector2(27, 21))
+	_add_pixel_detail_prop("MarketBlueCrates", "market_crate", Vector2(45, 21))
+	_add_pixel_detail_prop("MarketBanner_West", "market_flag", Vector2(31, 19))
+	_add_pixel_detail_prop("MarketBanner_East", "market_flag", Vector2(44, 19))
+	_add_pixel_detail_prop("SquareFlowerBed_West", "flower_cluster", Vector2(21, 18))
+	_add_pixel_detail_prop("SquareFlowerBed_East", "flower_cluster", Vector2(52, 18))
+	_add_pixel_detail_prop("RiverMushrooms", "mushroom_cluster", Vector2(8, 13))
+	_add_pixel_detail_prop("RiverbankRocks", "rock_cluster", Vector2(64, 13))
 	_add_lamp_post("MarketLamp_West", Vector2(24, 30))
 	_add_lamp_post("MarketLamp_East", Vector2(48, 30))
 	_add_lamp_post("TavernLamp", Vector2(15, 30))
@@ -386,6 +396,17 @@ func _sync_lamp_posts() -> void:
 
 func _on_time_changed(_minutes: int, _clock_text: String, _night: bool) -> void:
 	_sync_lamp_posts()
+
+
+func _add_pixel_detail_prop(node_name: String, detail_type: String, cell: Vector2) -> void:
+	var detail := Node2D.new()
+	detail.name = node_name
+	detail.set_script(PIXEL_DETAIL_SCRIPT)
+	detail.set("detail_type", detail_type)
+	detail.set("variant", posmod(int(cell.x * 5 + cell.y * 3), 4))
+	detail.position = (cell + Vector2(0.5, 0.5)) * TILE_SIZE
+	detail.z_index = int(detail.position.y)
+	_props.add_child(detail)
 
 
 func _add_npc(node_name: String, cell: Vector2, label_text: String) -> void:

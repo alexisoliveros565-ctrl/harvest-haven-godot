@@ -27,6 +27,7 @@ func _run() -> void:
 	_expect(world != null, "farm world exists")
 	if world != null:
 		var ground := world.get_node("Ground") as TileMapLayer
+		_expect(ground.get_node_or_null("DirtPathDetails") != null, "winding farm path has a crisp pixel-detail overlay")
 		_expect(ground.get_cell_atlas_coords(Vector2i(28, 7)) == Vector2i(6, 0), "pond has a sandy shoreline terrain tile")
 		_expect(ground.get_cell_atlas_coords(Vector2i(46, 28)) == Vector2i(7, 0), "farm has a separate stony terrain patch")
 		_expect(ground.get_cell_atlas_coords(Vector2i(10, 17)) == Vector2i(5, 0), "winding dirt path still connects the farmhouse approach")
@@ -34,7 +35,7 @@ func _run() -> void:
 		var props := world.get_node_or_null("Props")
 		_expect(props != null, "world prop layer exists")
 		if props != null:
-			for yard_prop in ["PorchPlanterLeft", "PorchPlanterRight", "FarmBench", "FarmMailbox", "YardBarrel", "YardCrate"]:
+			for yard_prop in ["PorchPlanterLeft", "PorchPlanterRight", "FarmBench", "FarmMailbox", "YardBarrel", "YardCrate", "GardenFlowers_West", "GardenFlowers_East", "OrchardMushrooms", "QuarryRocks", "NorthFallenLog", "OldTreeStump", "SeedSacks"]:
 				_expect(props.get_node_or_null(yard_prop) != null, "farmhouse yard contains " + yard_prop)
 			_expect(world.get_node_or_null("FarmBenchCollision") != null and world.get_node_or_null("FarmMailboxCollision") != null, "yard furniture has real collision blockers")
 			var torch := props.get_node_or_null("Torch_FarmGateLeft/AnimatedSprite2D") as AnimatedSprite2D
@@ -81,6 +82,14 @@ func _run() -> void:
 		var hotbar := hud.get_node("HUDRoot/Hotbar") as Control
 		var action_button := hud.get_node("HUDRoot/ActionButton") as Control
 		var sleep_button := hud.get_node("HUDRoot/SleepButton") as Control
+		var action_circle := action_button.get_theme_stylebox("normal") as StyleBoxFlat
+		_expect(action_button.custom_minimum_size == Vector2(56, 56) and action_circle != null and action_circle.corner_radius_top_left == 28, "primary action uses a crisp 56px circular touch target")
+		var rest_circle := sleep_button.get_theme_stylebox("normal") as StyleBoxFlat
+		_expect(sleep_button.custom_minimum_size == Vector2(56, 56) and rest_circle != null and rest_circle.corner_radius_top_left == 28, "rest control is circular and thumb-sized")
+		var bag_circle := hud.get_node("HUDRoot/BagButton").get_theme_stylebox("normal") as StyleBoxFlat
+		_expect(bag_circle != null and bag_circle.corner_radius_top_left == 24, "bag control uses a circular button skin")
+		var map_circle := hud.get_node("HUDRoot/MapButton").get_theme_stylebox("normal") as StyleBoxFlat
+		_expect(map_circle != null and map_circle.corner_radius_top_left == 24, "map control uses a circular button skin")
 		_expect(not action_button.get_global_rect().intersects(hotbar.get_global_rect()), "action button is clear of the hotbar")
 		_expect(not sleep_button.get_global_rect().intersects(hotbar.get_global_rect()), "sleep button is clear of the hotbar")
 		_expect(not hud.get_node("HUDRoot/BagButton").get_global_rect().intersects(hud.get_node("HUDRoot/MapButton").get_global_rect()), "bag and map buttons do not overlap")

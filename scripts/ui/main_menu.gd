@@ -6,6 +6,7 @@ extends Control
 const GAME_SCENE: PackedScene = preload("res://scenes/main.tscn")
 const WOOD_THEME: Theme = preload("res://pixemith_ui/pixemith_wood_theme.tres")
 const PARCHMENT_THEME: Theme = preload("res://pixemith_ui/pixemith_parchment_theme.tres")
+const HOUSE_TEXTURE: Texture2D = preload("res://assets/buildings/house_red.png")
 
 const INK := Color("#3d3028")
 const BARK := Color("#574033")
@@ -97,21 +98,21 @@ func _draw() -> void:
 		if step % 24 == 0:
 			draw_rect(Rect2(step + 2, path_y + 8, 3, 2), Color("#9e8359"))
 
-	# Pixel farmhouse with warm windows and a slowly rising chimney puff.
-	draw_rect(Rect2(350, 174, 96, 68), Color("#604733"))
-	draw_rect(Rect2(342, 171, 112, 9), Color("#8b523e"))
-	draw_rect(Rect2(354, 158, 15, 14), Color("#8b523e"))
-	draw_rect(Rect2(366, 148, 15, 20), Color("#8b523e"))
-	draw_rect(Rect2(382, 144, 22, 27), Color("#8b523e"))
-	draw_rect(Rect2(400, 174, 5, 67), Color("#4a362b"))
-	draw_rect(Rect2(405, 202, 22, 40), Color("#3d3028"))
-	draw_rect(Rect2(362, 190, 16, 15), Color("#e4c07b"))
-	draw_rect(Rect2(420, 190, 16, 15), Color("#e4c07b"))
-	draw_rect(Rect2(366, 194, 7, 7), Color("#fff0bc"))
-	draw_rect(Rect2(424, 194, 7, 7), Color("#fff0bc"))
-	for puff in range(3):
-		var smoke_y := 143 - int(fposmod(_background_clock * 7.0 + puff * 11.0, 32.0))
-		draw_rect(Rect2(365 + puff * 3, smoke_y, 5, 4), Color("#d6d1b9", 0.38))
+	# Reuse the same authored farmhouse sprite shown in the playable world.
+	# Integer 3x scaling preserves its 48x48 pixel-art proportions.
+	draw_rect(Rect2(326, 273, 168, 12), Color("#3d4e35", 0.42))
+	draw_rect(Rect2(336, 137, 144, 144), Color("#332d27", 0.22))
+	draw_texture_rect(HOUSE_TEXTURE, Rect2(336, 132, 144, 144), false)
+	# A short worn path leads from the front step toward the foreground trail.
+	draw_rect(Rect2(389, 272, 38, 9), Color("#b69b6a"))
+	draw_rect(Rect2(395, 279, 26, 12), Color("#a88a5c"))
+	draw_rect(Rect2(399, 291, 18, 9), Color("#9a8057"))
+	draw_rect(Rect2(392, 272, 32, 2), Color("#d4b987"))
+	# A pair of low shrubs frame the house without obscuring its silhouette.
+	for shrub_x in [321, 472]:
+		draw_rect(Rect2(shrub_x, 252, 20, 10), Color("#3f5c3b"))
+		draw_rect(Rect2(shrub_x + 4, 246, 12, 8), Color("#5d7845"))
+		draw_rect(Rect2(shrub_x + 7, 248, 4, 3), Color("#7d9452"))
 
 	# Old oak canopy is composed of crisp stepped clusters that sway subtly.
 	draw_rect(Rect2(548, 150, 30, 171), Color("#49372b"))

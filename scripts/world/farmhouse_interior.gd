@@ -39,12 +39,12 @@ func _process(delta: float) -> void:
 
 func _build_room_props() -> void:
 	# CC0 Pixemith village props, reused at a consistent 2x pixel scale.
-	_add_room_prop("IndoorBench", BENCH_TEXTURE, Vector2(262, 180), 2.0, Vector2(48, 12))
-	_add_room_prop("StorageBarrel", BARREL_TEXTURE, Vector2(150, 287), 2.0, Vector2(18, 18))
-	_add_room_prop("StorageCrate", CRATE_TEXTURE, Vector2(190, 288), 2.0, Vector2(18, 18))
-	_add_room_prop("FirewoodStack", WOODPILE_TEXTURE, Vector2(111, 292), 2.0, Vector2(22, 10))
-	_add_room_prop("WindowPlanter", FLOWER_POT_TEXTURE, Vector2(370, 177), 2.0, Vector2(17, 12))
-	_add_room_prop("BedsideCrate", CRATE_TEXTURE, Vector2(548, 250), 2.0, Vector2(18, 18))
+	_add_room_prop("IndoorBench", BENCH_TEXTURE, Vector2(262, 180), 1.0, Vector2(32, 10))
+	_add_room_prop("StorageBarrel", BARREL_TEXTURE, Vector2(150, 287), 1.0, Vector2(16, 16))
+	_add_room_prop("StorageCrate", CRATE_TEXTURE, Vector2(190, 288), 1.0, Vector2(16, 16))
+	_add_room_prop("FirewoodStack", WOODPILE_TEXTURE, Vector2(111, 292), 1.0, Vector2(16, 8))
+	_add_room_prop("WindowPlanter", FLOWER_POT_TEXTURE, Vector2(370, 177), 1.0, Vector2(16, 12))
+	_add_room_prop("BedsideCrate", CRATE_TEXTURE, Vector2(548, 250), 1.0, Vector2(16, 16))
 
 
 func _add_room_prop(
@@ -57,6 +57,7 @@ func _add_room_prop(
 	var sprite := Sprite2D.new()
 	sprite.name = node_name
 	sprite.texture = texture
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	sprite.position = center
 	sprite.scale = Vector2.ONE * pixel_scale
 	sprite.z_index = int(center.y)

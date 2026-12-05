@@ -56,14 +56,30 @@ func _run() -> void:
 	_expect(not hud.get_node("HUDRoot/ModalScrim").visible, "shop X removes the modal scrim")
 	_expect(hud.get_node("HUDRoot/ActionButton").visible, "shop X restores gameplay controls")
 
-	# System Back/Escape must close an open shop on Android and desktop.
+	# Android system Back and desktop Escape are handled before the scrim consumes input.
 	hud.call("open_shop_for_npc", "Mabel")
 	var cancel_event := InputEventAction.new()
 	cancel_event.action = "ui_cancel"
 	cancel_event.pressed = true
-	hud.call("_unhandled_input", cancel_event)
-	_expect(not panel.visible, "ui_cancel closes the shop with Back/Escape")
+	hud.call("_input", cancel_event)
+	_expect(not panel.visible, "ui_cancel closes the shop through the early input route")
 	_expect(not hud.get_node("HUDRoot/ModalScrim").visible, "Back/Escape also removes the scrim")
+
+	hud.call("open_shop_for_npc", "Mabel")
+	var escape_event := InputEventKey.new()
+	escape_event.keycode = KEY_ESCAPE
+	escape_event.pressed = true
+	hud.call("_input", escape_event)
+	_expect(not panel.visible, "Escape key closes the shop before UI controls consume it")
+
+	# Tapping the shaded area outside the shop is also a reliable way back to play.
+	hud.call("open_shop_for_npc", "Mabel")
+	var outside_tap := InputEventScreenTouch.new()
+	outside_tap.pressed = true
+	outside_tap.position = Vector2(24, 180)
+	hud.call("_on_modal_scrim_gui_input", outside_tap)
+	_expect(not panel.visible, "tapping outside the shop closes the overlay")
+	_expect(not hud.get_node("HUDRoot/ModalScrim").visible, "outside tap restores the world view")
 
 	# The dialogue X must work too; once closed, the player can walk away.
 	hud.call("show_npc_dialogue", "Mabel", "Mabel", "Welcome!", true)

@@ -26,6 +26,8 @@ const TORCH_FRAMES: SpriteFrames = preload("res://assets/props/torch_frames.tres
 const CAMPFIRE_FRAMES: SpriteFrames = preload("res://assets/props/campfire_frames.tres")
 const EMBER_SCRIPT: Script = preload("res://scripts/world/pixel_ember_effect.gd")
 const FORAGE_VISUAL_SCRIPT: Script = preload("res://scripts/world/forage_resource_visual.gd")
+const PIXEL_DETAIL_SCRIPT: Script = preload("res://scripts/world/pixel_detail_prop.gd")
+const PATH_DETAIL_SCRIPT: Script = preload("res://scripts/world/path_detail_renderer.gd")
 
 @onready var ground: TileMapLayer = $Ground
 @onready var farm_tiles: TileMapLayer = $FarmPlots
@@ -48,6 +50,7 @@ func _ready() -> void:
 	_build_grass()
 	_build_foraging_props()
 	_build_light_props()
+	_build_environment_details()
 	_build_boundaries()
 
 	var gathering := get_node_or_null("/root/GatheringSystem")
@@ -103,6 +106,42 @@ func _build_path_and_farm() -> void:
 	for y in range(23, 28):
 		for x in range(8, 15):
 			farm_tiles.set_cell(Vector2i(x, y), 0, Vector2i(6, 1))
+	_build_path_detail_renderer()
+
+
+func _build_path_detail_renderer() -> void:
+	var detail := Node2D.new()
+	detail.name = "DirtPathDetails"
+	detail.set_script(PATH_DETAIL_SCRIPT)
+	detail.set("world_width", WORLD_WIDTH)
+	detail.set("tile_size", TILE_SIZE)
+	detail.set("world_seed", int(rng.seed))
+	detail.z_index = 1
+	ground.add_child(detail)
+
+
+func _build_environment_details() -> void:
+	# Small landmarks add scale and lived-in detail without crowding the walk lanes.
+	_add_pixel_detail_prop("GardenFlowers_West", "flower_cluster", Vector2(6, 14))
+	_add_pixel_detail_prop("GardenFlowers_East", "flower_cluster", Vector2(16, 14))
+	_add_pixel_detail_prop("OrchardMushrooms", "mushroom_cluster", Vector2(20, 30))
+	_add_pixel_detail_prop("QuarryRocks", "rock_cluster", Vector2(48, 30))
+	_add_pixel_detail_prop("NorthFallenLog", "fallen_log", Vector2(48, 9))
+	_add_pixel_detail_prop("OldTreeStump", "stump", Vector2(4, 30))
+	_add_pixel_detail_prop("SeedSacks", "market_sack", Vector2(27, 14))
+	for fence_x in [7, 10, 13, 16]:
+		_add_pixel_detail_prop("GardenFence_%d" % fence_x, "fence_segment", Vector2(fence_x, 30))
+
+
+func _add_pixel_detail_prop(node_name: String, detail_type: String, cell: Vector2) -> void:
+	var detail := Node2D.new()
+	detail.name = node_name
+	detail.set_script(PIXEL_DETAIL_SCRIPT)
+	detail.set("detail_type", detail_type)
+	detail.set("variant", posmod(int(cell.x * 3 + cell.y * 5), 4))
+	detail.position = (cell + Vector2(0.5, 0.5)) * TILE_SIZE
+	detail.z_index = int(detail.position.y)
+	props.add_child(detail)
 
 
 func _build_pond() -> void:

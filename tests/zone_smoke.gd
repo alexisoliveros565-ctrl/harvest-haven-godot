@@ -68,6 +68,8 @@ func _run() -> void:
 		_expect(bystander != null and bystander.is_in_group("interactable_npc"), bystander_id + " is a walking interactable bystander")
 		_expect(bystander != null and bystander.get_script() != null and str(bystander.get_script().resource_path).ends_with("npc_motion.gd"), bystander_id + " uses the NPC animation controller")
 	_expect(village.get_node("Willowbridge").get_script() != null and str(village.get_node("Willowbridge").get_script().resource_path).ends_with("river_bridge.gd"), "Willowbridge uses its pixel-art bridge renderer")
+	for market_prop in ["MarketRedProduce", "MarketBlueCrates", "MarketBanner_West", "MarketBanner_East", "SquareFlowerBed_West", "SquareFlowerBed_East"]:
+		_expect(village.get_node_or_null("Props/" + market_prop) != null, "market square contains " + market_prop)
 	var zone_ambience := village.get_node_or_null("ZoneAmbience")
 	_expect(zone_ambience != null, "generated village has a background ambience layer")
 	_expect(zone_ambience != null and int(zone_ambience.call("get_particle_count")) >= 30, "generated zones animate pixel motes, leaves and fireflies")
@@ -75,6 +77,13 @@ func _run() -> void:
 	var village_resident := village.get_node_or_null("Props/VillageResident") as Node2D
 	_expect(village_resident != null and village_resident.get_script() != null and str(village_resident.get_script().resource_path).ends_with("npc_motion.gd"), "village resident has the NPC motion controller")
 	_expect(village_resident != null and village_resident.is_in_group("interactable_npc"), "village resident is registered for proximity dialogue")
+	var market_hud := game.get_node("GameHUD")
+	market_hud.call("show_npc_dialogue", "MarketKeeper", "Market Keeper", "Fresh goods today.", true)
+	market_hud.call("_on_npc_shop_pressed")
+	var market_panel := market_hud.get_node("HUDRoot/ShopPanel") as Control
+	var market_title := market_panel.get_node("ShopLayout/ShopHeader/ShopTitle") as Label
+	_expect(market_panel.visible and market_title.text == "BLUEBELL MARKET", "MarketKeeper opens the functional Bluebell Market")
+	market_hud.call("_close_modal", market_panel)
 
 	# Walk east through the market to the woodland trail.
 	player.global_position = Vector2(1128, 392)

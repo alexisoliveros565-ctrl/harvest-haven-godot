@@ -248,7 +248,7 @@ func _update_npc_proximity() -> void:
 	if nearest.name == _nearby_npc_id:
 		return
 	_nearby_npc_id = str(nearest.name)
-	var shop_available := _nearby_npc_id == "Mabel"
+	var shop_available := _nearby_npc_id in ["Mabel", "MarketKeeper"]
 	var name_node := nearest.get_node_or_null("NameTag") as Label
 	var npc_name := name_node.text if name_node != null else _nearby_npc_id.replace("_", " ")
 	var greeting := "Welcome to the valley. Enjoy your day!"
@@ -258,7 +258,7 @@ func _update_npc_proximity() -> void:
 		"VillageResident":
 			greeting = "The woods are peaceful today. Follow the eastern road to the lake."
 		"MarketKeeper":
-			greeting = "Fresh goods arrive at the market every morning."
+			greeting = "Welcome to Bluebell Market! Fresh valley goods are on the stalls today."
 		"Baker":
 			greeting = "The ovens are warm and the bread is nearly ready."
 		"Gardener":
@@ -269,7 +269,7 @@ func _update_npc_proximity() -> void:
 
 
 func _on_npc_shop_requested(npc_id: String) -> void:
-	if npc_id != "Mabel":
+	if npc_id not in ["Mabel", "MarketKeeper"]:
 		return
 	if _hud != null:
 		_hud.call("open_shop_for_npc", npc_id)
