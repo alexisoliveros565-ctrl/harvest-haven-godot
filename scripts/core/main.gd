@@ -1,7 +1,6 @@
 extends Node2D
 
-## Main runtime composition root. Gameplay systems are instanced as separate
-## scenes/scripts; this node stays intentionally small.
+## Runtime composition root. Gameplay services remain separate autoloads.
 
 const WORLD_SCENE: PackedScene = preload("res://scenes/world/world.tscn")
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
@@ -10,7 +9,7 @@ const HUD_SCRIPT: Script = preload("res://scripts/ui/game_hud.gd")
 
 
 func _ready() -> void:
-	for service_path in ["/root/EventBus", "/root/GameState", "/root/SaveService"]:
+	for service_path in ["/root/EventBus", "/root/GameState", "/root/Inventory", "/root/FarmingSystem", "/root/SaveService"]:
 		if get_node_or_null(service_path) == null:
 			push_error("Harvest Haven startup error: missing service %s" % service_path)
 			return
@@ -21,7 +20,8 @@ func _ready() -> void:
 
 	var player := PLAYER_SCENE.instantiate()
 	player.name = "Player"
-	player.position = Vector2(12 * 16 + 8, 21 * 16)
+	player.position = Vector2(12 * 16 + 8, 22 * 16 + 8)
+	player.interaction_requested.connect(_on_player_interaction_requested)
 	add_child(player)
 
 	var hud := CanvasLayer.new()
@@ -37,3 +37,9 @@ func _ready() -> void:
 	add_child(joystick)
 
 	print("Harvest Haven farm slice booted.")
+
+
+func _on_player_interaction_requested(cell: Vector2i) -> void:
+	var farming := get_node_or_null("/root/FarmingSystem")
+	if farming != null:
+		farming.interact_at_cell(cell)

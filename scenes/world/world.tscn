@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/farm_world.gd" id="1_world"]
+[ext_resource type="Script" path="res://scripts/world/farm_plot_renderer.gd" id="2_plot_renderer"]
 
 [node name="FarmWorld" type="Node2D"]
 script = ExtResource("1_world")
@@ -10,6 +11,9 @@ z_index = -20
 
 [node name="FarmPlots" type="TileMapLayer" parent="."]
 z_index = -10
+
+[node name="FarmPlotVisual" type="Node2D" parent="."]
+script = ExtResource("2_plot_renderer")
 
 [node name="Props" type="Node2D" parent="."]
 y_sort_enabled = true

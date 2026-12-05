@@ -1,7 +1,6 @@
 extends Node
 
 ## Authoritative session state for values shared by gameplay systems.
-## Inventory and world state are added by their own later milestones.
 
 const STARTING_COINS: int = 100
 const MAX_COINS: int = 999_999_999
@@ -100,37 +99,34 @@ func advance_day() -> bool:
 
 
 func export_save_data() -> Dictionary:
-	return {
-		"coins": coins,
-		"day": day,
-		"energy": energy
-	}
+	return {"coins": coins, "day": day, "energy": energy}
 
 
-## Validates every field before changing any live state. JSON.parse returns
-## integral JSON numbers as floats, so whole finite floats are accepted too.
-func apply_save_data(data: Variant) -> bool:
+func validate_save_data(data: Variant) -> bool:
 	if typeof(data) != TYPE_DICTIONARY:
 		return false
-
 	var coins_value: Variant = _as_integer(data.get("coins"))
 	var day_value: Variant = _as_integer(data.get("day"))
 	var energy_value: Variant = _as_integer(data.get("energy"))
-
 	if coins_value == null or day_value == null or energy_value == null:
 		return false
+	var new_coins := int(coins_value)
+	var new_day := int(day_value)
+	var new_energy := int(energy_value)
+	return (
+		new_coins >= 0 and new_coins <= MAX_COINS
+		and new_day >= 1 and new_day <= MAX_DAY
+		and new_energy >= 0 and new_energy <= MAX_ENERGY
+	)
 
-	var new_coins: int = int(coins_value)
-	var new_day: int = int(day_value)
-	var new_energy: int = int(energy_value)
 
-	if new_coins < 0 or new_coins > MAX_COINS:
-		return false
-	if new_day < 1 or new_day > MAX_DAY:
-		return false
-	if new_energy < 0 or new_energy > MAX_ENERGY:
+func apply_save_data(data: Variant) -> bool:
+	if not validate_save_data(data):
 		return false
 
+	var new_coins := int(_as_integer(data["coins"]))
+	var new_day := int(_as_integer(data["day"]))
+	var new_energy := int(_as_integer(data["energy"]))
 	var old_coins := coins
 	var old_day := day
 	var old_energy := energy
@@ -155,7 +151,6 @@ func _as_integer(value: Variant) -> Variant:
 		return value
 	if typeof(value) != TYPE_FLOAT:
 		return null
-
 	var number: float = float(value)
 	if not is_finite(number) or number != floor(number):
 		return null

@@ -1,9 +1,12 @@
 extends CharacterBody2D
 
 ## Four-direction top-down character controller. Keyboard and touch joystick
-## feed the same movement vector so gameplay behaves identically on both.
+## feed the same movement vector.
+
+signal interaction_requested(cell: Vector2i)
 
 @export var move_speed: float = 92.0
+const TILE_SIZE: float = 16.0
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 var facing: String = "walk_down"
@@ -13,6 +16,11 @@ func _ready() -> void:
 	animated_sprite.play(facing)
 	animated_sprite.stop()
 	animated_sprite.frame = 0
+
+
+func _process(_delta: float) -> void:
+	if Input.is_action_just_pressed("interact"):
+		request_interaction()
 
 
 func _physics_process(_delta: float) -> void:
@@ -31,7 +39,6 @@ func _physics_process(_delta: float) -> void:
 			facing = "walk_right" if movement.x > 0.0 else "walk_left"
 		else:
 			facing = "walk_down" if movement.y > 0.0 else "walk_up"
-
 		velocity = movement * move_speed
 		if animated_sprite.animation != facing or not animated_sprite.is_playing():
 			animated_sprite.play(facing)
@@ -42,3 +49,24 @@ func _physics_process(_delta: float) -> void:
 
 	z_index = int(global_position.y)
 	move_and_slide()
+
+
+func request_interaction() -> void:
+	interaction_requested.emit(get_interaction_cell())
+
+
+func get_interaction_cell() -> Vector2i:
+	var target_position := global_position + _facing_vector() * TILE_SIZE
+	return Vector2i(floori(target_position.x / TILE_SIZE), floori(target_position.y / TILE_SIZE))
+
+
+func _facing_vector() -> Vector2:
+	match facing:
+		"walk_left":
+			return Vector2.LEFT
+		"walk_right":
+			return Vector2.RIGHT
+		"walk_up":
+			return Vector2.UP
+		_:
+			return Vector2.DOWN

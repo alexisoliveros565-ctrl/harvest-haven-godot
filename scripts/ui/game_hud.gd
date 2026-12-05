@@ -1,8 +1,12 @@
 extends CanvasLayer
 
-## Compact landscape HUD. It displays authoritative shared state only.
+## Landscape HUD with actionable touch controls and compact player status.
 
 var status_label: Label
+var inventory_label: Label
+var message_label: Label
+var action_button: Button
+var rest_button: Button
 
 
 func _ready() -> void:
@@ -14,40 +18,131 @@ func _ready() -> void:
 
 	var panel := PanelContainer.new()
 	panel.position = Vector2(12, 10)
-	panel.size = Vector2(220, 62)
+	panel.custom_minimum_size = Vector2(236, 100)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.12, 0.19, 0.14, 0.90)
-	style.border_color = Color(0.77, 0.72, 0.55, 0.88)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(7)
-	style.content_margin_left = 10
-	style.content_margin_right = 10
-	style.content_margin_top = 6
-	style.content_margin_bottom = 6
-	panel.add_theme_stylebox_override("panel", style)
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.12, 0.19, 0.14, 0.91)
+	panel_style.border_color = Color(0.77, 0.72, 0.55, 0.88)
+	panel_style.set_border_width_all(2)
+	panel_style.set_corner_radius_all(7)
+	panel_style.content_margin_left = 10
+	panel_style.content_margin_right = 10
+	panel_style.content_margin_top = 7
+	panel_style.content_margin_bottom = 7
+	panel.add_theme_stylebox_override("panel", panel_style)
 	root.add_child(panel)
+
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 2)
+	panel.add_child(stack)
+
+	var title := Label.new()
+	title.text = "HARVEST HAVEN"
+	title.add_theme_color_override("font_color", Color(0.95, 0.86, 0.62))
+	title.add_theme_font_size_override("font_size", 13)
+	stack.add_child(title)
 
 	status_label = Label.new()
 	status_label.add_theme_color_override("font_color", Color(0.96, 0.92, 0.79))
-	status_label.add_theme_font_size_override("font_size", 13)
-	status_label.text = "HARVEST HAVEN"
-	panel.add_child(status_label)
+	status_label.add_theme_font_size_override("font_size", 12)
+	stack.add_child(status_label)
+
+	inventory_label = Label.new()
+	inventory_label.add_theme_color_override("font_color", Color(0.78, 0.86, 0.71))
+	inventory_label.add_theme_font_size_override("font_size", 11)
+	stack.add_child(inventory_label)
+
+	message_label = Label.new()
+	message_label.add_theme_color_override("font_color", Color(0.95, 0.83, 0.62))
+	message_label.add_theme_font_size_override("font_size", 11)
+	message_label.text = "Explore your farm."
+	stack.add_child(message_label)
+
+	action_button = _make_button("ACTION", Vector2(-132, -68), Vector2(-16, -16), root)
+	rest_button = _make_button("SLEEP", Vector2(-248, -68), Vector2(-144, -16), root)
+	action_button.pressed.connect(_on_action_pressed)
+	rest_button.pressed.connect(_on_rest_pressed)
 
 	var events := get_node_or_null("/root/EventBus")
 	if events != null:
-		events.connect("coins_changed", _on_state_changed)
-		events.connect("energy_changed", _on_state_changed)
-		events.connect("day_changed", _on_state_changed)
+		events.connect("coins_changed", _on_state_event)
+		events.connect("energy_changed", _on_state_event)
+		events.connect("day_changed", _on_day_event)
+		events.connect("state_reset", _refresh)
+
+	var inventory := get_node_or_null("/root/Inventory")
+	if inventory != null:
+		inventory.connect("inventory_changed", _refresh)
+
+	var farming := get_node_or_null("/root/FarmingSystem")
+	if farming != null:
+		farming.connect("action_result", _on_action_result)
+
 	_refresh()
 
 
-func _on_state_changed(_value: int, _delta: int) -> void:
+func _make_button(label: String, top_left: Vector2, bottom_right: Vector2, parent: Control) -> Button:
+	var button := Button.new()
+	button.text = label
+	button.focus_mode = Control.FOCUS_NONE
+	button.anchor_left = 1.0
+	button.anchor_right = 1.0
+	button.anchor_top = 1.0
+	button.anchor_bottom = 1.0
+	button.offset_left = top_left.x
+	button.offset_top = top_left.y
+	button.offset_right = bottom_right.x
+	button.offset_bottom = bottom_right.y
+	button.add_theme_font_size_override("font_size", 13)
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(0.19, 0.29, 0.20, 0.94)
+	normal.border_color = Color(0.83, 0.77, 0.58)
+	normal.set_border_width_all(2)
+	normal.set_corner_radius_all(8)
+	button.add_theme_stylebox_override("normal", normal)
+	var pressed := normal.duplicate()
+	pressed.bg_color = Color(0.31, 0.43, 0.27, 0.98)
+	button.add_theme_stylebox_override("pressed", pressed)
+	button.add_theme_color_override("font_color", Color(0.98, 0.94, 0.80))
+	parent.add_child(button)
+	return button
+
+
+func _on_action_pressed() -> void:
+	var player := get_parent().get_node_or_null("Player")
+	if player != null and player.has_method("request_interaction"):
+		player.request_interaction()
+
+
+func _on_rest_pressed() -> void:
+	var state := get_node_or_null("/root/GameState")
+	if state != null and state.advance_day():
+		_on_action_result("A new day begins. Watered crops have grown.")
+
+
+func _on_action_result(message: String) -> void:
+	if message_label != null:
+		message_label.text = message
+
+
+func _on_state_event(_value: int, _delta: int) -> void:
+	_refresh()
+
+
+func _on_day_event(_new_day: int, _previous_day: int) -> void:
 	_refresh()
 
 
 func _refresh() -> void:
-	var state := get_node_or_null("/root/GameState")
-	if state == null or status_label == null:
+	if status_label == null or inventory_label == null:
 		return
-	status_label.text = "HARVEST HAVEN\nDAY %02d    COINS %03d    ENERGY %03d" % [state.day, state.coins, state.energy]
+	var state := get_node_or_null("/root/GameState")
+	var inventory := get_node_or_null("/root/Inventory")
+	if state == null or inventory == null:
+		return
+	status_label.text = "DAY %02d    COINS %03d    ENERGY %03d" % [state.day, state.coins, state.energy]
+	inventory_label.text = "SEEDS %02d   TURNIPS %02d   WOOD %02d" % [
+		inventory.get_count("turnip_seed"),
+		inventory.get_count("turnip"),
+		inventory.get_count("wood")
+	]
