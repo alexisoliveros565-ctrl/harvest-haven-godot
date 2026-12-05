@@ -1,0 +1,51 @@
+extends SceneTree
+
+## The editor can exit successfully even when an individual PNG fails import.
+## Decode raw PNG files here so CRC/corrupt textures make the CI job fail.
+
+var passed := 0
+var failed := 0
+
+const PNG_CASES := [
+	{"path": "res://assets/tilesets/nature_tileset.png", "width": 128, "height": 80},
+	{"path": "res://assets/tilesets/village_tileset.png", "width": 128, "height": 64},
+	{"path": "res://assets/characters/farmer_sheet.png", "width": 64, "height": 96},
+	{"path": "res://assets/characters/mage_sheet.png", "width": 64, "height": 96},
+	{"path": "res://assets/props/oak_tree_sheet.png", "width": 128, "height": 40},
+	{"path": "res://assets/props/tall_grass_sheet.png", "width": 64, "height": 16},
+	{"path": "res://assets/buildings/house_red.png", "width": 48, "height": 48},
+	{"path": "res://assets/buildings/shop.png", "width": 48, "height": 48}
+]
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	for entry in PNG_CASES:
+		var image := Image.new()
+		var result := image.load(entry["path"])
+		_expect(result == OK, "PNG decodes: " + entry["path"])
+		if result == OK:
+			_expect(
+				image.get_width() == entry["width"] and image.get_height() == entry["height"],
+				"PNG dimensions match: " + entry["path"]
+			)
+
+	_expect(load("res://assets/characters/farmer_frames.tres") is SpriteFrames, "farmer SpriteFrames resource loads")
+	_expect(load("res://assets/characters/mage_frames.tres") is SpriteFrames, "mage SpriteFrames resource loads")
+	_expect(load("res://assets/tilesets/nature_tileset.tres") is TileSet, "nature TileSet resource loads")
+	_expect(load("res://assets/tilesets/village_tileset.tres") is TileSet, "village TileSet resource loads")
+
+	print("Harvest Haven asset checks: %d passed, %d failed." % [passed, failed])
+	quit(0 if failed == 0 else 1)
+
+
+func _expect(condition: bool, label: String) -> void:
+	if condition:
+		passed += 1
+		print("PASS: " + label)
+	else:
+		failed += 1
+		push_error("FAIL: " + label)

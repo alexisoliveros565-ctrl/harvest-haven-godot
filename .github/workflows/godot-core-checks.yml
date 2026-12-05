@@ -30,5 +30,8 @@ jobs:
       - name: Boot main scene
         run: godot --headless --path . --quit-after 2
 
+      - name: Run asset integrity tests
+        run: godot --headless --path . --script res://tests/asset_smoke.gd
+
       - name: Run core regression tests
         run: godot --headless --path . --script res://tests/run_tests.gd
