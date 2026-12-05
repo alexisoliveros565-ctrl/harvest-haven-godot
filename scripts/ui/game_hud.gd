@@ -563,6 +563,7 @@ func _build_modal_scrim(root: Control) -> void:
 	modal_scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	modal_scrim.color = Color(0.035, 0.050, 0.040, 0.72)
 	modal_scrim.mouse_filter = Control.MOUSE_FILTER_STOP
+	modal_scrim.gui_input.connect(_on_modal_scrim_gui_input)
 	modal_scrim.z_index = 10
 	modal_scrim.visible = false
 	root.add_child(modal_scrim)
@@ -825,6 +826,16 @@ func _on_commission_turn_in_pressed() -> void:
 		_set_message("The order could not be delivered. Check your items and coin balance.")
 	_refresh()
 	_refresh_commission_board()
+
+
+func _on_modal_scrim_gui_input(event: InputEvent) -> void:
+	var pressed := false
+	if event is InputEventMouseButton:
+		pressed = event.pressed and event.button_index == MOUSE_BUTTON_LEFT
+	elif event is InputEventScreenTouch:
+		pressed = event.pressed
+	if pressed and _close_active_overlay():
+		get_viewport().set_input_as_handled()
 
 
 func _build_message_toast(root: Control) -> void:
