@@ -42,8 +42,8 @@ func _draw() -> void:
 	# The branch paths to the house, barn, pond and village get the same subtle wear.
 	for y in range(13, 21):
 		for column in [10, 25, 29, 39]:
-			var fleck_x := column * tile_size + rng.randi_range(3, 12)
-			var fleck_y := y * tile_size + rng.randi_range(3, 12)
+			var fleck_x: int = column * tile_size + rng.randi_range(3, 12)
+			var fleck_y: int = y * tile_size + rng.randi_range(3, 12)
 			draw_rect(Rect2(fleck_x, fleck_y, 2, 1), DIRT_MID)
 			if (y + column) % 4 == 0:
 				draw_rect(Rect2(fleck_x + 3, fleck_y + 2, 1, 1), DIRT_LIGHT)

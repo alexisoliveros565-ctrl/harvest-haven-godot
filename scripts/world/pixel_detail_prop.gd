@@ -47,7 +47,7 @@ func _draw() -> void:
 
 
 func _draw_flowers() -> void:
-	var bloom := [GOLD, Color("#d58a78"), Color("#e8d6ad"), BLUE][posmod(variant, 4)]
+	var bloom: Color = [GOLD, Color("#d58a78"), Color("#e8d6ad"), BLUE][posmod(variant, 4)]
 	for stem in [Vector2(-5, -1), Vector2(1, -5), Vector2(6, -1)]:
 		draw_rect(Rect2(stem.x, stem.y + 3, 2, 7), LEAF)
 	draw_rect(Rect2(-8, 3, 5, 2), LEAF_LIGHT)

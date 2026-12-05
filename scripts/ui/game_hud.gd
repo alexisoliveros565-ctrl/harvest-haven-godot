@@ -1099,6 +1099,38 @@ func _make_button(
 	return button
 
 
+func _make_circle_style(fill: Color, border: Color, diameter: float) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = border
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(int(diameter * 0.5))
+	style.shadow_color = Color(0.10, 0.13, 0.09, 0.65)
+	style.shadow_size = 2
+	style.shadow_offset = Vector2(0, 2)
+	style.content_margin_left = 2.0
+	style.content_margin_right = 2.0
+	style.content_margin_top = 2.0
+	style.content_margin_bottom = 2.0
+	return style
+
+
+func _apply_circular_button_style(button: Button, fill: Color, border: Color, hover_fill: Color, diameter: float) -> void:
+	button.theme = WOOD_THEME
+	button.add_theme_stylebox_override("normal", _make_circle_style(fill, border, diameter))
+	button.add_theme_stylebox_override("hover", _make_circle_style(hover_fill, Color("#f0d59a"), diameter))
+	button.add_theme_stylebox_override("pressed", _make_circle_style(fill.darkened(0.22), Color("#f5d58d"), diameter))
+	button.add_theme_stylebox_override("disabled", _make_circle_style(Color("#4f5743"), Color("#80765d"), diameter))
+	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	button.add_theme_color_override("font_color", Color("#f5e8c7"))
+	button.add_theme_color_override("font_hover_color", Color("#fff4d8"))
+	button.add_theme_color_override("font_pressed_color", Color("#f1d49b"))
+	button.add_theme_color_override("font_disabled_color", Color("#aaa18a"))
+	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.custom_minimum_size = Vector2(diameter, diameter)
+	button.focus_mode = Control.FOCUS_NONE
+
+
 func _apply_button_style(button: Button, _fill: Color, _border: Color, _hover_fill: Color) -> void:
 	if not button.has_meta("ui_hover_connected"):
 		button.set_meta("ui_hover_connected", true)
