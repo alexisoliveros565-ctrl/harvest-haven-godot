@@ -1,6 +1,6 @@
 extends SceneTree
 
-## Lightweight, dependency-free core regression runner.
+## Dependency-free core regression runner.
 ## Run with: godot --headless --path . --script res://tests/run_tests.gd
 
 const EventBusScript = preload("res://scripts/core/event_bus.gd")
@@ -55,25 +55,22 @@ func _run_tests() -> void:
 	_expect_true("day advances", state.advance_day())
 	_expect_equal("day increments exactly once", state.day, 2)
 
+	var saved_plot := Vector2i(8, 23)
+	_expect_true("test plot is tilled before saving", farming.interact_at_cell(saved_plot))
+	_expect_equal("farm action changes saved energy", state.energy, 97)
 	_expect_true("initial save writes successfully", saver.save_game())
+
 	state.coins = 7
 	state.day = 9
 	state.energy = 3
+	inventory.add_item("wood", 1)
+	farming.interact_at_cell(Vector2i(9, 23))
 	_expect_true("second save rotates the previous save to backup", saver.save_game())
 
 	var backup_path := test_save_path + ".bak"
 	_expect_true("backup file exists after rotation", FileAccess.file_exists(backup_path))
-	var backup_raw := FileAccess.get_file_as_string(backup_path)
-	var parser := JSON.new()
-	var parse_result := parser.parse(backup_raw)
-	print("SAVE DIAGNOSTIC: parse=", parse_result, " data=", parser.data)
-	if parse_result == OK and typeof(parser.data) == TYPE_DICTIONARY:
-		var payload: Dictionary = parser.data
-		print("SAVE DIAGNOSTIC: schema=", payload.get("schema_version"), " type=", typeof(payload.get("schema_version")))
-		print("SAVE DIAGNOSTIC: game state valid=", state.validate_save_data(payload.get("game_state")), " value=", payload.get("game_state"))
-		print("SAVE DIAGNOSTIC: inventory valid=", inventory.validate_save_data(payload.get("inventory")), " value=", payload.get("inventory"))
-		print("SAVE DIAGNOSTIC: farming valid=", farming.validate_save_data(payload.get("farming")), " value=", payload.get("farming"))
-	print("SAVE DIAGNOSTIC: validator result=", saver.call("_read_valid_save", backup_path))
+	var backup_payload: Dictionary = saver.call("_read_valid_save", backup_path)
+	_expect_true("backup payload passes v2 validation", not backup_payload.is_empty())
 
 	var corrupt_file := FileAccess.open(test_save_path, FileAccess.WRITE)
 	_expect_true("test can open primary save for corruption check", corrupt_file != null)
@@ -84,11 +81,17 @@ func _run_tests() -> void:
 	state.coins = 0
 	state.day = 1
 	state.energy = 0
+	inventory.reset_new_game()
+	farming.reset_new_game()
 	_expect_true("corrupt primary recovers from valid backup", saver.load_game())
 	_expect_equal("recovered coins match previous save", state.coins, 110)
 	_expect_equal("recovered day matches previous save", state.day, 2)
-	_expect_equal("recovered energy matches previous save", state.energy, 100)
-	_expect_true("recovery restores a valid primary save", saver.call("_read_valid_save", test_save_path).size() > 0)
+	_expect_equal("recovered energy matches previous save", state.energy, 97)
+	_expect_equal("recovered inventory has original seed count", inventory.get_count("turnip_seed"), 10)
+	_expect_equal("recovered inventory excludes later wood change", inventory.get_count("wood"), 0)
+	_expect_equal("recovered farm plot remains tilled", farming.get_plot_state(saved_plot), "tilled")
+	_expect_equal("later farm plot is absent from recovered backup", farming.get_plot_state(Vector2i(9, 23)), "empty")
+	_expect_true("recovery restores a valid primary save", not saver.call("_read_valid_save", test_save_path).is_empty())
 
 	var before_invalid_load: Dictionary = state.export_save_data()
 	_expect_false("invalid state payload is rejected", state.apply_save_data({"coins": -1, "day": 50, "energy": 40}))

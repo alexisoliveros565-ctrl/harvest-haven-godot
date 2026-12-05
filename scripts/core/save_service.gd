@@ -86,7 +86,7 @@ func load_game() -> bool:
 	if state == null or inventory == null or farming == null:
 		return _fail("A required load service is unavailable.")
 
-	# All three payload sections were validated before any live state changes.
+	# All payload sections are validated before any live state changes.
 	if not inventory.call("apply_save_data", primary_data["inventory"]):
 		return _fail("Inventory rejected previously validated save data.")
 	if not farming.call("apply_save_data", primary_data["farming"]):
@@ -116,7 +116,8 @@ func _read_valid_save(path: String) -> Dictionary:
 	if parser.parse(text) != OK or typeof(parser.data) != TYPE_DICTIONARY:
 		return {}
 	var payload: Dictionary = parser.data
-	if typeof(payload.get("schema_version")) != TYPE_INT or payload["schema_version"] != SAVE_SCHEMA_VERSION:
+	var schema_value: Variant = _as_integer(payload.get("schema_version"))
+	if schema_value == null or int(schema_value) != SAVE_SCHEMA_VERSION:
 		return {}
 
 	var state := get_node_or_null("/root/GameState")
@@ -131,6 +132,17 @@ func _read_valid_save(path: String) -> Dictionary:
 	if not farming.call("validate_save_data", payload.get("farming")):
 		return {}
 	return payload
+
+
+func _as_integer(value: Variant) -> Variant:
+	if typeof(value) == TYPE_INT:
+		return value
+	if typeof(value) != TYPE_FLOAT:
+		return null
+	var number: float = float(value)
+	if not is_finite(number) or number != floor(number):
+		return null
+	return int(number)
 
 
 func _restore_primary_from_backup(payload: Dictionary) -> void:
