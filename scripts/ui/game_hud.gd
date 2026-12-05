@@ -129,8 +129,8 @@ func _build_location_tag(root: Control) -> void:
 func _build_hotbar(root: Control) -> void:
 	var hotbar := PanelContainer.new()
 	hotbar.name = "Hotbar"
-	hotbar.position = Vector2(176.0, 306.0)
-	hotbar.size = Vector2(240.0, 44.0)
+	hotbar.position = Vector2(178.0, 306.0)
+	hotbar.size = Vector2(284.0, 44.0)
 	hotbar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hotbar.add_theme_stylebox_override("panel", _panel_style(PANEL_DARK, PANEL_BORDER))
 	root.add_child(hotbar)
@@ -144,14 +144,16 @@ func _build_hotbar(root: Control) -> void:
 		{"id": "turnip_seed", "title": "SEED"},
 		{"id": "turnip", "title": "TURNIP"},
 		{"id": "wood", "title": "WOOD"},
-		{"id": "stone", "title": "STONE"}
+		{"id": "stone", "title": "STONE"},
+		{"id": "blueberry", "title": "BERRY"},
+		{"id": "wild_herb", "title": "HERB"}
 	]
 	for item in items:
 		var item_id: String = str(item["id"])
 		var slot := PanelContainer.new()
 		slot.name = "Slot_" + item_id
-		slot.custom_minimum_size = Vector2(52.0, 37.0)
-		slot.size = Vector2(52.0, 37.0)
+		slot.custom_minimum_size = Vector2(41.0, 37.0)
+		slot.size = Vector2(41.0, 37.0)
 		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var slot_style := StyleBoxFlat.new()
 		slot_style.bg_color = Color(0.13, 0.19, 0.14, 1.0)
@@ -310,7 +312,7 @@ func _short_item_name(item_id: String) -> String:
 		"turnip_seed":
 			return "SEED"
 		"turnip":
-			return "TURNIP"
+			return "TURN"
 		"wood":
 			return "WOOD"
 		"stone":

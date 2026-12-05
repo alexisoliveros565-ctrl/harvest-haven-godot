@@ -69,6 +69,8 @@ func _run() -> void:
 		var hotbar_seed_icon := hud.get_node_or_null("HUDRoot/Hotbar/HotbarSlots/Slot_turnip_seed/SlotContent/Icon")
 		_expect(hotbar_seed_icon != null, "hotbar seed has a real pixel icon")
 		_expect(hud.get_node_or_null("HUDRoot/BagButton") != null, "inventory bag button exists")
+		_expect(hud.get_node_or_null("HUDRoot/Hotbar/HotbarSlots/Slot_blueberry/SlotContent/Icon") != null, "blueberry has a quick-bar pixel icon")
+		_expect(hud.get_node_or_null("HUDRoot/Hotbar/HotbarSlots/Slot_wild_herb/SlotContent/Icon") != null, "wild herb has a quick-bar pixel icon")
 
 		var bag_panel := hud.get_node_or_null("HUDRoot/InventoryPanel")
 		var bag_grid := hud.get_node_or_null("HUDRoot/InventoryPanel/InventoryLayout/BagGrid") as GridContainer
@@ -97,6 +99,11 @@ func _run() -> void:
 			if wood_count != null:
 				_expect_equal("bag refreshes after inventory changes", wood_count.text, "02")
 			inventory.remove_item("wood", 2)
+
+			inventory.add_item("blueberry", 2)
+			var berry_hotbar_count := hud.get_node("HUDRoot/Hotbar/HotbarSlots/Slot_blueberry/SlotContent/Count") as Label
+			_expect_equal("quick bar reads live blueberry count", berry_hotbar_count.text, "BERRY 02")
+			inventory.remove_item("blueberry", 2)
 
 		hud.call("_on_bag_pressed")
 		_expect(bag_panel != null and not bag_panel.visible, "bag closes from its button handler")
