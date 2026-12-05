@@ -348,6 +348,7 @@ func _build_world_map_panel(root: Control) -> void:
 	map_panel.add_child(layout)
 
 	var header := HBoxContainer.new()
+	header.name = "MapHeader"
 	layout.add_child(header)
 	var title := Label.new()
 	title.name = "MapTitle"

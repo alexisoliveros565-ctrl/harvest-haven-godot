@@ -75,7 +75,7 @@ func _run() -> void:
 		var world_map_panel := hud.get_node_or_null("HUDRoot/WorldMapPanel") as PanelContainer
 		_expect(world_map_panel != null and world_map_panel.visible, "world map opens from its button handler")
 		if world_map_panel != null:
-			hud.get_node("HUDRoot/WorldMapPanel/MapLayout/MapClose").pressed.emit()
+			hud.get_node("HUDRoot/WorldMapPanel/MapLayout/MapHeader/MapClose").pressed.emit()
 			_expect(not world_map_panel.visible, "world map closes from its close control")
 		_expect(hud.get_node_or_null("HUDRoot/Hotbar/HotbarSlots/Slot_blueberry/SlotContent/Icon") != null, "blueberry has a quick-bar pixel icon")
 		_expect(hud.get_node_or_null("HUDRoot/Hotbar/HotbarSlots/Slot_wild_herb/SlotContent/Icon") != null, "wild herb has a quick-bar pixel icon")
