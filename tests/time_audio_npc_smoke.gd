@@ -82,6 +82,12 @@ func _run() -> void:
 	state.call("set_clock_running", false)
 
 	var player := game.get_node("Player") as CharacterBody2D
+	var mabel := game.get_node("HarvestFarmWorld/Props/Mabel") as Node2D
+	_expect("Mabel has the new idle motion controller", mabel != null and mabel.get_script() != null and str(mabel.get_script().resource_path).ends_with("npc_motion.gd"))
+	_expect("Mabel is registered as an interactable NPC", mabel != null and mabel.is_in_group("interactable_npc"))
+	var player_sprite := player.get_node("AnimatedSprite2D") as AnimatedSprite2D
+	player.call("_physics_process", 0.35)
+	_expect("player idle animation has subtle breathing motion", absf(player_sprite.position.y) > 0.01)
 	var hud := game.get_node("GameHUD")
 	var dialogue := hud.get_node("HUDRoot/NPCDialoguePanel") as PanelContainer
 	var shop := hud.get_node("HUDRoot/ShopPanel") as PanelContainer

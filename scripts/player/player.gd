@@ -12,6 +12,8 @@ const FOOTSTEP_INTERVAL: float = 0.36
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 var facing: String = "walk_down"
 var _footstep_timer: float = 0.0
+var _idle_clock: float = 0.0
+var z_index_origin_offset: float = 0.0
 
 
 func _ready() -> void:
@@ -44,6 +46,8 @@ func _physics_process(delta: float) -> void:
 		velocity = movement * move_speed
 		if animated_sprite.animation != facing or not animated_sprite.is_playing():
 			animated_sprite.play(facing)
+		animated_sprite.position = Vector2.ZERO
+		_idle_clock = 0.0
 		_footstep_timer -= delta
 		if _footstep_timer <= 0.0:
 			_play_footstep()
@@ -52,9 +56,11 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 		animated_sprite.stop()
 		animated_sprite.frame = 0
+		_idle_clock += delta
+		animated_sprite.position = Vector2(0.0, sin(_idle_clock * 3.4) * 0.65)
 		_footstep_timer = 0.0
 
-	z_index = clampi(int(global_position.y), -4096, 4096)
+	z_index = clampi(int(global_position.y - z_index_origin_offset), -4096, 4096)
 	move_and_slide()
 
 

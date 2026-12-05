@@ -233,7 +233,7 @@ func _update_npc_proximity() -> void:
 	var nearest_distance: float = 48.0
 	if props != null:
 		for child in props.get_children():
-			if not child is Node2D or child.get_node_or_null("AnimatedSprite2D") == null:
+			if not child is Node2D or not child.is_in_group("interactable_npc"):
 				continue
 			var npc := child as Node2D
 			var distance := _player.global_position.distance_to(npc.global_position)
@@ -298,6 +298,7 @@ func _enter_farmhouse() -> void:
 	_interior.position = INTERIOR_ORIGIN
 	add_child(_interior)
 	_inside_house = true
+	_player.set("z_index_origin_offset", INTERIOR_ORIGIN.y)
 	_nearby_npc_id = ""
 	if _hud != null:
 		_hud.call("hide_npc_dialogue")
@@ -312,6 +313,8 @@ func _exit_farmhouse() -> void:
 		return
 	_save_current_world()
 	_inside_house = false
+	if _player != null:
+		_player.set("z_index_origin_offset", 0.0)
 	if _interior != null:
 		_interior.queue_free()
 		_interior = null

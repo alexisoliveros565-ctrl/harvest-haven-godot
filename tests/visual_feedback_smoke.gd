@@ -29,6 +29,9 @@ func _run() -> void:
 		var props := world.get_node_or_null("Props")
 		_expect(props != null, "world prop layer exists")
 		if props != null:
+			for yard_prop in ["PorchPlanterLeft", "PorchPlanterRight", "FarmBench", "FarmMailbox", "YardBarrel", "YardCrate"]:
+				_expect(props.get_node_or_null(yard_prop) != null, "farmhouse yard contains " + yard_prop)
+			_expect(world.get_node_or_null("FarmBenchCollision") != null and world.get_node_or_null("FarmMailboxCollision") != null, "yard furniture has real collision blockers")
 			var torch := props.get_node_or_null("Torch_FarmGateLeft/AnimatedSprite2D") as AnimatedSprite2D
 			var campfire := props.get_node_or_null("Campfire_Clearing/AnimatedSprite2D") as AnimatedSprite2D
 			_expect(torch != null, "animated CC0 farm-gate torch is placed")

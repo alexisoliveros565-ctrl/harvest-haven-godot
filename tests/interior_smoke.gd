@@ -51,6 +51,13 @@ func _run() -> void:
 	_expect("approaching farmhouse automatically enters interior", game.call("is_inside_house"))
 	_expect("walkable interior is created", game.get_node_or_null("FarmhouseInterior") != null)
 	_expect("farm world is hidden while indoors", not world.visible)
+	var room := game.get_node("FarmhouseInterior")
+	for prop_name in ["IndoorBench", "StorageBarrel", "StorageCrate", "FirewoodStack", "WindowPlanter", "BedsideCrate"]:
+		_expect("farmhouse has " + prop_name, room.get_node_or_null(prop_name) != null)
+	_expect("furniture has collision blockers", room.get_node_or_null("IndoorBenchCollision") != null and room.get_node_or_null("StorageBarrelCollision") != null)
+	player.call("_physics_process", 0.016)
+	_expect("player depth is local to the farmhouse room", player.z_index == 250)
+	_expect("bed interaction point is preserved", room.call("get_bed_interaction_position") == Vector2(481, 203))
 
 	var interior := game.get_node("FarmhouseInterior") as Node2D
 	var expected_exit := interior.position + Vector2(320, 340)
@@ -77,9 +84,9 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	_expect("player can re-enter farmhouse for bed use", game.call("is_inside_house"))
-	var room := game.get_node("FarmhouseInterior") as Node2D
-	var bed_local: Vector2 = room.call("get_bed_interaction_position")
-	player.global_position = room.global_position + bed_local
+	var farmhouse_room := game.get_node("FarmhouseInterior") as Node2D
+	var bed_local: Vector2 = farmhouse_room.call("get_bed_interaction_position")
+	player.global_position = farmhouse_room.global_position + bed_local
 
 	hud.call("_on_rest_pressed")
 	_expect("sleep is refused beside the bed during daytime", state.day == day_before)

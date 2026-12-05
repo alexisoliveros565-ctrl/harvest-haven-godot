@@ -32,6 +32,8 @@ const MAGE_FRAMES: SpriteFrames = preload("res://assets/characters/mage_frames.t
 const OAK_SHEET: Texture2D = preload("res://assets/props/oak_tree_sheet.png")
 const GRASS_SHEET: Texture2D = preload("res://assets/props/tall_grass_sheet.png")
 const LANDMARK_SCRIPT: Script = preload("res://scripts/world/zone_landmark.gd")
+const NPC_MOTION_SCRIPT: Script = preload("res://scripts/world/npc_motion.gd")
+const ZONE_AMBIENCE_SCRIPT: Script = preload("res://scripts/world/zone_ambience.gd")
 
 var zone_id: String = "bluebell_village"
 var world_seed: int = 20261205
@@ -71,6 +73,12 @@ func _ready() -> void:
 			_build_village()
 	_build_boundaries()
 	_sync_lamp_posts()
+	var ambience := Node2D.new()
+	ambience.name = "ZoneAmbience"
+	ambience.set_script(ZONE_AMBIENCE_SCRIPT)
+	ambience.set("zone_id", zone_id)
+	ambience.set("world_seed", world_seed)
+	add_child(ambience)
 	var events := get_node_or_null("/root/EventBus")
 	if events != null and not events.is_connected("time_changed", _on_time_changed):
 		events.connect("time_changed", _on_time_changed)
@@ -323,6 +331,10 @@ func _on_time_changed(_minutes: int, _clock_text: String, _night: bool) -> void:
 func _add_npc(node_name: String, cell: Vector2, label_text: String) -> void:
 	var npc := Node2D.new()
 	npc.name = node_name
+	npc.add_to_group("interactable_npc")
+	npc.set_script(NPC_MOTION_SCRIPT)
+	npc.set("patrol_distance", 10.0 if node_name == "VillageResident" else 6.0)
+	npc.set("walk_speed", 12.0)
 	npc.position = (cell + Vector2(0.5, 0.5)) * TILE_SIZE
 	npc.z_index = int(npc.position.y)
 	var sprite := AnimatedSprite2D.new()

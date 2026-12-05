@@ -43,6 +43,9 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	_expect(FileAccess.file_exists("res://scripts/world/npc_motion.gd"), "NPC motion controller script exists")
+	_expect(FileAccess.file_exists("res://scripts/world/zone_ambience.gd"), "generated-zone particle controller script exists")
+	_expect(load("res://scripts/world/farmhouse_interior.gd") is Script, "detailed farmhouse interior script loads")
 	_expect(bool(ProjectSettings.get_setting("rendering/textures/vram_compression/import_etc2_astc", false)), "Android ETC2/ASTC texture import is enabled")
 	var wood_theme := load("res://pixemith_ui/pixemith_wood_theme.tres") as Theme
 	var parchment_theme := load("res://pixemith_ui/pixemith_parchment_theme.tres") as Theme

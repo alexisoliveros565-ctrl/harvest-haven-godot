@@ -12,6 +12,12 @@ const VILLAGE_TILESET: TileSet = preload("res://assets/tilesets/village_tileset.
 const HOUSE_TEXTURE: Texture2D = preload("res://assets/buildings/house_red.png")
 const BARN_TEXTURE: Texture2D = preload("res://assets/buildings/barn.png")
 const CHIMNEY_SMOKE_FRAMES: SpriteFrames = preload("res://assets/props/chimney_smoke_frames.tres")
+const BENCH_TEXTURE: Texture2D = preload("res://assets/village_props/bench.png")
+const BARREL_TEXTURE: Texture2D = preload("res://assets/village_props/barrel.png")
+const CRATE_TEXTURE: Texture2D = preload("res://assets/village_props/crate.png")
+const FLOWER_POT_TEXTURE: Texture2D = preload("res://assets/village_props/flower_pot.png")
+const SIGNPOST_TEXTURE: Texture2D = preload("res://assets/village_props/signpost.png")
+const NPC_MOTION_SCRIPT: Script = preload("res://scripts/world/npc_motion.gd")
 const SHOP_TEXTURE: Texture2D = preload("res://assets/buildings/shop.png")
 const OAK_SHEET: Texture2D = preload("res://assets/props/oak_tree_sheet.png")
 const GRASS_SHEET: Texture2D = preload("res://assets/props/tall_grass_sheet.png")
@@ -101,6 +107,39 @@ func _build_buildings() -> void:
 	_add_building("VillageShop", SHOP_TEXTURE, Vector2(41 * TILE_SIZE, 10 * TILE_SIZE))
 	_add_building("Barn", BARN_TEXTURE, Vector2(25 * TILE_SIZE, 13 * TILE_SIZE))
 
+	# A narrow stone approach points directly to the front door and remains open.
+	for y in range(14, 18):
+		ground.set_cell(Vector2i(10, y), 0, Vector2i(5, 0))
+
+	# Porch props sit beside, never across, the door/exit walking lane.
+	_add_yard_prop("PorchPlanterLeft", FLOWER_POT_TEXTURE, Vector2(126, 235), Vector2(12, 8))
+	_add_yard_prop("PorchPlanterRight", FLOWER_POT_TEXTURE, Vector2(194, 235), Vector2(12, 8))
+	_add_yard_prop("FarmBench", BENCH_TEXTURE, Vector2(101, 254), Vector2(25, 8))
+	_add_yard_prop("FarmMailbox", SIGNPOST_TEXTURE, Vector2(218, 236), Vector2(7, 8))
+	_add_yard_prop("YardBarrel", BARREL_TEXTURE, Vector2(225, 265), Vector2(10, 10))
+	_add_yard_prop("YardCrate", CRATE_TEXTURE, Vector2(244, 265), Vector2(10, 10))
+
+
+func _add_yard_prop(node_name: String, texture: Texture2D, center: Vector2, blocker_size: Vector2) -> void:
+	var sprite := Sprite2D.new()
+	sprite.name = node_name
+	sprite.texture = texture
+	sprite.position = center
+	sprite.z_index = int(center.y)
+	props.add_child(sprite)
+
+	if blocker_size.x <= 0.0 or blocker_size.y <= 0.0:
+		return
+	var body := StaticBody2D.new()
+	body.name = node_name + "Collision"
+	body.position = center + Vector2(0, 4)
+	var collision := CollisionShape2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = blocker_size
+	collision.shape = shape
+	body.add_child(collision)
+	add_child(body)
+
 
 func _add_building(building_name: String, texture: Texture2D, world_position: Vector2) -> void:
 	var sprite := Sprite2D.new()
@@ -135,6 +174,9 @@ func _add_building(building_name: String, texture: Texture2D, world_position: Ve
 func _build_mabel() -> void:
 	var mabel := Node2D.new()
 	mabel.name = "Mabel"
+	mabel.add_to_group("interactable_npc")
+	mabel.set_script(NPC_MOTION_SCRIPT)
+	mabel.set("patrol_distance", 0.0)
 	mabel.position = Vector2(41 * TILE_SIZE + 8, 11 * TILE_SIZE + 8)
 	mabel.z_index = int(mabel.position.y)
 

@@ -59,7 +59,13 @@ func _run() -> void:
 	_expect(game.call("get_current_zone_id") == "bluebell_village", "farm exit automatically enters Bluebell Village")
 	var village := game.get_node("Zone_bluebell_village")
 	_expect(village.call("get_ground_cell_count") == 72 * 48, "village generates a full 72x48 tile map")
+	var zone_ambience := village.get_node_or_null("ZoneAmbience")
+	_expect(zone_ambience != null, "generated village has a background ambience layer")
+	_expect(zone_ambience != null and int(zone_ambience.call("get_particle_count")) >= 30, "generated zones animate pixel motes, leaves and fireflies")
 	_expect(manager.call("get_discovered_zones").has("bluebell_village"), "village discovery is persisted")
+	var village_resident := village.get_node_or_null("Props/VillageResident") as Node2D
+	_expect(village_resident != null and village_resident.get_script() != null and str(village_resident.get_script().resource_path).ends_with("npc_motion.gd"), "village resident has the NPC motion controller")
+	_expect(village_resident != null and village_resident.is_in_group("interactable_npc"), "village resident is registered for proximity dialogue")
 
 	# Walk east through the market to the woodland trail.
 	player.global_position = Vector2(1128, 392)
