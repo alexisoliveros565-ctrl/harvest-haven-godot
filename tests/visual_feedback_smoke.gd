@@ -30,6 +30,10 @@ func _run() -> void:
 		_expect(ambience != null, "world ambience node exists")
 		if ambience != null:
 			_expect(int(ambience.call("get_particle_count")) >= 30, "wind, leaf and firefly ambience particles are active")
+			var weather_name: String = str(ambience.call("get_weather_name"))
+			_expect(["clear", "cloudy", "rain"].has(weather_name), "daily weather is a supported state")
+			var clock_text: String = str(ambience.call("get_clock_text"))
+			_expect(clock_text.contains("AM") or clock_text.contains("PM"), "world clock returns a readable time")
 		var feedback := world.get_node_or_null("FeedbackEffects")
 		_expect(feedback != null, "item feedback node exists")
 		if feedback != null:
@@ -47,6 +51,7 @@ func _run() -> void:
 	_expect(hud != null, "HUD exists")
 	if hud != null:
 		_expect(hud.get_node_or_null("HUDRoot/StatusCard") != null, "redesigned status card exists")
+		_expect(hud.get_node_or_null("HUDRoot/StatusCard/StatusStack/ClockWeather") != null, "HUD displays the live clock and weather")
 		_expect(hud.get_node_or_null("HUDRoot/Hotbar") != null, "inventory hotbar exists")
 		var hotbar_seed_icon := hud.get_node_or_null("HUDRoot/Hotbar/HotbarSlots/Slot_turnip_seed/SlotContent/Icon")
 		_expect(hotbar_seed_icon != null, "hotbar seed has a real pixel icon")

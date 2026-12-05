@@ -6,6 +6,7 @@ extends Node
 signal coins_changed(new_total: int, delta: int)
 signal energy_changed(new_total: int, delta: int)
 signal day_changed(new_day: int, previous_day: int)
+signal weather_changed(weather_name: String)
 signal state_reset
 signal save_succeeded(path: String)
 signal save_failed(reason: String)

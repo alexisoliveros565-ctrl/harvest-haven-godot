@@ -15,16 +15,21 @@ const SEED_ID := "turnip_seed"
 const DAYS_TO_GROW: int = 3
 
 var _plots: Dictionary = {}
+var _is_raining: bool = false
 
 
 func _ready() -> void:
 	var events := get_node_or_null("/root/EventBus")
-	if events != null and not events.is_connected("day_changed", _on_day_changed):
-		events.connect("day_changed", _on_day_changed)
+	if events != null:
+		if not events.is_connected("day_changed", _on_day_changed):
+			events.connect("day_changed", _on_day_changed)
+		if not events.is_connected("weather_changed", _on_weather_changed):
+			events.connect("weather_changed", _on_weather_changed)
 
 
 func reset_new_game() -> void:
 	_plots.clear()
+	_is_raining = false
 	plots_reset.emit()
 
 
@@ -78,9 +83,12 @@ func interact_at_cell(cell: Vector2i) -> bool:
 			plot["state"] = "planted"
 			plot["crop_id"] = CROP_ID
 			plot["days_grown"] = 0
-			plot["watered"] = false
+			plot["watered"] = _is_raining
 			_set_plot(cell, plot)
-			action_result.emit("Turnip seed planted. Water it each day.")
+			if _is_raining:
+				action_result.emit("Turnip planted in the rain. Nature watered it for you.")
+			else:
+				action_result.emit("Turnip seed planted. Water it each day.")
 			return true
 
 		"planted":
@@ -179,10 +187,34 @@ func apply_save_data(data: Variant) -> bool:
 		return false
 
 	_plots = data["plots"].duplicate(true)
+	if _is_raining:
+		for key in _plots.keys():
+			var plot: Dictionary = _plots[key]
+			if str(plot.get("state", "")) == "planted":
+				plot["watered"] = true
+				_plots[key] = plot
 	plots_reset.emit()
 	for key in _plots:
 		plot_changed.emit(_key_to_cell(key), _plots[key].duplicate(true))
 	return true
+
+
+func _on_weather_changed(weather_name: String) -> void:
+	_is_raining = weather_name == "rain"
+	if not _is_raining:
+		return
+	# Rain irrigates growing crops without using player energy.
+	for key in _plots.keys():
+		var plot: Dictionary = _plots[key]
+		if str(plot.get("state", "")) != "planted" or bool(plot.get("watered", false)):
+			continue
+		plot["watered"] = true
+		_plots[key] = plot
+		plot_changed.emit(_key_to_cell(key), plot.duplicate(true))
+
+
+func is_raining() -> bool:
+	return _is_raining
 
 
 func _on_day_changed(_new_day: int, _previous_day: int) -> void:

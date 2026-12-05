@@ -59,6 +59,32 @@ func _run() -> void:
 	_expect_false("inventory rejects a stack above its limit", inventory.add_item("turnip", 99))
 	_expect_equal("rejected stack addition preserves amount", inventory.get_count("turnip"), 1)
 
+	# Rain is a daily gameplay condition, not only a visual particle effect.
+	var events := root.get_node("EventBus")
+	state.reset_new_game(100)
+	inventory.reset_new_game()
+	farming.reset_new_game()
+	events.emit_signal("weather_changed", "clear")
+	var rainy_cell := Vector2i(10, 23)
+	_expect_true("rain test plot can be tilled", farming.interact_at_cell(rainy_cell))
+	_expect_true("rain test plot can be planted", farming.interact_at_cell(rainy_cell))
+	_expect_false("new crop is dry before rain", farming.get_plot_data(rainy_cell).get("watered", true))
+	var energy_before_rain: int = state.energy
+	events.emit_signal("weather_changed", "rain")
+	_expect_true("rain automatically waters planted crops", farming.get_plot_data(rainy_cell).get("watered", false))
+	_expect_equal("rain does not consume player energy", state.energy, energy_before_rain)
+	state.advance_day()
+	_expect_equal("rain-watered crop grows at day rollover", farming.get_plot_data(rainy_cell).get("days_grown", -1), 1)
+
+	farming.reset_new_game()
+	inventory.reset_new_game()
+	events.emit_signal("weather_changed", "rain")
+	var rainy_plant_cell := Vector2i(11, 23)
+	_expect_true("rainy-day soil can be tilled", farming.interact_at_cell(rainy_plant_cell))
+	_expect_true("seed can be planted during rain", farming.interact_at_cell(rainy_plant_cell))
+	_expect_true("seed planted during rain starts watered", farming.get_plot_data(rainy_plant_cell).get("watered", false))
+	events.emit_signal("weather_changed", "clear")
+
 	print("Harvest Haven farming tests: %d passed, %d failed." % [passed, failed])
 	quit(0 if failed == 0 else 1)
 

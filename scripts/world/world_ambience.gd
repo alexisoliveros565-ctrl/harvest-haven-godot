@@ -1,21 +1,28 @@
 extends Node2D
 
-## Calm, context-aware pixel ambience for Harvest Haven.
-## Wind, pollen, drifting leaves, water glints and pond-side fireflies are
-## cosmetic only and never touch gameplay state.
+## Pixel ambience and deterministic world clock/weather controller.
+## Rain affects crop watering through EventBus; visual particles never own crop data.
+
+signal clock_updated(clock_text: String, weather_name: String)
 
 const WORLD_WIDTH_PIXELS: float = 56.0 * 16.0
 const WORLD_HEIGHT_PIXELS: float = 36.0 * 16.0
 const REDRAW_INTERVAL: float = 1.0 / 20.0
+const DAY_LENGTH_SECONDS: float = 480.0
+const START_MINUTES: int = 6 * 60
 
 var _time: float = 0.0
+var _day_seconds: float = 0.0
 var _redraw_timer: float = 0.0
 var _wind_timer: float = 0.0
 var _wind_direction := Vector2.RIGHT
 var _wind_strength: float = 0.0
+var _weather: String = "clear"
+var _last_game_minute: int = -1
 var _motes: Array[Dictionary] = []
 var _leaves: Array[Dictionary] = []
 var _fireflies: Array[Dictionary] = []
+var _rain_particles: Array[Dictionary] = []
 var _rng := RandomNumberGenerator.new()
 
 
@@ -44,9 +51,70 @@ func _ready() -> void:
 		})
 	_begin_wind_gust()
 
+	var events := get_node_or_null("/root/EventBus")
+	if events != null and not events.is_connected("day_changed", _on_day_changed):
+		events.connect("day_changed", _on_day_changed)
+	var state := get_node_or_null("/root/GameState")
+	var current_day: int = int(state.day) if state != null else 1
+	_set_weather_for_day(current_day)
+	_apply_daylight_tint()
+	_emit_clock_if_changed(true)
+
 
 func get_particle_count() -> int:
-	return _motes.size() + _leaves.size() + _fireflies.size()
+	return _motes.size() + _leaves.size() + _fireflies.size() + _rain_particles.size()
+
+
+func get_rain_particle_count() -> int:
+	return _rain_particles.size()
+
+
+func get_weather_name() -> String:
+	return _weather
+
+
+func get_clock_text() -> String:
+	return _format_clock(_get_game_minutes())
+
+
+func get_daylight_strength() -> float:
+	return _daylight_at_hour(float(_get_game_minutes()) / 60.0)
+
+
+func _set_weather_for_day(day_number: int) -> void:
+	if day_number <= 1:
+		_weather = "clear"
+	else:
+		var daily_rng := RandomNumberGenerator.new()
+		daily_rng.seed = 20261205 + day_number * 104729
+		var roll: float = daily_rng.randf()
+		if roll < 0.18:
+			_weather = "rain"
+		elif roll < 0.46:
+			_weather = "cloudy"
+		else:
+			_weather = "clear"
+
+	_rain_particles.clear()
+	if _weather == "rain":
+		for index in range(52):
+			_rain_particles.append({
+				"position": Vector2(_rng.randf_range(0.0, WORLD_WIDTH_PIXELS), _rng.randf_range(0.0, WORLD_HEIGHT_PIXELS)),
+				"speed": _rng.randf_range(92.0, 138.0),
+				"drift": _rng.randf_range(-20.0, -10.0)
+			})
+	var events := get_node_or_null("/root/EventBus")
+	if events != null:
+		events.emit_signal("weather_changed", _weather)
+	_emit_clock_if_changed(true)
+
+
+func _on_day_changed(new_day: int, _previous_day: int) -> void:
+	_day_seconds = 0.0
+	_last_game_minute = -1
+	_set_weather_for_day(new_day)
+	_apply_daylight_tint()
+	queue_redraw()
 
 
 func _begin_wind_gust() -> void:
@@ -57,6 +125,17 @@ func _begin_wind_gust() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_day_seconds += delta
+	if _day_seconds >= DAY_LENGTH_SECONDS:
+		var state := get_node_or_null("/root/GameState")
+		if state != null and state.advance_day():
+			# The day_changed callback resets the clock after crops and resources update.
+			pass
+		else:
+			_day_seconds = 0.0
+	_apply_daylight_tint()
+	_emit_clock_if_changed()
+
 	_redraw_timer += delta
 	_wind_timer -= delta
 	if _wind_timer <= 0.0:
@@ -107,22 +186,95 @@ func _process(delta: float) -> void:
 		fly["phase"] = phase
 		_fireflies[index] = fly
 
+	if _weather == "rain":
+		for index in range(_rain_particles.size()):
+			var drop: Dictionary = _rain_particles[index]
+			var position: Vector2 = drop["position"]
+			position += Vector2(float(drop["drift"]), float(drop["speed"])) * delta
+			if position.y > WORLD_HEIGHT_PIXELS + 4.0 or position.x < -4.0:
+				position = Vector2(_rng.randf_range(0.0, WORLD_WIDTH_PIXELS), _rng.randf_range(-24.0, -4.0))
+			drop["position"] = position
+			_rain_particles[index] = drop
+
 	if _redraw_timer >= REDRAW_INTERVAL:
 		_redraw_timer = fposmod(_redraw_timer, REDRAW_INTERVAL)
 		queue_redraw()
 
 
+func _get_game_minutes() -> int:
+	var elapsed_minutes: int = int(floor((_day_seconds / DAY_LENGTH_SECONDS) * 1440.0))
+	return posmod(START_MINUTES + elapsed_minutes, 1440)
+
+
+func _format_clock(total_minutes: int) -> String:
+	var hour24: int = int(total_minutes / 60)
+	var minute: int = total_minutes % 60
+	var hour12: int = hour24 % 12
+	if hour12 == 0:
+		hour12 = 12
+	var suffix: String = "AM" if hour24 < 12 else "PM"
+	return "%d:%02d %s" % [hour12, minute, suffix]
+
+
+func _daylight_at_hour(hour: float) -> float:
+	if hour < 5.0:
+		return 0.0
+	if hour < 8.0:
+		return smoothstep(5.0, 8.0, hour)
+	if hour < 17.0:
+		return 1.0
+	if hour < 20.0:
+		return 1.0 - smoothstep(17.0, 20.0, hour)
+	return 0.0
+
+
+func _apply_daylight_tint() -> void:
+	var hour: float = float(_get_game_minutes()) / 60.0
+	var night := Color(0.62, 0.68, 0.82, 1.0)
+	var dawn := Color(1.0, 0.90, 0.77, 1.0)
+	var dusk := Color(0.91, 0.70, 0.58, 1.0)
+	var tint: Color = Color.WHITE
+	if hour < 5.0:
+		tint = night
+	elif hour < 8.0:
+		tint = night.lerp(dawn, smoothstep(5.0, 8.0, hour))
+	elif hour < 17.0:
+		tint = Color.WHITE
+	elif hour < 20.0:
+		tint = Color.WHITE.lerp(dusk, smoothstep(17.0, 20.0, hour))
+	else:
+		tint = dusk.lerp(night, smoothstep(20.0, 24.0, hour))
+
+	var world_root := get_parent() as CanvasItem
+	if world_root != null:
+		world_root.modulate = tint
+	var main_root := get_parent().get_parent() if get_parent() != null else null
+	if main_root != null:
+		var player := main_root.get_node_or_null("Player") as CanvasItem
+		if player != null:
+			player.modulate = tint
+
+
+func _emit_clock_if_changed(force: bool = false) -> void:
+	var current_minute := _get_game_minutes()
+	if not force and current_minute == _last_game_minute:
+		return
+	_last_game_minute = current_minute
+	clock_updated.emit(_format_clock(current_minute), _weather)
+
+
 func _draw() -> void:
 	_draw_ground_details()
+	_draw_cloud_shadows()
 	_draw_water_ripples()
 	_draw_flowers()
 	_draw_leaves()
 	_draw_motes()
 	_draw_fireflies()
+	_draw_rain()
 
 
 func _draw_ground_details() -> void:
-	# Small pebbles and worn grass flecks make the open ground less repetitive.
 	var pebble_spots: Array[Vector2i] = [
 		Vector2i(3, 11), Vector2i(17, 13), Vector2i(22, 22), Vector2i(26, 30),
 		Vector2i(37, 23), Vector2i(45, 26), Vector2i(51, 19), Vector2i(8, 32),
@@ -133,6 +285,20 @@ func _draw_ground_details() -> void:
 		draw_rect(Rect2(origin + Vector2(5, 10), Vector2(4, 2)), Color("#596c60"))
 		draw_rect(Rect2(origin + Vector2(6, 9), Vector2(2, 1)), Color("#aab39a"))
 		draw_rect(Rect2(origin + Vector2(10, 11), Vector2(2, 1)), Color("#7f927b"))
+
+
+func _draw_cloud_shadows() -> void:
+	if _weather == "clear":
+		return
+	var alpha: float = 0.055 if _weather == "cloudy" else 0.075
+	for index in range(3):
+		var phase: float = fposmod(_time * 4.0 + float(index) * 230.0, WORLD_WIDTH_PIXELS + 160.0)
+		var x: float = phase - 80.0
+		var y: float = 4.0 * 16.0 + float(index) * 120.0
+		var shadow := Color(0.18, 0.25, 0.28, alpha)
+		draw_rect(Rect2(Vector2(x, y), Vector2(78, 17)), shadow)
+		draw_rect(Rect2(Vector2(x + 13, y - 5), Vector2(48, 23)), shadow)
+		draw_rect(Rect2(Vector2(x + 24, y + 17), Vector2(34, 6)), shadow)
 
 
 func _draw_water_ripples() -> void:
@@ -175,10 +341,11 @@ func _draw_leaves() -> void:
 
 
 func _draw_motes() -> void:
+	var daylight: float = get_daylight_strength()
 	for mote in _motes:
 		var position: Vector2 = mote["position"]
 		var phase: float = float(mote["phase"])
-		var alpha: float = 0.12 + 0.26 * (0.5 + 0.5 * sin(phase))
+		var alpha: float = (0.12 + 0.26 * (0.5 + 0.5 * sin(phase))) * (0.25 + 0.75 * daylight)
 		var tint := Color(0.91, 0.84, 0.52, alpha)
 		if int(phase * 2.0) % 5 == 0:
 			tint = Color(0.70, 0.86, 0.68, alpha)
@@ -187,10 +354,22 @@ func _draw_motes() -> void:
 
 
 func _draw_fireflies() -> void:
+	var night_strength: float = 1.0 - get_daylight_strength()
+	if night_strength <= 0.05:
+		return
 	for fly in _fireflies:
 		var position: Vector2 = fly["position"]
 		var phase: float = float(fly["phase"])
-		var alpha: float = 0.08 + 0.35 * (0.5 + 0.5 * sin(phase))
+		var alpha: float = (0.08 + 0.35 * (0.5 + 0.5 * sin(phase))) * night_strength
 		draw_rect(Rect2(position - Vector2(2, 1), Vector2(5, 3)), Color(0.77, 0.86, 0.49, alpha * 0.16))
 		draw_rect(Rect2(position, Vector2(2, 2)), Color(0.96, 0.89, 0.51, alpha))
 		draw_rect(Rect2(position + Vector2(1, 0), Vector2(1, 1)), Color(1.0, 0.98, 0.77, alpha))
+
+
+func _draw_rain() -> void:
+	if _weather != "rain":
+		return
+	for drop in _rain_particles:
+		var position: Vector2 = drop["position"]
+		draw_rect(Rect2(position, Vector2(1, 3)), Color(0.67, 0.82, 0.91, 0.62))
+		draw_rect(Rect2(position + Vector2(-1, 2), Vector2(1, 1)), Color(0.82, 0.91, 0.94, 0.40))

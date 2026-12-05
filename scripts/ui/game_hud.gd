@@ -15,6 +15,7 @@ const TEXT_GOLD := Color(0.99, 0.82, 0.43)
 
 var status_label: Label
 var inventory_label: Label
+var clock_weather_label: Label
 var message_label: Label
 var energy_bar: ProgressBar
 var shop_panel: PanelContainer
@@ -63,6 +64,7 @@ func _build_status_card(root: Control) -> void:
 	root.add_child(status_panel)
 
 	var stack := VBoxContainer.new()
+	stack.name = "StatusStack"
 	stack.add_theme_constant_override("separation", 2)
 	status_panel.add_child(stack)
 
@@ -76,6 +78,13 @@ func _build_status_card(root: Control) -> void:
 	status_label.add_theme_color_override("font_color", TEXT_MAIN)
 	status_label.add_theme_font_size_override("font_size", 11)
 	stack.add_child(status_label)
+
+	clock_weather_label = Label.new()
+	clock_weather_label.name = "ClockWeather"
+	clock_weather_label.text = "6:00 AM  ·  CLEAR"
+	clock_weather_label.add_theme_font_size_override("font_size", 8)
+	clock_weather_label.add_theme_color_override("font_color", TEXT_GOLD)
+	stack.add_child(clock_weather_label)
 
 	inventory_label = Label.new()
 	inventory_label.add_theme_color_override("font_color", TEXT_MUTED)
@@ -360,6 +369,17 @@ func _connect_gameplay_signals() -> void:
 	if economy != null:
 		economy.connect("transaction_completed", _on_shop_message)
 		economy.connect("transaction_failed", _on_shop_message)
+
+	var world := get_parent().get_node_or_null("HarvestFarmWorld/WorldAmbience")
+	if world != null and world.has_signal("clock_updated"):
+		world.connect("clock_updated", _on_clock_updated)
+		_on_clock_updated(str(world.call("get_clock_text")), str(world.call("get_weather_name")))
+
+
+
+func _on_clock_updated(clock_text: String, weather_name: String) -> void:
+	if clock_weather_label != null:
+		clock_weather_label.text = "%s  ·  %s" % [clock_text, weather_name.to_upper()]
 
 
 func _build_shop_panel(root: Control) -> void:
