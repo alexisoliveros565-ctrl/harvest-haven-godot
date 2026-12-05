@@ -757,12 +757,13 @@ func _build_commission_panel(root: Control) -> void:
 func open_daily_order_board() -> void:
 	if commission_panel == null:
 		return
-	_refresh_commission_board()
 	_open_modal(commission_panel)
+	_refresh_commission_board()
 
 
 func _refresh_commission_board() -> void:
-	if commission_panel == null:
+	# Keep hidden UI quiet during world ticks and sleep/day transitions.
+	if commission_panel == null or not commission_panel.visible:
 		return
 	var system := get_node_or_null("/root/CommissionSystem")
 	if system == null:
