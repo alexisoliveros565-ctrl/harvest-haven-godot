@@ -1,10 +1,12 @@
 extends SceneTree
 
-## Lightweight, dependency-free test runner.
+## Lightweight, dependency-free core regression runner.
 ## Run with: godot --headless --path . --script res://tests/run_tests.gd
 
 const EventBusScript = preload("res://scripts/core/event_bus.gd")
 const GameStateScript = preload("res://scripts/core/game_state.gd")
+const InventoryScript = preload("res://scripts/core/inventory.gd")
+const FarmingScript = preload("res://scripts/systems/farming_system.gd")
 const SaveServiceScript = preload("res://scripts/core/save_service.gd")
 
 var passed: int = 0
@@ -17,27 +19,21 @@ func _initialize() -> void:
 
 
 func _run_tests() -> void:
-	# Reuse project autoloads when available; otherwise attach isolated nodes.
-	var events: Variant = root.get_node_or_null("EventBus")
-	if events == null:
-		events = EventBusScript.new()
-		events.name = "EventBus"
-		root.add_child(events)
+	_ensure_autoload("EventBus", EventBusScript)
+	_ensure_autoload("GameState", GameStateScript)
+	_ensure_autoload("Inventory", InventoryScript)
+	_ensure_autoload("FarmingSystem", FarmingScript)
+	_ensure_autoload("SaveService", SaveServiceScript)
 
-	var state: Variant = root.get_node_or_null("GameState")
-	if state == null:
-		state = GameStateScript.new()
-		state.name = "GameState"
-		root.add_child(state)
-
-	var saver: Variant = root.get_node_or_null("SaveService")
-	if saver == null:
-		saver = SaveServiceScript.new()
-		saver.name = "SaveService"
-		root.add_child(saver)
-
+	var state := root.get_node("GameState")
+	var inventory := root.get_node("Inventory")
+	var farming := root.get_node("FarmingSystem")
+	var saver := root.get_node("SaveService")
 	saver.save_path = test_save_path
+
 	state.reset_new_game(100)
+	inventory.reset_new_game()
+	farming.reset_new_game()
 
 	_expect_equal("default starting coins", state.coins, 100)
 	_expect_equal("default day", state.day, 1)
@@ -64,7 +60,20 @@ func _run_tests() -> void:
 	state.day = 9
 	state.energy = 3
 	_expect_true("second save rotates the previous save to backup", saver.save_game())
-	_expect_true("backup file exists after rotation", FileAccess.file_exists(test_save_path + ".bak"))
+
+	var backup_path := test_save_path + ".bak"
+	_expect_true("backup file exists after rotation", FileAccess.file_exists(backup_path))
+	var backup_raw := FileAccess.get_file_as_string(backup_path)
+	var parser := JSON.new()
+	var parse_result := parser.parse(backup_raw)
+	print("SAVE DIAGNOSTIC: parse=", parse_result, " data=", parser.data)
+	if parse_result == OK and typeof(parser.data) == TYPE_DICTIONARY:
+		var payload: Dictionary = parser.data
+		print("SAVE DIAGNOSTIC: schema=", payload.get("schema_version"), " type=", typeof(payload.get("schema_version")))
+		print("SAVE DIAGNOSTIC: game state valid=", state.validate_save_data(payload.get("game_state")), " value=", payload.get("game_state"))
+		print("SAVE DIAGNOSTIC: inventory valid=", inventory.validate_save_data(payload.get("inventory")), " value=", payload.get("inventory"))
+		print("SAVE DIAGNOSTIC: farming valid=", farming.validate_save_data(payload.get("farming")), " value=", payload.get("farming"))
+	print("SAVE DIAGNOSTIC: validator result=", saver.call("_read_valid_save", backup_path))
 
 	var corrupt_file := FileAccess.open(test_save_path, FileAccess.WRITE)
 	_expect_true("test can open primary save for corruption check", corrupt_file != null)
@@ -89,6 +98,14 @@ func _run_tests() -> void:
 	_cleanup_test_files()
 	print("Harvest Haven core tests: %d passed, %d failed." % [passed, failed])
 	quit(0 if failed == 0 else 1)
+
+
+func _ensure_autoload(node_name: String, script: Script) -> void:
+	if root.get_node_or_null(node_name) != null:
+		return
+	var service_node: Node = script.new() as Node
+	service_node.name = node_name
+	root.add_child(service_node)
 
 
 func _cleanup_test_files() -> void:
