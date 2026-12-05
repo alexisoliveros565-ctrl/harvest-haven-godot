@@ -1,0 +1,47 @@
+# Harvest Haven — Pixel-art direction
+
+## Visual identity
+
+Harvest Haven uses a warm, readable 16-pixel tile world with a restrained natural palette:
+deep forest greens for structure, lighter leaf greens for life, warm soil browns, water blue-greens, and honey-gold highlights for rewards and important UI states.
+
+The project should feel handmade and calm. Avoid piling on random particles, rainbow gradients, glossy mobile-game buttons, or effects that make the small sprites hard to read.
+
+## Pixel rendering rules
+
+- Keep the 640×360 reference viewport and 16×16 world tile grid.
+- Use nearest-neighbor texture filtering; do not blur or stretch pixel sprites.
+- Snap 2D transforms to whole pixels so the camera and sprites do not shimmer between pixel columns.
+- Keep collision shapes and interaction targets aligned to the tile grid.
+- Use small pixel clusters for decorative elements instead of smooth, high-resolution effects.
+
+## Animation rules
+
+- Reuse AnimatedSprite2D and SpriteFrames for authored sprite sheets such as the trees, grass, player, and NPC.
+- Ambient particles must be sparse and slow. Their purpose is to give the world a little movement, not to obscure it.
+- Interaction feedback should be quick and readable: a short label plus a few 1–2 pixel particles, then disappear.
+- Keep gameplay state in the farming/gathering systems; visual effects must never change inventory, energy, crop growth, or save data.
+
+## Audio rules
+
+- Give important actions distinct, short, low-volume sounds: UI tap, till, plant, water, harvest, chop, coin, sleep, and soft footsteps.
+- Avoid continuous loud loops during the farm slice.
+- Keep sound optional and centralized through AudioManager.
+- Procedural PCM sounds are original and self-contained until the project has its own authored soundtrack and recorded asset set.
+
+## HUD rules
+
+- Use a compact status card, clear energy meter, contextual message toast, and readable four-slot inventory hotbar.
+- Keep the virtual joystick on the lower-left and the primary action buttons on the lower-right.
+- Use squared or minimally rounded borders, dark green panels, muted cream text, and warm gold for important emphasis.
+- Touch targets should remain large enough for thumbs; visual ornament must not reduce their hit area.
+- The shop panel must keep the same gameplay node paths so automated gameplay tests remain stable.
+
+## References consulted
+
+- Godot stable documentation: CanvasItem nearest texture filtering and pixel rendering.
+- Godot stable documentation: AnimatedSprite2D and 2D sprite animation.
+- Godot stable documentation: AudioStreamWAV can hold dynamically generated PCM audio.
+- Visual comparison notes from cozy pixel-art farming RPG screenshots: layered foliage, varied ground detail, compact status information, and an inventory row integrated into the scene.
+
+This document is an art-direction constraint, not a promise that every planned feature is already in the game.

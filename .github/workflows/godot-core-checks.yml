@@ -48,5 +48,8 @@ jobs:
       - name: Run shop UI integration tests
         run: godot --headless --path . --script res://tests/shop_ui_smoke.gd
 
+      - name: Run visual and audio feedback tests
+        run: godot --headless --path . --script res://tests/visual_feedback_smoke.gd
+
       - name: Run core regression tests
         run: godot --headless --path . --script res://tests/run_tests.gd

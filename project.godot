@@ -16,6 +16,7 @@ FarmingSystem="*res://scripts/systems/farming_system.gd"
 GatheringSystem="*res://scripts/systems/gathering_system.gd"
 EconomySystem="*res://scripts/systems/economy_system.gd"
 SaveService="*res://scripts/core/save_service.gd"
+AudioManager="*res://scripts/audio/audio_manager.gd"
 
 [display]
 window/size/viewport_width=640
@@ -53,3 +54,4 @@ renderer/rendering_method.mobile="gl_compatibility"
 textures/default_filters/use_nearest_mipmap_filter=false
 textures/default_filters/texture_filter=1
 environment/defaults/default_clear_color=Color(0.20, 0.29, 0.22, 1)
+2d/snap/snap_2d_transforms_to_pixel=true

@@ -7,9 +7,11 @@ signal interaction_requested(cell: Vector2i)
 
 @export var move_speed: float = 92.0
 const TILE_SIZE: float = 16.0
+const FOOTSTEP_INTERVAL: float = 0.36
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 var facing: String = "walk_down"
+var _footstep_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -23,7 +25,7 @@ func _process(_delta: float) -> void:
 		request_interaction()
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	var movement := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var joystick := get_tree().get_first_node_in_group("virtual_joystick")
 	if joystick != null and joystick.has_method("get_output"):
@@ -42,10 +44,15 @@ func _physics_process(_delta: float) -> void:
 		velocity = movement * move_speed
 		if animated_sprite.animation != facing or not animated_sprite.is_playing():
 			animated_sprite.play(facing)
+		_footstep_timer -= delta
+		if _footstep_timer <= 0.0:
+			_play_footstep()
+			_footstep_timer = FOOTSTEP_INTERVAL
 	else:
 		velocity = Vector2.ZERO
 		animated_sprite.stop()
 		animated_sprite.frame = 0
+		_footstep_timer = 0.0
 
 	z_index = int(global_position.y)
 	move_and_slide()
@@ -70,3 +77,9 @@ func _facing_vector() -> Vector2:
 			return Vector2.UP
 		_:
 			return Vector2.DOWN
+
+
+func _play_footstep() -> void:
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null and audio.has_method("play_sfx"):
+		audio.call("play_sfx", "footstep")

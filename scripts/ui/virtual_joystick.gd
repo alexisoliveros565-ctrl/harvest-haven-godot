@@ -1,7 +1,6 @@
 extends Control
 
-## Minimal floating virtual joystick for Android. The active pointer is captured
-## on touch-down and ignored when other fingers interact with the UI.
+## Floating mobile joystick using squared pixel-art rings instead of smooth circles.
 
 @export var radius: float = 48.0
 @export var knob_radius: float = 19.0
@@ -82,14 +81,29 @@ func _end_drag() -> void:
 
 func _draw() -> void:
 	if _active_touch == -1 and not _active_mouse:
-		# Resting hint keeps the control discoverable without covering gameplay.
 		var viewport_size := get_viewport_rect().size
-		var hint_center := Vector2(82, viewport_size.y - 80)
-		draw_circle(hint_center, radius, Color(0.10, 0.16, 0.12, 0.22))
-		draw_arc(hint_center, radius, 0.0, TAU, 48, Color(0.88, 0.83, 0.68, 0.48), 2.0)
-		draw_circle(hint_center, knob_radius, Color(0.86, 0.82, 0.67, 0.28))
+		var hint_center := Vector2(82.0, viewport_size.y - 80.0)
+		_draw_pixel_pad(hint_center, 0.22)
+		_draw_pixel_knob(hint_center, 0.24)
 	else:
-		draw_circle(_origin, radius, Color(0.10, 0.16, 0.12, 0.42))
-		draw_arc(_origin, radius, 0.0, TAU, 48, Color(0.94, 0.88, 0.72, 0.78), 2.0)
-		draw_circle(_knob, knob_radius, Color(0.91, 0.84, 0.66, 0.88))
-		draw_arc(_knob, knob_radius, 0.0, TAU, 36, Color(0.30, 0.37, 0.25, 0.95), 2.0)
+		_draw_pixel_pad(_origin, 0.46)
+		_draw_pixel_knob(_knob, 0.88)
+
+
+func _draw_pixel_pad(center: Vector2, alpha: float) -> void:
+	var outer := Rect2(center - Vector2(radius, radius), Vector2(radius * 2.0, radius * 2.0))
+	var inner := outer.grow(-4.0)
+	draw_rect(outer, Color(0.08, 0.13, 0.10, alpha))
+	draw_rect(inner, Color(0.20, 0.28, 0.19, alpha * 0.78))
+	draw_rect(outer, Color(0.88, 0.82, 0.65, alpha), false, 2.0)
+	draw_rect(Rect2(center - Vector2(1.0, radius - 8.0), Vector2(2.0, 7.0)), Color(0.88, 0.82, 0.65, alpha * 0.75))
+	draw_rect(Rect2(center + Vector2(-1.0, radius - 15.0), Vector2(2.0, 7.0)), Color(0.88, 0.82, 0.65, alpha * 0.75))
+	draw_rect(Rect2(center - Vector2(radius - 8.0, 1.0), Vector2(7.0, 2.0)), Color(0.88, 0.82, 0.65, alpha * 0.75))
+	draw_rect(Rect2(center + Vector2(radius - 15.0, -1.0), Vector2(7.0, 2.0)), Color(0.88, 0.82, 0.65, alpha * 0.75))
+
+
+func _draw_pixel_knob(center: Vector2, alpha: float) -> void:
+	var knob_rect := Rect2(center - Vector2(knob_radius, knob_radius), Vector2(knob_radius * 2.0, knob_radius * 2.0))
+	draw_rect(knob_rect, Color(0.82, 0.78, 0.61, alpha))
+	draw_rect(knob_rect.grow(-4.0), Color(0.93, 0.88, 0.72, alpha))
+	draw_rect(knob_rect, Color(0.26, 0.34, 0.23, alpha), false, 2.0)
