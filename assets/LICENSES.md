@@ -9,4 +9,4 @@
   - https://arslaneren-dev.itch.io/free-pixel-art-nature-tileset-16x16
 - Attribution is not required by CC0; attribution is retained here as courtesy.
 
-The imported PNGs in this repository are sourced from the user's supplied Pixemith archives. The original archives and full readme files remain separately stored with the project assets.
+Imported PNGs are sourced from the user's supplied Pixemith archives.
