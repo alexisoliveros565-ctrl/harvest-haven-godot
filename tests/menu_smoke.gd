@@ -23,38 +23,37 @@ func _run() -> void:
 	var menu := MenuScene.instantiate()
 	root.add_child(menu)
 	await process_frame
-	_expect(menu.get_node_or_null("MainMenuCard") != null, "title menu main card exists")
-	_expect(menu.get_node_or_null("GameTitle") != null, "title screen displays Harvest Haven")
-	_expect(menu.get_node_or_null("MainMenuCard/MainButtons/NewWorldButton") != null, "new world button exists")
-	_expect(menu.get_node_or_null("MainMenuCard/MainButtons/ContinueButton") != null, "continue button exists")
-	_expect(menu.get_node_or_null("MainMenuCard/MainButtons/SelectWorldButton") != null, "world selection button exists")
-	_expect(menu.get_node_or_null("CreateWorldPanel") != null, "world creation panel exists")
-	_expect(menu.get_node_or_null("WorldSelectionPanel") != null, "world selection panel exists")
-	_expect(menu.get_node_or_null("SettingsPanel") != null, "settings panel exists")
+	_expect("title menu main card exists", menu.get_node_or_null("MainMenuCard") != null)
+	_expect("title screen displays Harvest Haven", menu.get_node_or_null("GameTitle") != null)
+	_expect("new world button exists", menu.get_node_or_null("MainMenuCard/MainButtons/NewWorldButton") != null)
+	_expect("continue button exists", menu.get_node_or_null("MainMenuCard/MainButtons/ContinueButton") != null)
+	_expect("world selection button exists", menu.get_node_or_null("MainMenuCard/MainButtons/SelectWorldButton") != null)
+	_expect("world creation panel exists", menu.get_node_or_null("CreateWorldPanel") != null)
+	_expect("world selection panel exists", menu.get_node_or_null("WorldSelectionPanel") != null)
+	_expect("settings panel exists", menu.get_node_or_null("SettingsPanel") != null)
 
 	var manager := root.get_node("WorldManager")
 	var world_id: String = manager.call("create_world", "Automated Menu Test", 845120)
-	_expect(not world_id.is_empty(), "world manager creates a named world")
-	_expect(manager.call("select_world", world_id), "world manager selects the created world")
-	_expect(int(manager.current_world_seed) == 845120, "world seed is stored")
-	_expect(str(root.get_node("SaveService").save_path).ends_with("save.json"), "save service routes to selected world")
+	_expect("world manager creates a named world", not world_id.is_empty())
+	_expect("world manager selects the created world", manager.call("select_world", world_id))
+	_expect("world seed is stored", int(manager.current_world_seed) == 845120)
+	_expect("save service routes to selected world", str(root.get_node("SaveService").save_path).ends_with("save.json"))
 	var worlds: Array = manager.call("list_worlds")
 	var found := false
 	for world in worlds:
 		if str(world.get("id", "")) == world_id:
 			found = true
-	_expect(found, "world list returns created world metadata")
+	_expect("world list returns created world metadata", found)
 
 	var settings := root.get_node("SettingsManager")
 	settings.set_master_volume(0.65)
 	settings.set_sfx_volume(0.55)
-	_expect(is_equal_approx(float(settings.master_volume), 0.65), "master volume setting updates")
-	_expect(is_equal_approx(float(settings.sfx_volume), 0.55), "SFX volume setting updates")
+	_expect("master volume setting updates", is_equal_approx(float(settings.master_volume), 0.65))
+	_expect("SFX volume setting updates", is_equal_approx(float(settings.sfx_volume), 0.55))
 
 	menu.queue_free()
 	print("Harvest Haven menu tests: %d passed, %d failed." % [passed, failed])
 	quit(0 if failed == 0 else 1)
-
 
 func _ensure_autoload(node_name: String, script: Script) -> void:
 	if root.get_node_or_null(node_name) != null:
