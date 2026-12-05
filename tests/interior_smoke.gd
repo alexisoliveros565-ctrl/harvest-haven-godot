@@ -23,6 +23,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	create_timer(20.0).timeout.connect(_on_test_watchdog_timeout)
 	_ensure_autoload("EventBus", EventBusScript)
 	_ensure_autoload("GameState", GameStateScript)
 	_ensure_autoload("Inventory", InventoryScript)
@@ -140,3 +141,11 @@ func _expect(label: String, condition: bool) -> void:
 	else:
 		failed += 1
 		push_error("FAIL: " + label)
+
+func _on_test_watchdog_timeout() -> void:
+	if failed == 0:
+		failed = 1
+	push_error("Farmhouse interior test timed out before reaching its completion point.")
+	print("Harvest Haven interior tests: %d passed, %d failed (watchdog)." % [passed, failed])
+	quit(1)
+
