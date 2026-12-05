@@ -33,6 +33,9 @@ jobs:
       - name: Run asset integrity tests
         run: godot --headless --path . --script res://tests/asset_smoke.gd
 
+      - name: Run title menu and world registry tests
+        run: godot --headless --path . --script res://tests/menu_smoke.gd
+
       - name: Run gameplay integration smoke tests
         run: godot --headless --path . --script res://tests/gameplay_smoke.gd
 

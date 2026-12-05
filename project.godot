@@ -5,7 +5,7 @@ config_version=5
 [application]
 config/name="Harvest Haven"
 config/description="A cozy fantasy farming and exploration RPG."
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://scenes/menu.tscn"
 config/features=PackedStringArray("4.0", "GL Compatibility")
 
 [autoload]
@@ -17,6 +17,8 @@ GatheringSystem="*res://scripts/systems/gathering_system.gd"
 EconomySystem="*res://scripts/systems/economy_system.gd"
 SaveService="*res://scripts/core/save_service.gd"
 AudioManager="*res://scripts/audio/audio_manager.gd"
+WorldManager="*res://scripts/core/world_manager.gd"
+SettingsManager="*res://scripts/core/settings_manager.gd"
 
 [display]
 window/size/viewport_width=640
