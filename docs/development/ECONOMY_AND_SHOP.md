@@ -1,10 +1,8 @@
 # Village shop and economy
 
-## Transaction rules
+All shop transactions go through EconomySystem; UI code does not directly alter currency or inventory.
 
-All purchases and sales go through `EconomySystem`. UI code must not edit balances or inventory directly.
-
-### Shop stock
+## Shop stock
 
 | Item | Direction | Unit price |
 |---|---|---:|
@@ -16,15 +14,20 @@ All purchases and sales go through `EconomySystem`. UI code must not edit balanc
 | Wild herb | Sell | 6 coins |
 | Lake fish | Sell | 20 coins |
 
-### Safeguards
+## Interaction
 
-- Transactions accept quantities from 1 to 99.
-- A purchase is rejected before coin deduction if the player cannot afford it or the inventory cannot accept it.
-- A sale is rejected before item removal if the player does not own enough items or the coin cap would be exceeded.
-- Defensive rollback restores currency or inventory if a later operation unexpectedly fails.
-- Unknown items cannot be bought or sold.
+Mabel stands by the Bluebell Village shop. The Shop HUD button opens the shop panel only when the player is within the interaction radius. The panel currently supports buying one turnip seed or selling one turnip, wood, or stone per press. The EconomySystem transaction API supports quantities up to 99.
+
+## Safeguards
+
+- Purchases reject insufficient funds or insufficient inventory capacity before charging.
+- Sales reject missing items or a coin-cap overflow before removing items.
+- Unknown stock and invalid quantities are rejected.
+- Defensive rollback protects a balance or item count if a later operation fails.
 - Failed transactions do not partially change the player's balance or inventory.
 
 ## Automated validation
 
-`tests/economy_smoke.gd` covers successful buying and selling, insufficient funds, unknown stock, invalid quantities, inventory stack and slot limits, selling unavailable items, and currency overflow.
+tests/economy_smoke.gd: **29 passed, 0 failed**.
+tests/shop_ui_smoke.gd: **9 passed, 0 failed**.
+Latest Godot 4.7 workflow passed import, boot, all resource checks, gameplay integration, farming, economy, shop UI and core/save regression suites.
