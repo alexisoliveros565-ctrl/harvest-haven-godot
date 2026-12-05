@@ -3,8 +3,8 @@ extends SceneTree
 ## Integration smoke test: instantiate the actual main scene and verify its
 ## primary gameplay nodes and generated map content exist after _ready.
 
-var passed := 0
-var failed := 0
+var passed: int = 0
+var failed: int = 0
 
 
 func _initialize() -> void:
@@ -15,9 +15,9 @@ func _ensure_autoload(node_name: String, script_path: String) -> void:
 	if root.get_node_or_null(node_name) != null:
 		return
 	var script: Script = load(script_path)
-	var node := script.new()
-	node.name = node_name
-	root.add_child(node)
+	var service_node: Node = script.new() as Node
+	service_node.name = node_name
+	root.add_child(service_node)
 
 
 func _run() -> void:
@@ -31,13 +31,13 @@ func _run() -> void:
 		quit(1)
 		return
 
-	var game := packed.instantiate()
+	var game: Node = packed.instantiate()
 	root.add_child(game)
 	await process_frame
 	await process_frame
 
-	var world := game.get_node_or_null("HarvestFarmWorld")
-	var player := game.get_node_or_null("Player")
+	var world: Node = game.get_node_or_null("HarvestFarmWorld")
+	var player: Node = game.get_node_or_null("Player")
 	_expect(world != null, "farm world instantiated")
 	_expect(player is CharacterBody2D, "player CharacterBody2D instantiated")
 	_expect(game.get_node_or_null("GameHUD") != null, "HUD CanvasLayer instantiated")
@@ -52,12 +52,13 @@ func _run() -> void:
 		_expect(world.find_child("FarmhouseCollision", true, false) != null, "farmhouse collision body exists")
 		_expect(world.find_child("VillageShopCollision", true, false) != null, "shop collision body exists")
 
-	if player != null:
+	if player != null and player is CharacterBody2D:
 		_expect(player.get_node_or_null("AnimatedSprite2D") != null, "player animated sprite exists")
 		_expect(player.get_node_or_null("Camera2D") != null, "player follow camera exists")
-		_expect(player.get_node("AnimatedSprite2D").sprite_frames.get_animation_names().size() == 4, "four directional animations are loaded")
+		var sprite := player.get_node("AnimatedSprite2D") as AnimatedSprite2D
+		_expect(sprite.sprite_frames.get_animation_names().size() == 4, "four directional animations are loaded")
 
-	var joystick := get_root().get_tree().get_first_node_in_group("virtual_joystick")
+	var joystick: Node = root.get_tree().get_first_node_in_group("virtual_joystick")
 	_expect(joystick != null, "virtual joystick registers its input group")
 
 	print("Harvest Haven gameplay smoke: %d passed, %d failed." % [passed, failed])

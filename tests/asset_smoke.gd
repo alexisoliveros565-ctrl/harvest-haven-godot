@@ -1,10 +1,10 @@
 extends SceneTree
 
 ## The editor can exit successfully even when an individual PNG fails import.
-## Decode raw PNG files here so CRC/corrupt textures make the CI job fail.
+## Decode raw PNG data directly; this validates CRC without resource-loader warnings.
 
-var passed := 0
-var failed := 0
+var passed: int = 0
+var failed: int = 0
 
 const PNG_CASES := [
 	{"path": "res://assets/tilesets/nature_tileset.png", "width": 128, "height": 80},
@@ -24,8 +24,9 @@ func _initialize() -> void:
 
 func _run() -> void:
 	for entry in PNG_CASES:
+		var bytes: PackedByteArray = FileAccess.get_file_as_bytes(entry["path"])
 		var image := Image.new()
-		var result := image.load(entry["path"])
+		var result: Error = image.load_png_from_buffer(bytes)
 		_expect(result == OK, "PNG decodes: " + entry["path"])
 		if result == OK:
 			_expect(
