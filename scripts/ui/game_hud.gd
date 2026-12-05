@@ -3,6 +3,8 @@ extends CanvasLayer
 ## Landscape HUD with a compact status card, item hotbar and tactile pixel-style buttons.
 
 const ITEM_ICON_SCRIPT: Script = preload("res://scripts/ui/pixel_item_icon.gd")
+const WOOD_THEME: Theme = preload("res://pixemith_ui/pixemith_wood_theme.tres")
+const PARCHMENT_THEME: Theme = preload("res://pixemith_ui/pixemith_parchment_theme.tres")
 
 const SHOP_CENTER := Vector2(41 * 16 + 8, 10 * 16 + 8)
 const SHOP_INTERACTION_RADIUS: float = 80.0
@@ -34,6 +36,7 @@ func _ready() -> void:
 	root.name = "HUDRoot"
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.theme = PARCHMENT_THEME
 	add_child(root)
 
 	_build_status_card(root)
@@ -212,7 +215,7 @@ func _build_inventory_panel(root: Control) -> void:
 	inventory_panel.position = Vector2(190.0, 58.0)
 	inventory_panel.size = Vector2(260.0, 238.0)
 	inventory_panel.visible = false
-	inventory_panel.add_theme_stylebox_override("panel", _panel_style(PANEL_DARK, PANEL_BORDER))
+	inventory_panel.theme = PARCHMENT_THEME
 	root.add_child(inventory_panel)
 
 	var layout := VBoxContainer.new()
@@ -266,12 +269,7 @@ func _build_inventory_panel(root: Control) -> void:
 		slot.name = "BagSlot_" + (item_id if not item_id.is_empty() else "%02d" % slot_index)
 		slot.custom_minimum_size = Vector2(36.0, 39.0)
 		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var slot_style := StyleBoxFlat.new()
-		slot_style.bg_color = Color(0.13, 0.19, 0.14, 1.0)
-		slot_style.border_color = Color(0.42, 0.49, 0.38, 0.88)
-		slot_style.set_border_width_all(1)
-		slot_style.set_corner_radius_all(1)
-		slot.add_theme_stylebox_override("panel", slot_style)
+		slot.theme = PARCHMENT_THEME
 		grid.add_child(slot)
 		_inventory_slots.append(slot)
 		_inventory_slot_ids.append(item_id)
@@ -393,7 +391,7 @@ func _build_shop_panel(root: Control) -> void:
 	shop_panel.position = Vector2(390.0, 66.0)
 	shop_panel.size = Vector2(236.0, 218.0)
 	shop_panel.visible = false
-	shop_panel.add_theme_stylebox_override("panel", _panel_style(PANEL_DARK, PANEL_BORDER))
+	shop_panel.theme = PARCHMENT_THEME
 	root.add_child(shop_panel)
 
 	var layout := VBoxContainer.new()
@@ -466,35 +464,12 @@ func _make_button(
 	return button
 
 
-func _apply_button_style(button: Button, fill: Color, border: Color, hover_fill: Color) -> void:
-	var normal := StyleBoxFlat.new()
-	normal.bg_color = fill
-	normal.border_color = border
-	normal.set_border_width_all(2)
-	normal.set_corner_radius_all(2)
-	normal.content_margin_left = 5.0
-	normal.content_margin_right = 5.0
-	normal.content_margin_top = 3.0
-	normal.content_margin_bottom = 3.0
-	button.add_theme_stylebox_override("normal", normal)
-
-	var hover := normal.duplicate() as StyleBoxFlat
-	hover.bg_color = hover_fill
-	button.add_theme_stylebox_override("hover", hover)
-
-	var pressed := normal.duplicate() as StyleBoxFlat
-	pressed.bg_color = Color(0.11, 0.20, 0.13, 1.0)
-	pressed.border_color = TEXT_GOLD
-	button.add_theme_stylebox_override("pressed", pressed)
-
-	var disabled := normal.duplicate() as StyleBoxFlat
-	disabled.bg_color = Color(0.14, 0.18, 0.14, 0.88)
-	disabled.border_color = Color(0.39, 0.43, 0.34, 0.85)
-	button.add_theme_stylebox_override("disabled", disabled)
-	button.add_theme_color_override("font_color", TEXT_MAIN)
-	button.add_theme_color_override("font_hover_color", Color(1.0, 0.96, 0.80))
-	button.add_theme_color_override("font_pressed_color", TEXT_GOLD)
-
+func _apply_button_style(button: Button, _fill: Color, _border: Color, _hover_fill: Color) -> void:
+	button.theme = WOOD_THEME
+	button.add_theme_color_override("font_color", Color("#f1e2bf"))
+	button.add_theme_color_override("font_hover_color", Color("#fff2d5"))
+	button.add_theme_color_override("font_pressed_color", Color("#e5c58e"))
+	button.add_theme_color_override("font_disabled_color", Color("#a89a7d"))
 
 func _panel_style(fill: Color, border: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()

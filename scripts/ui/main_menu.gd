@@ -4,6 +4,8 @@ extends Control
 ## remains crisp at the game's 640x360 pixel-art viewport.
 
 const GAME_SCENE: PackedScene = preload("res://scenes/main.tscn")
+const WOOD_THEME: Theme = preload("res://pixemith_ui/pixemith_wood_theme.tres")
+const PARCHMENT_THEME: Theme = preload("res://pixemith_ui/pixemith_parchment_theme.tres")
 
 const INK := Color("#3d3028")
 const BARK := Color("#574033")
@@ -31,6 +33,7 @@ var _sfx_slider: HSlider
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	theme = PARCHMENT_THEME
 	_build_screen()
 	_refresh_world_state()
 	queue_redraw()
@@ -232,7 +235,7 @@ func _make_card(node_name: String, position_value: Vector2, size_value: Vector2)
 	panel.name = node_name
 	panel.position = position_value
 	panel.size = size_value
-	panel.add_theme_stylebox_override("panel", _panel_style(Color(0.91, 0.85, 0.72, 0.96), EDGE))
+	panel.theme = PARCHMENT_THEME
 	return panel
 
 
@@ -263,11 +266,7 @@ func _make_button(
 	button.custom_minimum_size = Vector2(0, 30 if primary else 27)
 	button.focus_mode = Control.FOCUS_NONE
 	button.add_theme_font_size_override("font_size", 10)
-	var fill := Color("#738451") if primary else Color("#a58a60")
-	var hover := Color("#87965a") if primary else Color("#b99a6a")
-	button.add_theme_stylebox_override("normal", _button_style(fill, BARK))
-	button.add_theme_stylebox_override("hover", _button_style(hover, Color("#453329")))
-	button.add_theme_stylebox_override("pressed", _button_style(MOSS_DARK, PAPER_LIGHT))
+	button.theme = WOOD_THEME
 	button.add_theme_color_override("font_color", PAPER_LIGHT)
 	button.add_theme_color_override("font_hover_color", Color.WHITE)
 	button.add_theme_color_override("font_pressed_color", PAPER_LIGHT)

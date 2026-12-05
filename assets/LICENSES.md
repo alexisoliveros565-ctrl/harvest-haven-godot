@@ -17,3 +17,10 @@ Imported PNGs are sourced from the user's supplied Pixemith archives.
 - Imported into Harvest Haven: torch and campfire 16×16 sprite sheets and Godot 4 SpriteFrames resources.
 - Attribution is optional under CC0; creator credit is retained here as courtesy.
 
+
+## Pixemith — Free Pixel UI Pack
+- Author: Arslan Eren (Pixemith)
+- License: CC0 1.0 Universal
+- Source: https://arslaneren-dev.itch.io/free-pixel-ui-pack
+- Imported subset: Godot 4 wood and parchment Theme resources, referenced PNG textures, and the regular bitmap font.
+- Full source license is included in pixemith_ui/LICENSE.txt.
