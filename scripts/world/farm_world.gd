@@ -171,6 +171,8 @@ func _add_oak_tree(world_position: Vector2) -> void:
 	sprite.name = "Leaves"
 	sprite.sprite_frames = _make_frames(OAK_SHEET, Vector2i(32, 40), "sway", 4.2)
 	sprite.animation = "sway"
+	sprite.frame = rng.randi_range(0, sprite.sprite_frames.get_frame_count("sway") - 1)
+	sprite.speed_scale = rng.randf_range(0.84, 1.12)
 	sprite.position = Vector2(0, -9)
 	tree_root.add_child(sprite)
 	props.add_child(tree_root)
@@ -198,10 +200,19 @@ func _on_resource_node_changed(cell: Vector2i, active: bool) -> void:
 
 
 func _build_grass() -> void:
-	for cell in [Vector2(6, 17), Vector2(17, 22), Vector2(21, 14), Vector2(25, 29), Vector2(45, 17), Vector2(50, 22)]:
+	var grass_cells: Array[Vector2] = [
+		Vector2(6, 17), Vector2(17, 22), Vector2(21, 14), Vector2(25, 29),
+		Vector2(45, 17), Vector2(50, 22), Vector2(2, 9), Vector2(10, 8),
+		Vector2(16, 10), Vector2(23, 11), Vector2(27, 21), Vector2(37, 23),
+		Vector2(44, 25), Vector2(49, 18), Vector2(54, 26), Vector2(7, 32),
+		Vector2(13, 32), Vector2(29, 31), Vector2(41, 29), Vector2(5, 15)
+	]
+	for cell in grass_cells:
 		var sprite := AnimatedSprite2D.new()
 		sprite.sprite_frames = _make_frames(GRASS_SHEET, Vector2i(16, 16), "sway", 4.8)
 		sprite.animation = "sway"
+		sprite.frame = rng.randi_range(0, sprite.sprite_frames.get_frame_count("sway") - 1)
+		sprite.speed_scale = rng.randf_range(0.82, 1.14)
 		sprite.position = (cell + Vector2(0.5, 0.5)) * TILE_SIZE
 		sprite.z_index = int(sprite.position.y)
 		props.add_child(sprite)

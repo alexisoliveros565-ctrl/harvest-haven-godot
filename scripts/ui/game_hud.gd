@@ -2,6 +2,8 @@ extends CanvasLayer
 
 ## Landscape HUD with a compact status card, item hotbar and tactile pixel-style buttons.
 
+const ITEM_ICON_SCRIPT: Script = preload("res://scripts/ui/pixel_item_icon.gd")
+
 const SHOP_CENTER := Vector2(41 * 16 + 8, 10 * 16 + 8)
 const SHOP_INTERACTION_RADIUS: float = 80.0
 const PANEL_DARK := Color(0.09, 0.15, 0.11, 0.96)
@@ -17,6 +19,11 @@ var message_label: Label
 var energy_bar: ProgressBar
 var shop_panel: PanelContainer
 var shop_button: Button
+var bag_button: Button
+var inventory_panel: PanelContainer
+var inventory_summary_label: Label
+var _inventory_slots: Array[PanelContainer] = []
+var _inventory_slot_ids: Array[String] = []
 var _hotbar_counts: Dictionary = {}
 var _message_tween: Tween
 
@@ -31,6 +38,7 @@ func _ready() -> void:
 	_build_status_card(root)
 	_build_location_tag(root)
 	_build_hotbar(root)
+	_build_inventory_panel(root)
 	_build_message_toast(root)
 
 	var action_button := _make_button("ACTION", Vector2(-120, -64), Vector2(-16, -8), root, true)
@@ -112,8 +120,8 @@ func _build_location_tag(root: Control) -> void:
 func _build_hotbar(root: Control) -> void:
 	var hotbar := PanelContainer.new()
 	hotbar.name = "Hotbar"
-	hotbar.position = Vector2(190.0, 306.0)
-	hotbar.size = Vector2(218.0, 44.0)
+	hotbar.position = Vector2(176.0, 306.0)
+	hotbar.size = Vector2(240.0, 44.0)
 	hotbar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hotbar.add_theme_stylebox_override("panel", _panel_style(PANEL_DARK, PANEL_BORDER))
 	root.add_child(hotbar)
@@ -123,16 +131,17 @@ func _build_hotbar(root: Control) -> void:
 	hotbar.add_child(row)
 
 	var items: Array[Dictionary] = [
-		{"id": "turnip_seed", "title": "SEED", "color": Color(0.79, 0.87, 0.48)},
-		{"id": "turnip", "title": "TURNIP", "color": Color(0.94, 0.78, 0.53)},
-		{"id": "wood", "title": "WOOD", "color": Color(0.77, 0.58, 0.37)},
-		{"id": "stone", "title": "STONE", "color": Color(0.67, 0.75, 0.76)}
+		{"id": "turnip_seed", "title": "SEED"},
+		{"id": "turnip", "title": "TURNIP"},
+		{"id": "wood", "title": "WOOD"},
+		{"id": "stone", "title": "STONE"}
 	]
 	for item in items:
+		var item_id: String = str(item["id"])
 		var slot := PanelContainer.new()
-		slot.name = "Slot_" + str(item["id"])
-		slot.custom_minimum_size = Vector2(49.0, 37.0)
-		slot.size = Vector2(49.0, 37.0)
+		slot.name = "Slot_" + item_id
+		slot.custom_minimum_size = Vector2(52.0, 37.0)
+		slot.size = Vector2(52.0, 37.0)
 		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var slot_style := StyleBoxFlat.new()
 		slot_style.bg_color = Color(0.13, 0.19, 0.14, 1.0)
@@ -146,21 +155,161 @@ func _build_hotbar(root: Control) -> void:
 		column.add_theme_constant_override("separation", 0)
 		slot.add_child(column)
 
-		var item_title := Label.new()
-		item_title.text = str(item["title"])
-		item_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		item_title.add_theme_font_size_override("font_size", 8)
-		item_title.add_theme_color_override("font_color", item["color"])
-		column.add_child(item_title)
+		var icon := Control.new()
+		icon.name = "Icon"
+		icon.set_script(ITEM_ICON_SCRIPT)
+		icon.set("item_id", item_id)
+		icon.custom_minimum_size = Vector2(22.0, 20.0)
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		column.add_child(icon)
+
+		var count_label := Label.new()
+		count_label.name = "Count"
+		count_label.text = str(item["title"]) + " 00"
+		count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		count_label.add_theme_font_size_override("font_size", 7)
+		count_label.add_theme_color_override("font_color", TEXT_MAIN)
+		column.add_child(count_label)
+		_hotbar_counts[item_id] = count_label
+
+
+func _build_inventory_panel(root: Control) -> void:
+	bag_button = Button.new()
+	bag_button.name = "BagButton"
+	bag_button.text = "BAG"
+	bag_button.tooltip_text = "Open your inventory"
+	bag_button.anchor_left = 1.0
+	bag_button.anchor_right = 1.0
+	bag_button.offset_left = -76.0
+	bag_button.offset_top = 10.0
+	bag_button.offset_right = -12.0
+	bag_button.offset_bottom = 42.0
+	bag_button.custom_minimum_size = Vector2(64.0, 32.0)
+	bag_button.focus_mode = Control.FOCUS_NONE
+	bag_button.add_theme_font_size_override("font_size", 10)
+	_apply_button_style(bag_button, Color(0.20, 0.31, 0.22), PANEL_BORDER, Color(0.29, 0.41, 0.27))
+	bag_button.pressed.connect(_on_bag_pressed)
+	root.add_child(bag_button)
+
+	inventory_panel = PanelContainer.new()
+	inventory_panel.name = "InventoryPanel"
+	inventory_panel.position = Vector2(190.0, 58.0)
+	inventory_panel.size = Vector2(260.0, 238.0)
+	inventory_panel.visible = false
+	inventory_panel.add_theme_stylebox_override("panel", _panel_style(PANEL_DARK, PANEL_BORDER))
+	root.add_child(inventory_panel)
+
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 3)
+	inventory_panel.add_child(layout)
+
+	var title_row := HBoxContainer.new()
+	title_row.add_theme_constant_override("separation", 4)
+	layout.add_child(title_row)
+
+	var title := Label.new()
+	title.text = "TRAVELER'S BAG"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_color_override("font_color", TEXT_GOLD)
+	title.add_theme_font_size_override("font_size", 12)
+	title_row.add_child(title)
+
+	var close := Button.new()
+	close.name = "BagClose"
+	close.text = "X"
+	close.custom_minimum_size = Vector2(24.0, 20.0)
+	close.focus_mode = Control.FOCUS_NONE
+	close.add_theme_font_size_override("font_size", 9)
+	_apply_button_style(close, Color(0.20, 0.31, 0.22), PANEL_BORDER, Color(0.29, 0.41, 0.27))
+	close.pressed.connect(func() -> void:
+		_play_sound("ui")
+		inventory_panel.hide()
+	)
+	title_row.add_child(close)
+
+	inventory_summary_label = Label.new()
+	inventory_summary_label.name = "BagSummary"
+	inventory_summary_label.text = "0 / 24 slots used"
+	inventory_summary_label.add_theme_color_override("font_color", TEXT_MUTED)
+	inventory_summary_label.add_theme_font_size_override("font_size", 8)
+	layout.add_child(inventory_summary_label)
+
+	var grid := GridContainer.new()
+	grid.name = "BagGrid"
+	grid.columns = 6
+	grid.add_theme_constant_override("h_separation", 3)
+	grid.add_theme_constant_override("v_separation", 3)
+	layout.add_child(grid)
+
+	var inventory := get_node_or_null("/root/Inventory")
+	var item_ids: Array = inventory.ITEM_IDS if inventory != null else []
+	for slot_index in range(24):
+		var item_id: String = str(item_ids[slot_index]) if slot_index < item_ids.size() else ""
+		var slot := PanelContainer.new()
+		slot.name = "BagSlot_" + (item_id if not item_id.is_empty() else "%02d" % slot_index)
+		slot.custom_minimum_size = Vector2(36.0, 39.0)
+		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var slot_style := StyleBoxFlat.new()
+		slot_style.bg_color = Color(0.13, 0.19, 0.14, 1.0)
+		slot_style.border_color = Color(0.42, 0.49, 0.38, 0.88)
+		slot_style.set_border_width_all(1)
+		slot_style.set_corner_radius_all(1)
+		slot.add_theme_stylebox_override("panel", slot_style)
+		grid.add_child(slot)
+		_inventory_slots.append(slot)
+		_inventory_slot_ids.append(item_id)
+
+		var column := VBoxContainer.new()
+		column.add_theme_constant_override("separation", 0)
+		slot.add_child(column)
+
+		if not item_id.is_empty():
+			var icon_holder := CenterContainer.new()
+			icon_holder.custom_minimum_size = Vector2(28.0, 22.0)
+			column.add_child(icon_holder)
+			var icon := Control.new()
+			icon.name = "Icon"
+			icon.set_script(ITEM_ICON_SCRIPT)
+			icon.set("item_id", item_id)
+			icon.custom_minimum_size = Vector2(20.0, 20.0)
+			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			icon_holder.add_child(icon)
+
+		var item_label := Label.new()
+		item_label.name = "ItemName"
+		item_label.text = _short_item_name(item_id)
+		item_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		item_label.add_theme_font_size_override("font_size", 6)
+		item_label.add_theme_color_override("font_color", TEXT_MUTED)
+		column.add_child(item_label)
 
 		var count_label := Label.new()
 		count_label.name = "Count"
 		count_label.text = "00"
 		count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		count_label.add_theme_font_size_override("font_size", 12)
+		count_label.add_theme_font_size_override("font_size", 8)
 		count_label.add_theme_color_override("font_color", TEXT_MAIN)
 		column.add_child(count_label)
-		_hotbar_counts[str(item["id"])] = count_label
+
+
+func _short_item_name(item_id: String) -> String:
+	match item_id:
+		"turnip_seed":
+			return "SEED"
+		"turnip":
+			return "TURNIP"
+		"wood":
+			return "WOOD"
+		"stone":
+			return "STONE"
+		"blueberry":
+			return "BERRY"
+		"wild_herb":
+			return "HERB"
+		"lake_fish":
+			return "FISH"
+		_:
+			return ""
 
 
 func _build_message_toast(root: Control) -> void:
@@ -354,8 +503,24 @@ func _on_shop_pressed() -> void:
 	if player.global_position.distance_to(SHOP_CENTER) > SHOP_INTERACTION_RADIUS:
 		_on_action_result("Walk up to Mabel's shop in Bluebell Village.")
 		return
+	if inventory_panel != null:
+		inventory_panel.hide()
 	shop_panel.visible = true
 	_on_action_result("Mabel: Welcome! Take a look at my goods.")
+
+
+
+func _on_bag_pressed() -> void:
+	_play_sound("ui")
+	if inventory_panel == null:
+		return
+	if inventory_panel.visible:
+		inventory_panel.hide()
+	else:
+		if shop_panel != null:
+			shop_panel.hide()
+		inventory_panel.show()
+		_refresh()
 
 
 func _run_transaction(is_buy: bool, item_id: String) -> void:
@@ -421,7 +586,23 @@ func _refresh() -> void:
 
 	for item_id in _hotbar_counts:
 		var count_label: Label = _hotbar_counts[item_id]
-		count_label.text = "%02d" % inventory.get_count(item_id)
+		count_label.text = "%s %02d" % [_short_item_name(item_id), inventory.get_count(item_id)]
+	_refresh_inventory_grid(inventory)
+
+
+
+func _refresh_inventory_grid(inventory: Node) -> void:
+	if inventory_summary_label != null:
+		var saved: Dictionary = inventory.call("export_save_data")
+		var items: Dictionary = saved.get("items", {})
+		inventory_summary_label.text = "%d / 24 slots used" % items.size()
+	for slot_index in range(_inventory_slots.size()):
+		var item_id: String = _inventory_slot_ids[slot_index]
+		var count_label := _inventory_slots[slot_index].get_node("Count") as Label
+		if item_id.is_empty():
+			count_label.text = ""
+		else:
+			count_label.text = "%02d" % inventory.get_count(item_id)
 
 
 func _play_sound(effect_name: String) -> void:
