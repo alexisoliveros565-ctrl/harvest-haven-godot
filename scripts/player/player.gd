@@ -6,11 +6,11 @@ extends CharacterBody2D
 @export var move_speed: float = 92.0
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
-var facing: String = "down"
+var facing: String = "walk_down"
 
 
 func _ready() -> void:
-	animated_sprite.play("walk_down")
+	animated_sprite.play(facing)
 	animated_sprite.stop()
 	animated_sprite.frame = 0
 
@@ -40,4 +40,5 @@ func _physics_process(_delta: float) -> void:
 		animated_sprite.stop()
 		animated_sprite.frame = 0
 
+	z_index = int(global_position.y)
 	move_and_slide()

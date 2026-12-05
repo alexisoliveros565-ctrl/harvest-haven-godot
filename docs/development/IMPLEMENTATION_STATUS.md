@@ -1,42 +1,40 @@
 # Implementation status
 
-## Approved direction
+## Task 1 — Godot foundation
 
-Full rewrite of Harvest Haven as a native Godot 4 GDScript Android game.
+- [x] New private repository and Godot 4 project
+- [x] Headless editor import check passed in CI (Godot 4.7)
+- [x] Main scene headless smoke boot passed in CI
+- [ ] Android device import and launch
 
-## Execution method
+**Status:** Headless import and scene boot passed. Device validation pending.
 
-Native implementation in the private repository with explicitly labeled self-review. A genuinely independent reviewer is not currently available.
+## Task 2 — Core services and tests
 
-## Task 1 — Foundation
+- [x] Event bus and guarded currency/day/energy state
+- [x] Versioned JSON save/load with backup recovery
+- [x] Core test runner: 30 passed, 0 failed in Godot 4.7
+- [ ] Android device review
 
-- [x] Create clean private repository
-- [x] Add Godot project configuration
-- [x] Add minimal boot scene and script
-- [x] Add ignore rules and project README
-- [x] Import project successfully in Godot 4.7 headless editor
-- [x] Boot the main scene in Godot 4.7 headless runtime smoke test
-- [ ] Review on Android device
+**Status:** Headless tests passed. Device validation pending.
 
-**Status:** Godot 4.7 headless import and main-scene boot both passed in CI. Android device validation remains pending.
+## Task 3 — First farm world slice
 
-## Task 2 — Core services and test foundation
+- [x] Import CC0 nature/village tile atlases and source sprites
+- [x] Add player controller, animated four-direction sprite and follow camera
+- [x] Add floating touch joystick and live HUD
+- [x] Build a first farm area with paths, farm plots, pond collision, trees, buildings and world bounds
+- [x] Add raw PNG integrity checks and gameplay integration smoke tests to CI
+- [ ] Verify the corrected texture imports and expanded test suite in Godot CI
+- [ ] Android touch, performance and readability review
 
-- [x] Add global event bus
-- [x] Add guarded currency, day, and energy state
-- [x] Add versioned JSON save/load with temporary write and backup recovery
-- [x] Add dependency-free core test runner and service documentation
-- [x] Execute core regression tests in Godot 4.7 headless runtime — **30 passed, 0 failed**
-- [x] Verify corrupted primary save recovers from the previous valid backup
-- [ ] Review runtime behavior in the Godot Android editor/device
+**Status:** Source committed. The farm slice is not marked verified until the new asset and gameplay smoke tests pass.
 
-**Status:** Source committed and test suite passed in Godot 4.7 CI. Device validation remains pending.
+## Constraints
 
-## Constraints and quality notes
-
-- Legacy project is reference-only and remains untouched.
-- CC0 art packs have been retrieved and integrity-checked, but are not yet integrated into the Godot project.
-- Inventory, world, farming, NPC, and audio state are not yet part of the save schema.
-- No APK has been built or tested.
-- CI headless validation does not substitute for Android device QA.
-- Static self-review is not an independent review.
+- Full rewrite; legacy project remains reference-only.
+- Pixemith assets are CC0 1.0; courtesy credit is documented in assets/LICENSES.md.
+- Farming interaction, inventory, NPC dialogue, zone transitions, quests and audio are not implemented yet.
+- No APK has been built or Android device tested.
+- CI headless validation does not replace on-device QA.
+- Self-review only; no independent reviewer is available.

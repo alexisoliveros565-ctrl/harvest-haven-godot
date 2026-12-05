@@ -44,13 +44,11 @@ func _build_ground() -> void:
 
 
 func _build_path_and_farm() -> void:
-	# Main east-west road toward the village.
 	for x in range(WORLD_WIDTH):
 		ground.set_cell(Vector2i(x, 19), 0, Vector2i(5, 0))
 		if x % 2 == 0:
 			ground.set_cell(Vector2i(x, 18), 0, Vector2i(5, 0))
 
-	# Farm lane and the lane that reaches the village shop.
 	for y in range(13, 20):
 		ground.set_cell(Vector2i(12, y), 0, Vector2i(5, 0))
 	for y in range(12, 20):
@@ -58,14 +56,12 @@ func _build_path_and_farm() -> void:
 	for x in range(39, 46):
 		ground.set_cell(Vector2i(x, 12), 0, Vector2i(5, 0))
 
-	# Clearly bounded first crop field; crop logic will own these cells later.
 	for y in range(23, 28):
 		for x in range(8, 15):
 			farm_tiles.set_cell(Vector2i(x, y), 0, Vector2i(6, 1))
 
 
 func _build_pond() -> void:
-	# A small lake gives the farm a strong landmark. Water is non-walkable.
 	for y in range(7, 12):
 		for x in range(29, 36):
 			var edge := x == 29 or x == 35 or y == 7 or y == 11
@@ -74,10 +70,10 @@ func _build_pond() -> void:
 
 	var water_body := StaticBody2D.new()
 	water_body.name = "PondCollision"
-	water_body.position = Vector2(32.5 * TILE_SIZE, 9.5 * TILE_SIZE)
+	water_body.position = Vector2(32 * TILE_SIZE + 8, 9 * TILE_SIZE + 8)
 	var water_shape := CollisionShape2D.new()
 	var water_rect := RectangleShape2D.new()
-	water_rect.size = Vector2(6 * TILE_SIZE, 4 * TILE_SIZE)
+	water_rect.size = Vector2(5 * TILE_SIZE, 3 * TILE_SIZE)
 	water_shape.shape = water_rect
 	water_body.add_child(water_shape)
 	add_child(water_body)
@@ -124,10 +120,9 @@ func _add_oak_tree(world_position: Vector2) -> void:
 	sprite.name = "OakTree"
 	sprite.sprite_frames = _make_frames(OAK_SHEET, Vector2i(32, 40), "sway", 4.2)
 	sprite.animation = "sway"
-	sprite.position = Vector2(0, -9)
+	sprite.position = world_position + Vector2(0, -9)
 	sprite.z_index = int(world_position.y)
 	props.add_child(sprite)
-	sprite.global_position = world_position
 	sprite.play()
 
 	var body := StaticBody2D.new()
