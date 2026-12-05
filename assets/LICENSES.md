@@ -10,3 +10,10 @@
 - Attribution is not required by CC0; attribution is retained here as courtesy.
 
 Imported PNGs are sourced from the user's supplied Pixemith archives.
+## Pixemith — free animated pixel art props 16×16
+- Author: Arslan Eren (Pixemith)
+- License: CC0 1.0 Universal
+- Source: https://arslaneren-dev.itch.io/free-animated-pixel-art-props-16x16
+- Imported into Harvest Haven: torch and campfire 16×16 sprite sheets and Godot 4 SpriteFrames resources.
+- Attribution is optional under CC0; creator credit is retained here as courtesy.
+

@@ -14,6 +14,9 @@ const SHOP_TEXTURE: Texture2D = preload("res://assets/buildings/shop.png")
 const OAK_SHEET: Texture2D = preload("res://assets/props/oak_tree_sheet.png")
 const GRASS_SHEET: Texture2D = preload("res://assets/props/tall_grass_sheet.png")
 const MAGE_FRAMES: SpriteFrames = preload("res://assets/characters/mage_frames.tres")
+const TORCH_FRAMES: SpriteFrames = preload("res://assets/props/torch_frames.tres")
+const CAMPFIRE_FRAMES: SpriteFrames = preload("res://assets/props/campfire_frames.tres")
+const EMBER_SCRIPT: Script = preload("res://scripts/world/pixel_ember_effect.gd")
 
 @onready var ground: TileMapLayer = $Ground
 @onready var farm_tiles: TileMapLayer = $FarmPlots
@@ -33,6 +36,7 @@ func _ready() -> void:
 	_build_mabel()
 	_build_trees()
 	_build_grass()
+	_build_light_props()
 	_build_boundaries()
 
 	var gathering := get_node_or_null("/root/GatheringSystem")
@@ -231,6 +235,48 @@ func _make_frames(sheet: Texture2D, frame_size: Vector2i, animation_name: String
 		atlas.region = Rect2(frame_index * frame_size.x, 0, frame_size.x, frame_size.y)
 		result.add_frame(animation_name, atlas)
 	return result
+
+
+
+func _build_light_props() -> void:
+	# Warm wayfinding lights lead from the farm path toward Bluebell Village.
+	_add_animated_light("Torch_FarmGateLeft", TORCH_FRAMES, "torch", Vector2(10.5, 20.5), Color(1.0, 0.64, 0.30))
+	_add_animated_light("Torch_FarmGateRight", TORCH_FRAMES, "torch", Vector2(14.5, 20.5), Color(1.0, 0.64, 0.30))
+	_add_animated_light("Torch_VillageWest", TORCH_FRAMES, "torch", Vector2(38.5, 13.5), Color(1.0, 0.68, 0.34))
+	_add_animated_light("Torch_VillageEast", TORCH_FRAMES, "torch", Vector2(46.5, 13.5), Color(1.0, 0.68, 0.34))
+	_add_animated_light("Campfire_Clearing", CAMPFIRE_FRAMES, "campfire", Vector2(22.5, 22.5), Color(1.0, 0.49, 0.22))
+
+
+func _add_animated_light(
+	prop_name: String,
+	frames: SpriteFrames,
+	animation_name: String,
+	cell: Vector2,
+	glow_color: Color
+) -> void:
+	var prop := Node2D.new()
+	prop.name = prop_name
+	prop.position = (cell + Vector2(0.5, 0.5)) * TILE_SIZE
+	prop.z_index = int(prop.position.y)
+
+	var embers := Node2D.new()
+	embers.name = "PixelEmbers"
+	embers.set_script(EMBER_SCRIPT)
+	embers.set("glow_color", glow_color)
+	embers.z_index = -1
+	prop.add_child(embers)
+
+	var sprite := AnimatedSprite2D.new()
+	sprite.name = "AnimatedSprite2D"
+	sprite.sprite_frames = frames
+	sprite.animation = animation_name
+	sprite.frame = rng.randi_range(0, sprite.sprite_frames.get_frame_count(animation_name) - 1)
+	sprite.speed_scale = rng.randf_range(0.88, 1.12)
+	sprite.z_index = 1
+	prop.add_child(sprite)
+
+	props.add_child(prop)
+	sprite.play()
 
 
 func _build_boundaries() -> void:

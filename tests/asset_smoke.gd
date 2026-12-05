@@ -13,6 +13,8 @@ const PNG_CASES := [
 	{"path": "res://assets/characters/mage_sheet.png", "width": 64, "height": 96},
 	{"path": "res://assets/props/oak_tree_sheet.png", "width": 128, "height": 40},
 	{"path": "res://assets/props/tall_grass_sheet.png", "width": 64, "height": 16},
+	{"path": "res://assets/props/torch_sheet.png", "width": 96, "height": 16},
+	{"path": "res://assets/props/campfire_sheet.png", "width": 96, "height": 16},
 	{"path": "res://assets/buildings/house_red.png", "width": 48, "height": 48},
 	{"path": "res://assets/buildings/shop.png", "width": 48, "height": 48}
 ]
@@ -36,6 +38,14 @@ func _run() -> void:
 
 	_expect(load("res://assets/characters/farmer_frames.tres") is SpriteFrames, "farmer SpriteFrames resource loads")
 	_expect(load("res://assets/characters/mage_frames.tres") is SpriteFrames, "mage SpriteFrames resource loads")
+	var torch_frames := load("res://assets/props/torch_frames.tres") as SpriteFrames
+	var campfire_frames := load("res://assets/props/campfire_frames.tres") as SpriteFrames
+	_expect(torch_frames != null, "CC0 torch SpriteFrames resource loads")
+	_expect(campfire_frames != null, "CC0 campfire SpriteFrames resource loads")
+	if torch_frames != null:
+		_expect(torch_frames.has_animation("torch") and torch_frames.get_frame_count("torch") == 6, "torch has six animation frames")
+	if campfire_frames != null:
+		_expect(campfire_frames.has_animation("campfire") and campfire_frames.get_frame_count("campfire") == 6, "campfire has six animation frames")
 	_expect(load("res://assets/tilesets/nature_tileset.tres") is TileSet, "nature TileSet resource loads")
 	_expect(load("res://assets/tilesets/village_tileset.tres") is TileSet, "village TileSet resource loads")
 

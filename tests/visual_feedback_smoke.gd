@@ -26,6 +26,17 @@ func _run() -> void:
 	var world := game.get_node_or_null("HarvestFarmWorld")
 	_expect(world != null, "farm world exists")
 	if world != null:
+		var props := world.get_node_or_null("Props")
+		_expect(props != null, "world prop layer exists")
+		if props != null:
+			var torch := props.get_node_or_null("Torch_FarmGateLeft/AnimatedSprite2D") as AnimatedSprite2D
+			var campfire := props.get_node_or_null("Campfire_Clearing/AnimatedSprite2D") as AnimatedSprite2D
+			_expect(torch != null, "animated CC0 farm-gate torch is placed")
+			_expect(campfire != null, "animated CC0 clearing campfire is placed")
+			if torch != null:
+				_expect(torch.sprite_frames.has_animation("torch"), "torch animation is assigned")
+			if campfire != null:
+				_expect(campfire.sprite_frames.has_animation("campfire"), "campfire animation is assigned")
 		var ambience := world.get_node_or_null("WorldAmbience")
 		_expect(ambience != null, "world ambience node exists")
 		if ambience != null:
