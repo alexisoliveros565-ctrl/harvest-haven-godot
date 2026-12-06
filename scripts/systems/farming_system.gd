@@ -116,9 +116,9 @@ func interact_at_cell(cell: Vector2i) -> bool:
 				return false
 			_plots.erase(key)
 			plot_removed.emit(cell)
-			var state := get_node_or_null("/root/GameState")
-			if state != null and state.has_method("record_turnip_harvested"):
-				state.call("record_turnip_harvested", 1)
+			var game_state := get_node_or_null("/root/GameState")
+			if game_state != null and game_state.has_method("record_turnip_harvested"):
+				game_state.call("record_turnip_harvested", 1)
 			action_result.emit("Turnip harvested. Nice work!")
 			return true
 
