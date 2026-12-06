@@ -46,7 +46,7 @@ func _run() -> void:
 		"title card uses horizontal center anchors for expanded viewports",
 		is_equal_approx(main_card.anchor_left, 0.5) and is_equal_approx(main_card.anchor_right, 0.5)
 	)
-	var original_menu_size := menu.size
+	var original_menu_size: Vector2 = menu.size
 	menu.size = Vector2(800.0, 360.0)
 	await process_frame
 	_expect(
