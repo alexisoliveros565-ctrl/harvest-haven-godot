@@ -41,6 +41,20 @@ func _run() -> void:
 	root.add_child(menu)
 	await process_frame
 	_expect("title menu main card exists", menu.get_node_or_null("MainMenuCard") != null)
+	var main_card := menu.get_node("MainMenuCard") as Control
+	_expect(
+		"title card uses horizontal center anchors for expanded viewports",
+		is_equal_approx(main_card.anchor_left, 0.5) and is_equal_approx(main_card.anchor_right, 0.5)
+	)
+	var original_menu_size := menu.size
+	menu.size = Vector2(800.0, 360.0)
+	await process_frame
+	_expect(
+		"title card stays centered at 800x360 logical viewport width",
+		is_equal_approx(main_card.get_global_rect().get_center().x, 400.0)
+	)
+	menu.size = original_menu_size
+	await process_frame
 	_expect("title screen displays Harvest Haven", menu.get_node_or_null("GameTitle") != null)
 	_expect("new world button exists", menu.get_node_or_null("MainMenuCard/MainButtons/NewWorldButton") != null)
 	_expect("continue button exists", menu.get_node_or_null("MainMenuCard/MainButtons/ContinueButton") != null)
