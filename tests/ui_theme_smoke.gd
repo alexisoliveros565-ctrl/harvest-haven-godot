@@ -28,6 +28,20 @@ func _run() -> void:
 	var shared_theme: Theme = menu.theme if menu != null else null
 
 	_expect("menu root has the shared Theme", shared_theme != null)
+	_expect(
+		"shared Theme uses the licensed Pixelify Sans font",
+		shared_theme != null
+		and shared_theme.get_default_font() != null
+		and shared_theme.get_default_font().resource_path.ends_with("PixelifySans[wght].ttf")
+	)
+	_expect(
+		"shared Theme keeps a readable minimum base font size",
+		shared_theme != null and shared_theme.get_default_font_size() >= 9
+	)
+	_expect(
+		"title typography uses a dedicated font variation",
+		shared_theme != null and shared_theme.get_font(&"font", &"TitleLabel") != null
+	)
 	_expect("HUD root uses the same shared Theme", hud_root != null and hud_root.theme == shared_theme)
 	_expect("primary button variation inherits Button", shared_theme != null and shared_theme.is_type_variation(&"PrimaryButton", &"Button"))
 	_expect("secondary button variation inherits Button", shared_theme != null and shared_theme.is_type_variation(&"SecondaryButton", &"Button"))
