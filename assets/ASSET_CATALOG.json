@@ -239,6 +239,55 @@
         "Import a small selected subset first; do not load all 100 sounds into active scenes."
       ],
       "ai_assisted_synthesis_disclosed_by_author": true
+    },
+    {
+      "id": "kenney_tiny_farm_1_0",
+      "title": "Tiny Farm (1.0)",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "source_urls": [
+        "https://kenney.nl/assets/tiny-farm"
+      ],
+      "version": "1.0",
+      "categories": [
+        "farm_tiles",
+        "crop_assets",
+        "farm_props",
+        "animal_sprites",
+        "tile_atlas"
+      ],
+      "status": "imported_and_licensed",
+      "repository_paths": [
+        "assets/third_party/kenney_tiny_farm/Tilemap/tilemap.png",
+        "assets/third_party/kenney_tiny_farm/Tilemap/tilemap_packed.png",
+        "assets/third_party/kenney_tiny_farm/Tilesheet.txt",
+        "assets/third_party/kenney_tiny_farm/LICENSE.txt",
+        "assets/third_party/kenney_tiny_farm/README.md"
+      ],
+      "mirror_source": "https://github.com/TianyaSKY/SKYCity/tree/main/kenney_tiny-farm",
+      "tile_layout": {
+        "tile_size_px": [
+          16,
+          16
+        ],
+        "spacing_px": [
+          1,
+          1
+        ],
+        "columns": 12,
+        "rows": 11,
+        "atlas_cells": 132,
+        "variants": [
+          "tilemap.png",
+          "tilemap_packed.png"
+        ]
+      },
+      "integration_status": "staged_not_integrated",
+      "notes": [
+        "Only the original atlas exports and source license/layout documents are included; individual per-tile PNG duplicates are omitted because the atlases contain the same 132 cells.",
+        "The official Kenney page lists 130 assets; the supplied Tilesheet.txt describes a 12 by 11 atlas (132 cells).",
+        "Existing game scenes and assets are unchanged. Verify tile IDs and palette in Godot before using the atlas in a live map."
+      ]
     }
   ],
   "review_queue": [

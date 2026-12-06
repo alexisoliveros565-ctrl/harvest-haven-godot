@@ -87,3 +87,13 @@ These source pages and license statements have been checked. Their archives are 
 - Never label a pack “open source” when the page only grants personal/commercial game use without an identified open license.
 - Keep the source URL, author, exact license, downloaded archive name and original README/license in the repository for every imported pack.
 - A free sampler does not grant access to the full paid pack; only use files present in the sampler download.
+
+
+## Kenney — Tiny Farm (1.0)
+- Author: Kenney (kenney.nl)
+- License: Creative Commons Zero 1.0 (CC0); attribution is optional.
+- Official source: https://kenney.nl/assets/tiny-farm
+- Public source mirror used to retrieve the original files: https://github.com/TianyaSKY/SKYCity/tree/main/kenney_tiny-farm
+- Original license text is retained at `assets/third_party/kenney_tiny_farm/LICENSE.txt`.
+- Imported files: the two original tile atlas PNG variants and the original `Tilesheet.txt` layout note. The atlas contains 132 cells at 16×16 px; the spaced sheet uses 1 px gaps. The original pack page lists 130 assets.
+- Staging only: the new atlas files are not yet referenced by gameplay scenes or TileSet resources. Existing live artwork remains unchanged pending in-engine integration tests.
