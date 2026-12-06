@@ -113,6 +113,27 @@ func _run() -> void:
 			_expect(preview_atlas.texture.get_width() == 192 and preview_atlas.texture.get_height() == 176, "Kenney Tiny Farm preview uses the packed 12x11 atlas")
 		preview_instance.free()
 
+	var tiny_farm_atlas_texture := load("res://assets/third_party/kenney_tiny_farm/Tilemap/tilemap_packed.png") as Texture2D
+	_expect(tiny_farm_atlas_texture != null and tiny_farm_atlas_texture.get_width() == 192 and tiny_farm_atlas_texture.get_height() == 176, "Kenney Tiny Farm live-map atlas texture is valid")
+	var farm_world_script := load("res://scripts/world/farm_world.gd") as Script
+	_expect(farm_world_script != null, "farm world script loads with external atlas accents")
+	if farm_world_script != null:
+		var farm_world_constants: Dictionary = farm_world_script.get_script_constant_map()
+		var decorations: Array = farm_world_constants.get("TINY_FARM_DECORATIONS", [])
+		_expect(decorations.size() == 7, "live farm uses seven curated Kenney Tiny Farm decorations")
+		var decoration_cells_valid := decorations.size() == 7
+		for decoration in decorations:
+			if not decoration is Dictionary:
+				decoration_cells_valid = false
+				continue
+			var atlas_cell: Vector2i = decoration.get("atlas_cell", Vector2i(-1, -1))
+			var world_cell: Vector2i = decoration.get("world_cell", Vector2i(-1, -1))
+			if atlas_cell.x < 0 or atlas_cell.x >= 12 or atlas_cell.y < 0 or atlas_cell.y >= 11:
+				decoration_cells_valid = false
+			if world_cell.x < 0 or world_cell.x >= 56 or world_cell.y < 0 or world_cell.y >= 36:
+				decoration_cells_valid = false
+		_expect(decoration_cells_valid, "live farm decoration atlas and world coordinates stay in bounds")
+
 	print("Harvest Haven asset checks: %d passed, %d failed." % [passed, failed])
 	quit(0 if failed == 0 else 1)
 

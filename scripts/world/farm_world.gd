@@ -30,6 +30,16 @@ const EMBER_SCRIPT: Script = preload("res://scripts/world/pixel_ember_effect.gd"
 const FORAGE_VISUAL_SCRIPT: Script = preload("res://scripts/world/forage_resource_visual.gd")
 const PIXEL_DETAIL_SCRIPT: Script = preload("res://scripts/world/pixel_detail_prop.gd")
 const PATH_DETAIL_SCRIPT: Script = preload("res://scripts/world/path_detail_renderer.gd")
+const TINY_FARM_ATLAS_TEXTURE: Texture2D = preload("res://assets/third_party/kenney_tiny_farm/Tilemap/tilemap_packed.png")
+const TINY_FARM_DECORATIONS := [
+	{"name": "TinyFarmPine_North", "atlas_cell": Vector2i(3, 0), "world_cell": Vector2i(17, 6)},
+	{"name": "TinyFarmPine_East", "atlas_cell": Vector2i(3, 1), "world_cell": Vector2i(39, 6)},
+	{"name": "TinyFarmPine_South", "atlas_cell": Vector2i(3, 0), "world_cell": Vector2i(51, 24)},
+	{"name": "TinyFarmFlower_West", "atlas_cell": Vector2i(11, 8), "world_cell": Vector2i(6, 21)},
+	{"name": "TinyFarmFlower_Field", "atlas_cell": Vector2i(11, 8), "world_cell": Vector2i(16, 21)},
+	{"name": "TinyFarmFlower_East", "atlas_cell": Vector2i(11, 8), "world_cell": Vector2i(38, 22)},
+	{"name": "TinyFarmFlower_South", "atlas_cell": Vector2i(11, 8), "world_cell": Vector2i(45, 26)}
+]
 
 @onready var ground: TileMapLayer = $Ground
 @onready var farm_tiles: TileMapLayer = $FarmPlots
@@ -49,6 +59,7 @@ func _ready() -> void:
 	_build_buildings()
 	_build_mabel()
 	_build_trees()
+	_build_tiny_farm_accents()
 	_build_grass()
 	_build_foraging_props()
 	_build_light_props()
@@ -337,6 +348,28 @@ func _on_resource_node_changed(cell: Vector2i, active: bool) -> void:
 	var collision := resource_node.find_child("CollisionShape2D", true, false) as CollisionShape2D
 	if collision != null:
 		collision.set_deferred("disabled", not active)
+
+
+func _build_tiny_farm_accents() -> void:
+	# Kenney Tiny Farm accents are scenery only; crop state stays in FarmingSystem.
+	for decoration in TINY_FARM_DECORATIONS:
+		_add_tiny_farm_atlas_sprite(
+			str(decoration["name"]),
+			decoration["atlas_cell"],
+			decoration["world_cell"]
+		)
+
+
+func _add_tiny_farm_atlas_sprite(node_name: String, atlas_cell: Vector2i, world_cell: Vector2i) -> void:
+	var sprite := Sprite2D.new()
+	sprite.name = node_name
+	sprite.texture = TINY_FARM_ATLAS_TEXTURE
+	sprite.region_enabled = true
+	sprite.region_rect = Rect2(Vector2(atlas_cell * TILE_SIZE), Vector2(TILE_SIZE, TILE_SIZE))
+	sprite.position = (Vector2(world_cell) + Vector2(0.5, 0.5)) * TILE_SIZE
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.z_index = int(sprite.position.y)
+	props.add_child(sprite)
 
 
 func _build_grass() -> void:

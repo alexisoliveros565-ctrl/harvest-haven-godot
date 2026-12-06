@@ -264,7 +264,8 @@
         "assets/third_party/kenney_tiny_farm/LICENSE.txt",
         "assets/third_party/kenney_tiny_farm/README.md",
         "assets/third_party/kenney_tiny_farm/tiny_farm_tileset.tres",
-        "scenes/previews/tiny_farm_atlas_preview.tscn"
+        "scenes/previews/tiny_farm_atlas_preview.tscn",
+        "scripts/world/farm_world.gd"
       ],
       "mirror_source": "https://github.com/TianyaSKY/SKYCity/tree/main/kenney_tiny-farm",
       "tile_layout": {
@@ -284,13 +285,14 @@
           "tilemap_packed.png"
         ]
       },
-      "integration_status": "atlas_resource_and_preview_ready",
+      "integration_status": "live_farm_accents_active",
       "notes": [
         "Only the original atlas exports and source license/layout documents are included; individual per-tile PNG duplicates are omitted because the atlases contain the same 132 cells.",
         "The official Kenney page lists 130 assets; the supplied Tilesheet.txt describes a 12 by 11 atlas (132 cells).",
-        "Existing game scenes and assets are unchanged. Verify tile IDs and palette in Godot before using the atlas in a live map.",
+        "Existing Pixemith terrain and crop layers remain active. Tiny Farm atlas cells are currently used only as explicit nearest-filtered Sprite2D regions; expand TileMap use only after a separate visual and gameplay review.",
         "The packed atlas was verified as 192×176 px with 12 columns × 11 rows of 16×16 cells and no inter-cell gap.",
-        "A Godot TileSet resource with all 132 atlas cells and a standalone preview scene are staged; neither is assigned to the live gameplay map yet."
+        "The 132-cell TileSet and full-atlas preview remain staging resources; the live farm uses seven selected Sprite2D regions from the same checked-in atlas.",
+        "Seven decorative-only atlas sprites (three pine sprites using two source cell variants and four flowers) are drawn as nearest-filtered Sprite2D regions in the live Harvest Farm Props layer. They add no collision and do not replace the existing terrain TileSets, crop renderer, farming state or save data."
       ]
     },
     {
