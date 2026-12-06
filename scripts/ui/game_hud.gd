@@ -265,7 +265,7 @@ func _build_hotbar(root: Control) -> void:
 		count_label.name = "Count"
 		count_label.text = str(item["title"]) + " 00"
 		count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		count_label.add_theme_font_size_override("font_size", 7)
+		count_label.add_theme_font_size_override("font_size", 8)
 		count_label.add_theme_color_override("font_color", TEXT_MAIN)
 		column.add_child(count_label)
 		_hotbar_counts[item_id] = count_label
