@@ -1,71 +1,90 @@
 # Implementation status
 
-## Tasks 1–2 — Foundation and core persistence
+**Last reviewed:** 2026-12-06  
+**Gameplay source baseline:** `f4a8a1b5ce2f6d06eca2a430e18a1ad87e0b2bbf`  
+**Active development branch:** `feature/village-liveliness`
 
-- [x] Godot 4.7 headless import and main-scene boot
-- [x] Core/save regression suite: 37 passed, 0 failed
-- [ ] Android runtime and persistence QA
+Harvest Haven is a playable Godot project and an early vertical slice. The project is not a mockup, but it is not yet a complete or release-ready RPG.
 
-## Task 3 — Farm world slice
+## Implemented
 
-- [x] CC0 nature/village atlases and selected sprites
-- [x] Asset checks: 20 passed, 0 failed
-- [x] Gameplay integration: 14 passed, 0 failed
-- [x] Farmer, camera, touch-control source, HUD, map, pond, house, shop, trees and collisions
-- [ ] Android touch/visual/performance QA
+### Engine and project foundation
+- [x] Godot 4 project using GDScript; validated with Godot 4.7.
+- [x] GL Compatibility renderer.
+- [x] 640×360 logical viewport, `canvas_items` stretch, nearest-neighbor pixel rendering and 16×16 world tile scale.
+- [x] Separate core services, gameplay systems, world composition, UI and audio responsibilities.
+- [x] Typed EventBus contracts and data-driven crop/animal definitions.
+- [x] Versioned save data (schema v3) with validation and recovery handling.
+- [x] Persistent user audio settings.
 
-## Task 4 — Farming and inventory
+### Playable gameplay
+- [x] Main menu and world/save selection.
+- [x] Four-direction movement, collision, facing animations and virtual joystick.
+- [x] Following Camera2D with smoothing and a small movement look-ahead.
+- [x] Front-tile interaction with input buffering and a shared cooldown.
+- [x] Turnip till/plant/water/grow/harvest cycle.
+- [x] Rain-assisted crop watering and no crop-withering penalty.
+- [x] 24-slot inventory with 99-item stack cap.
+- [x] Tree and forage gathering with capacity checks, depletion and regrowth.
+- [x] Validated shop transactions and daily village delivery requests.
+- [x] Energy, coins, clock, sleep and first-chapter progression rules.
 
-- [x] 24-slot inventory with 99-item stack cap
-- [x] Turnip till/plant/water/three-day-grow/harvest cycle
-- [x] Failed harvest preserves mature crop
-- [x] Farming suite: 27 passed, 0 failed
-- [x] Inventory and crop data included in save schema
-- [ ] Android farming and persistence QA
+### World and presentation
+- [x] Five connected regions: Harvest Farm, Bluebell Village, Whispering Woods, Bluebell Lake and Stonefall Mine.
+- [x] Farmhouse interior with proximity-based entry/exit and sleep interaction.
+- [x] Village NPCs with proximity greetings and deterministic idle/patrol/work motion.
+- [x] Five wandering hens and a fenced farm paddock.
+- [x] Farm, village and region scenery, readable pixel palette and depth sorting.
+- [x] Day/night presentation, clear/cloudy/rain weather, water and environmental motion.
+- [x] Centralized generated music, regional/weather ambience, gameplay SFX and curated CC0 UI sounds.
+- [x] Bounded feedback and ambient particle pools.
+- [x] HUD, touch action buttons, inventory, shop, request board and discovered-region map.
 
-## Task 5 — Village shop
+## Automated verification
 
-- [x] Transaction service with validated buy/sell operations
-- [x] Mabel NPC and nearby-only shop panel
-- [x] Economy suite: 29 passed, 0 failed
-- [x] Shop UI suite: 9 passed, 0 failed
-- [ ] Android shop/touch/layout QA
+The latest recorded full Godot 4.7 core-check run for the gameplay baseline is [run 47624102431](https://github.com/alexisoliveros565-ctrl/harvest-haven-godot/actions/runs/47624102431). All 17 workflow steps passed, including project import, main-scene boot and the asset, menu, gameplay, interior, NPC/time/audio, zone, farming, gathering, economy, shop and visual-feedback checks.
 
-## Task 6 — Wood gathering
+The latest Android export run is [run 47624199515](https://github.com/alexisoliveros565-ctrl/harvest-haven-godot/actions/runs/47624199515). It successfully exported an ARM64 **debug** APK from the gameplay baseline.
 
-- [x] Harvestable oak tree nodes with 2 wood per harvest
-- [x] 4-energy cost and preflight inventory capacity check
-- [x] Tree visual and trunk collision disable while depleted
-- [x] Three-day regrowth
-- [x] Gathering state included in save schema v3
-- [x] Gathering/regrowth suite authored
-- [ ] Run Godot 4.7 CI for gathering and schema v3
-- [ ] Android interaction and visual QA
+## Partial or not yet implemented
 
-## Latest verified CI run
+- [ ] Fishing gameplay and collection progression.
+- [ ] A complete mining loop with mineable nodes, ore resources and upgrades; Stonefall Mine currently exists as a region.
+- [ ] Crafting and cooking.
+- [ ] Farm facilities, house expansions and meaningful tool upgrades.
+- [ ] Full NPC schedules tied to the in-game clock.
+- [ ] Branching conversations, friendship progression and individual character quests. Current NPC dialogue is a short proximity greeting with limited shop access.
+- [ ] A full authored soundtrack and final audio mix. Current music and much of the ambience are generated in code.
+- [ ] Broader progression objectives after the Valley Steward chapter.
+- [ ] Localization and a final accessibility/readability pass.
 
-Godot 4.7 stable, commit 209486bfdf10a6933a0538dcb65c17f02d0056b3:
-- Import and boot: passed
-- Assets: 20/20
-- Gameplay integration: 14/14
-- Farming: 27/27
-- Economy: 29/29
-- Shop UI: 9/9
-- Core/save: 37/37
+## Physical Android QA — pending
 
-## Remaining
+The debug APK has been exported, but a successful export is not an install test. The following still require a real device session on the target HONOR X9a:
 
-- [ ] Rowan NPC, dialogue and one-time wood quest
-- [ ] Stone gathering/mining
-- [ ] Fishing
-- [ ] Zone transitions and interiors
-- [ ] Audio, ambience and polish
-- [ ] Android export, install and device play-test
+- [ ] Install and first launch.
+- [ ] Landscape layout, safe areas and readable UI.
+- [ ] Joystick and every touch target.
+- [ ] Movement, collisions, transitions and automatic farmhouse entry.
+- [ ] Farming, gathering, shop and request-board interactions.
+- [ ] Save, close, relaunch and restore.
+- [ ] Day/night, weather, sound settings and audio balance.
+- [ ] Frame pacing, memory use and sustained thermal behavior.
 
-## Constraints
+Use [PLAYTEST_CHECKLIST.md](PLAYTEST_CHECKLIST.md) for the repeatable procedure. Do not mark a device item complete based on headless CI.
 
-- Full rewrite; legacy project remains reference-only.
-- Pixemith assets are CC0 1.0; credit is in assets/LICENSES.md.
-- No APK has been built or Android device-tested.
-- Headless CI is not on-device QA.
-- Self-review only; no independent reviewer.
+## Release readiness — pending
+
+- [ ] Complete physical-device QA and fix all release-blocking issues.
+- [ ] Confirm the asset catalog and shipped license notices.
+- [ ] Produce a production-signed release APK/AAB with a managed release key.
+- [ ] Test installation and save migration using the release package.
+- [ ] Complete final performance and regression checks.
+
+## Project constraints
+
+- Keep feature work on `feature/village-liveliness` until the owner explicitly approves a merge.
+- Do not treat source references, unimported packs or planned mechanics as shipped content.
+- Keep `assets/ASSET_CATALOG.json` and `assets/LICENSES.md` authoritative for third-party rights.
+- Preserve a working asset fallback until each replacement is integrated and tested.
+- Static review, successful commits and headless tests are not substitutes for physical-device play-testing.
