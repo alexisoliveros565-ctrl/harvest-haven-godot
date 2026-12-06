@@ -30,3 +30,13 @@ NPCs are visual `Node2D` actors with short routines, not physics bodies. A* is d
 - Godot 4.7, [2D lights and shadows](https://docs.godotengine.org/en/4.7/tutorials/2d/2d_lights_and_shadows.html): `CanvasModulate`, `PointLight2D`, normal maps, occluders, and the performance trade-off of 2D lighting.
 - Godot 4.7, [Using CharacterBody2D](https://docs.godotengine.org/en/4.7/tutorials/physics/using_character_body_2d.html): manual character movement and `move_and_slide()` for top-down games.
 - Godot 4.7, [2D navigation overview](https://docs.godotengine.org/en/4.7/tutorials/navigation/navigation_introduction_2d.html): `AStarGrid2D` is a suitable grid primitive once real walkability data is available.
+
+
+## Farm life and landmark expansion
+
+- The opening farm now has a fenced five-hen paddock, an expanded orchard/tree line, fuller grass and flower borders, a framed crop garden, a barn work yard, and a campfire rest nook.
+- The road toward Bluebell gains a two-stall market corner with a notice board, well, cart, storage props, and flags.
+- A farmer named Tomas now patrols the barn lane using the existing four-direction farmer animation frames.
+- Most dressing uses existing project assets or the existing pixel-detail renderer. It is decorative only unless a small prop blocker is explicitly added; farm plot state, resource cells, travel points, and the main walking route remain unchanged.
+- The visual smoke suite checks for the new landmarks and an authored scenery-root count.
+- The additional sprites and animated foliage should still be profiled on an actual Android device; CI does not establish device frame rate.

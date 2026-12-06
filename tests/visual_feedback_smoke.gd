@@ -48,6 +48,14 @@ func _run() -> void:
 		if props != null:
 			for yard_prop in ["PorchPlanterLeft", "PorchPlanterRight", "FarmBench", "FarmMailbox", "YardBarrel", "YardCrate", "GardenFlowers_West", "GardenFlowers_East", "OrchardMushrooms", "QuarryRocks", "NorthFallenLog", "OldTreeStump", "SeedSacks"]:
 				_expect(props.get_node_or_null(yard_prop) != null, "farmhouse yard contains " + yard_prop)
+			for landmark in ["ChickenPen_North_16", "ChickenPen_East_11", "MarketRedStall", "MarketBlueStall", "MarketNoticeBoard", "FarmWell", "BarnHaystack", "Farmhand_Tomas", "DecorativeTree_2_12"]:
+				_expect(props.get_node_or_null(landmark) != null, "farm world landmark exists: " + landmark)
+			var decoration_count := 0
+			for decoration in props.get_children():
+				if decoration.is_in_group("world_decoration"):
+					decoration_count += 1
+			_expect(decoration_count >= 80, "farm has a dense authored scenery layer (at least eighty decoration roots)")
+			_expect(props.get_node_or_null("Hen_Speckle") != null, "five roaming hens populate the fenced paddock")
 			_expect(world.get_node_or_null("FarmBenchCollision") != null and world.get_node_or_null("FarmMailboxCollision") != null, "yard furniture has real collision blockers")
 			var torch := props.get_node_or_null("Torch_FarmGateLeft/AnimatedSprite2D") as AnimatedSprite2D
 			var campfire := props.get_node_or_null("Campfire_Clearing/AnimatedSprite2D") as AnimatedSprite2D

@@ -13,10 +13,18 @@ const NATURE_TILESET: TileSet = preload("res://assets/tilesets/nature_tileset.tr
 const VILLAGE_TILESET: TileSet = preload("res://assets/tilesets/village_tileset.tres")
 const HOUSE_TEXTURE: Texture2D = preload("res://assets/buildings/house_red.png")
 const BARN_TEXTURE: Texture2D = preload("res://assets/buildings/barn.png")
+const FARMER_FRAMES: SpriteFrames = preload("res://assets/characters/farmer_frames.tres")
 const CHIMNEY_SMOKE_FRAMES: SpriteFrames = preload("res://assets/props/chimney_smoke_frames.tres")
 const BENCH_TEXTURE: Texture2D = preload("res://assets/village_props/bench.png")
 const BARREL_TEXTURE: Texture2D = preload("res://assets/village_props/barrel.png")
 const CRATE_TEXTURE: Texture2D = preload("res://assets/village_props/crate.png")
+const CART_TEXTURE: Texture2D = preload("res://assets/village_props/cart.png")
+const HAYSTACK_TEXTURE: Texture2D = preload("res://assets/village_props/haystack.png")
+const WOODPILE_TEXTURE: Texture2D = preload("res://assets/village_props/woodpile.png")
+const MARKET_STALL_BLUE_TEXTURE: Texture2D = preload("res://assets/village_props/market_stall_blue.png")
+const MARKET_STALL_RED_TEXTURE: Texture2D = preload("res://assets/village_props/market_stall_red.png")
+const NOTICE_BOARD_TEXTURE: Texture2D = preload("res://assets/village_props/notice_board.png")
+const WELL_TEXTURE: Texture2D = preload("res://assets/village_props/well.png")
 const FLOWER_POT_TEXTURE: Texture2D = preload("res://assets/village_props/flower_pot.png")
 const SIGNPOST_TEXTURE: Texture2D = preload("res://assets/village_props/signpost.png")
 const NPC_MOTION_SCRIPT: Script = preload("res://scripts/world/npc_motion.gd")
@@ -44,16 +52,11 @@ const TINY_FARM_DECORATIONS := [
 ]
 
 const TINY_FARM_HENS := [
-	{
-		"name": "Hen_West",
-		"start": Vector2(18 * TILE_SIZE + 8, 10 * TILE_SIZE + 8),
-		"bounds": Rect2(Vector2(17 * TILE_SIZE, 9 * TILE_SIZE), Vector2(2 * TILE_SIZE, 4 * TILE_SIZE))
-	},
-	{
-		"name": "Hen_East",
-		"start": Vector2(21 * TILE_SIZE + 8, 11 * TILE_SIZE + 8),
-		"bounds": Rect2(Vector2(20 * TILE_SIZE, 9 * TILE_SIZE), Vector2(2 * TILE_SIZE, 4 * TILE_SIZE))
-	}
+	{"name": "Hen_West", "start": Vector2(18 * TILE_SIZE + 8, 10 * TILE_SIZE + 8), "bounds": Rect2(Vector2(16 * TILE_SIZE, 9 * TILE_SIZE), Vector2(8 * TILE_SIZE, 4 * TILE_SIZE))},
+	{"name": "Hen_East", "start": Vector2(21 * TILE_SIZE + 8, 11 * TILE_SIZE + 8), "bounds": Rect2(Vector2(16 * TILE_SIZE, 9 * TILE_SIZE), Vector2(8 * TILE_SIZE, 4 * TILE_SIZE))},
+	{"name": "Hen_Garden", "start": Vector2(17 * TILE_SIZE + 8, 12 * TILE_SIZE + 8), "bounds": Rect2(Vector2(16 * TILE_SIZE, 9 * TILE_SIZE), Vector2(8 * TILE_SIZE, 4 * TILE_SIZE))},
+	{"name": "Hen_Roamer", "start": Vector2(22 * TILE_SIZE + 8, 10 * TILE_SIZE + 8), "bounds": Rect2(Vector2(16 * TILE_SIZE, 9 * TILE_SIZE), Vector2(8 * TILE_SIZE, 4 * TILE_SIZE))},
+	{"name": "Hen_Speckle", "start": Vector2(20 * TILE_SIZE + 8, 13 * TILE_SIZE + 8), "bounds": Rect2(Vector2(16 * TILE_SIZE, 9 * TILE_SIZE), Vector2(8 * TILE_SIZE, 4 * TILE_SIZE))}
 ]
 
 @onready var ground: TileMapLayer = $Ground
@@ -80,6 +83,7 @@ func _ready() -> void:
 	_build_foraging_props()
 	_build_light_props()
 	_build_environment_details()
+	_build_farm_life()
 	_build_boundaries()
 
 	var gathering := get_node_or_null("/root/GatheringSystem")
@@ -170,6 +174,7 @@ func _add_pixel_detail_prop(node_name: String, detail_type: String, cell: Vector
 	detail.set("variant", posmod(int(cell.x * 3 + cell.y * 5), 4))
 	detail.position = (cell + Vector2(0.5, 0.5)) * TILE_SIZE
 	detail.z_index = int(detail.position.y)
+	detail.add_to_group("world_decoration")
 	props.add_child(detail)
 
 
@@ -215,6 +220,7 @@ func _add_yard_prop(node_name: String, texture: Texture2D, center: Vector2, bloc
 	sprite.texture = texture
 	sprite.position = center
 	sprite.z_index = int(center.y)
+	sprite.add_to_group("world_decoration")
 	props.add_child(sprite)
 
 	if blocker_size.x <= 0.0 or blocker_size.y <= 0.0:
@@ -236,6 +242,7 @@ func _add_building(building_name: String, texture: Texture2D, world_position: Ve
 	sprite.texture = texture
 	sprite.position = world_position + Vector2(0, -7)
 	sprite.z_index = int(world_position.y)
+	sprite.add_to_group("world_decoration")
 	props.add_child(sprite)
 
 	var body := StaticBody2D.new()
@@ -318,6 +325,7 @@ func _add_oak_tree(world_position: Vector2) -> void:
 	tree_root.name = "Tree_%d_%d" % [cell.x, cell.y]
 	tree_root.position = world_position
 	tree_root.z_index = int(world_position.y)
+	tree_root.add_to_group("world_decoration")
 
 	var sprite := AnimatedSprite2D.new()
 	sprite.name = "Leaves"
@@ -398,6 +406,7 @@ func _build_tiny_farm_hens() -> void:
 		hen.set("wander_bounds", hen_data["bounds"])
 		hen.set("wander_seed", int(rng.randi()))
 		hen.position = hen_data["start"]
+		hen.add_to_group("world_decoration")
 
 		var sprite := Sprite2D.new()
 		sprite.name = "Sprite"
@@ -416,7 +425,12 @@ func _build_grass() -> void:
 		Vector2(45, 17), Vector2(50, 22), Vector2(2, 9), Vector2(10, 8),
 		Vector2(16, 10), Vector2(23, 11), Vector2(27, 21), Vector2(37, 23),
 		Vector2(44, 25), Vector2(49, 18), Vector2(54, 26), Vector2(7, 32),
-		Vector2(13, 32), Vector2(29, 31), Vector2(41, 29), Vector2(5, 15)
+		Vector2(13, 32), Vector2(29, 31), Vector2(41, 29), Vector2(5, 15),
+		Vector2(2, 13), Vector2(6, 12), Vector2(18, 18), Vector2(23, 20),
+		Vector2(31, 17), Vector2(36, 19), Vector2(41, 21), Vector2(50, 18),
+		Vector2(54, 20), Vector2(2, 26), Vector2(6, 28), Vector2(16, 31),
+		Vector2(25, 32), Vector2(31, 33), Vector2(38, 33), Vector2(45, 32),
+		Vector2(54, 31), Vector2(34, 27)
 	]
 	for cell in grass_cells:
 		var sprite := AnimatedSprite2D.new()
@@ -427,6 +441,7 @@ func _build_grass() -> void:
 		sprite.speed_scale = rng.randf_range(0.82, 1.14)
 		sprite.position = (cell + Vector2(0.5, 0.5)) * TILE_SIZE
 		sprite.z_index = int(sprite.position.y)
+		sprite.add_to_group("world_decoration")
 		props.add_child(sprite)
 		sprite.play()
 
@@ -462,6 +477,7 @@ func _add_forage_visual(cell: Vector2i, resource_kind: String, node_name: String
 	root.name = node_name
 	root.position = (Vector2(cell) + Vector2(0.5, 0.5)) * TILE_SIZE
 	root.z_index = int(root.position.y)
+	root.add_to_group("world_decoration")
 
 	var visual := Node2D.new()
 	visual.name = "ForageVisual"
@@ -512,6 +528,146 @@ func _add_animated_light(
 
 	props.add_child(prop)
 	sprite.play()
+
+
+## Visible farm-life pass: distinct activity pockets, readable landmarks and scenery.
+## Decorative props have deliberately small or no blockers so the farm lanes stay open.
+func _build_farm_life() -> void:
+	_build_chicken_paddock()
+	_build_decorative_tree_line()
+	_build_farmhand()
+
+	# A working yard behind the barn: tools, hay and a handcart frame the work area.
+	_add_yard_prop("BarnHaystack", HAYSTACK_TEXTURE, Vector2(28.0 * TILE_SIZE, 15.0 * TILE_SIZE), Vector2(10, 7))
+	_add_yard_prop("BarnWoodpile", WOODPILE_TEXTURE, Vector2(28.0 * TILE_SIZE, 17.0 * TILE_SIZE), Vector2(10, 6))
+	_add_yard_prop("BarnBarrel", BARREL_TEXTURE, Vector2(30.0 * TILE_SIZE, 15.0 * TILE_SIZE), Vector2(7, 7))
+	_add_yard_prop("BarnHandcart", CART_TEXTURE, Vector2(31.0 * TILE_SIZE, 17.0 * TILE_SIZE), Vector2(12, 7))
+	_add_yard_prop("FarmWell", WELL_TEXTURE, Vector2(15.5 * TILE_SIZE, 17.0 * TILE_SIZE), Vector2(12, 10))
+	_add_yard_prop("GardenCrate", CRATE_TEXTURE, Vector2(6.5 * TILE_SIZE, 18.0 * TILE_SIZE), Vector2(7, 6))
+
+	# Bluebell's market corner becomes a real destination rather than one lone shop.
+	_add_yard_prop("MarketRedStall", MARKET_STALL_RED_TEXTURE, Vector2(38.0 * TILE_SIZE, 15.0 * TILE_SIZE), Vector2(18, 8))
+	_add_yard_prop("MarketBlueStall", MARKET_STALL_BLUE_TEXTURE, Vector2(45.0 * TILE_SIZE, 15.0 * TILE_SIZE), Vector2(18, 8))
+	_add_yard_prop("MarketNoticeBoard", NOTICE_BOARD_TEXTURE, Vector2(49.0 * TILE_SIZE, 15.0 * TILE_SIZE), Vector2(8, 6))
+	_add_yard_prop("MarketCart", CART_TEXTURE, Vector2(35.5 * TILE_SIZE, 17.0 * TILE_SIZE), Vector2(12, 7))
+	_add_yard_prop("MarketWell", WELL_TEXTURE, Vector2(42.0 * TILE_SIZE, 17.0 * TILE_SIZE), Vector2(12, 10))
+	_add_yard_prop("MarketCrateLeft", CRATE_TEXTURE, Vector2(39.5 * TILE_SIZE, 17.0 * TILE_SIZE), Vector2(7, 6))
+	_add_yard_prop("MarketCrateRight", CRATE_TEXTURE, Vector2(47.0 * TILE_SIZE, 17.0 * TILE_SIZE), Vector2(7, 6))
+	_add_yard_prop("MarketBarrel", BARREL_TEXTURE, Vector2(50.5 * TILE_SIZE, 17.0 * TILE_SIZE), Vector2(7, 7))
+	_add_yard_prop("MarketWoodpile", WOODPILE_TEXTURE, Vector2(48.0 * TILE_SIZE, 17.5 * TILE_SIZE), Vector2(9, 5))
+
+	# A small gathering spot gives the southern clearing a purpose and silhouette.
+	_add_yard_prop("CampfireBenchWest", BENCH_TEXTURE, Vector2(19.0 * TILE_SIZE, 24.0 * TILE_SIZE), Vector2.ZERO)
+	_add_yard_prop("CampfireBenchEast", BENCH_TEXTURE, Vector2(25.0 * TILE_SIZE, 24.0 * TILE_SIZE), Vector2.ZERO)
+	_add_pixel_detail_prop("CampfireProduceBasket", "produce_basket", Vector2(24, 23))
+	_add_pixel_detail_prop("GardenProduceBasket", "produce_basket", Vector2(14, 20))
+	_add_pixel_detail_prop("BarnMarketSacks", "market_sack", Vector2(29, 18))
+	_add_pixel_detail_prop("MarketSacks", "market_sack", Vector2(43, 18))
+	_add_pixel_detail_prop("MarketFlag_Red", "market_flag", Vector2(37, 13))
+	_add_pixel_detail_prop("MarketFlag_Blue", "market_flag", Vector2(46, 13))
+
+	# Flower beds, stones and fallen timber create distinct edges around the walkable spaces.
+	var flower_cells: Array[Vector2] = [Vector2(4, 18), Vector2(6, 21), Vector2(16, 18), Vector2(19, 17), Vector2(24, 27), Vector2(27, 25), Vector2(38, 22), Vector2(48, 23), Vector2(53, 21)]
+	for index in range(flower_cells.size()):
+		_add_pixel_detail_prop("FlowerBed_%02d" % index, "flower_cluster", flower_cells[index])
+	var rock_cells: Array[Vector2] = [Vector2(2, 22), Vector2(30, 6), Vector2(36, 6), Vector2(44, 31), Vector2(52, 27)]
+	for index in range(rock_cells.size()):
+		_add_pixel_detail_prop("RockGarden_%02d" % index, "rock_cluster", rock_cells[index])
+	var mushroom_cells: Array[Vector2] = [Vector2(2, 32), Vector2(18, 32), Vector2(34, 33), Vector2(51, 30)]
+	for index in range(mushroom_cells.size()):
+		_add_pixel_detail_prop("Mushrooms_%02d" % index, "mushroom_cluster", mushroom_cells[index])
+	_add_pixel_detail_prop("FallenLog_SouthWest", "fallen_log", Vector2(4, 32))
+	_add_pixel_detail_prop("FallenLog_East", "fallen_log", Vector2(32, 32))
+	_add_pixel_detail_prop("Stump_Garden", "stump", Vector2(16, 31))
+
+	# A low fence frames the crop beds but leaves the north side and a southern gate open.
+	for y in range(23, 28):
+		_add_fence_detail("CropField_West_%d" % y, Vector2i(7, y), PI * 0.5)
+		_add_fence_detail("CropField_East_%d" % y, Vector2i(15, y), PI * 0.5)
+	for x in [8, 9, 10, 12, 13, 14]:
+		_add_fence_detail("CropField_South_%d" % x, Vector2i(x, 28))
+
+
+func _build_chicken_paddock() -> void:
+	# The gate is intentionally left open on the south side; these are visual rails only.
+	for x in range(16, 24):
+		_add_fence_detail("ChickenPen_North_%d" % x, Vector2i(x, 8))
+		if x != 19:
+			_add_fence_detail("ChickenPen_South_%d" % x, Vector2i(x, 14))
+	for y in range(9, 14):
+		_add_fence_detail("ChickenPen_West_%d" % y, Vector2i(16, y), PI * 0.5)
+		_add_fence_detail("ChickenPen_East_%d" % y, Vector2i(23, y), PI * 0.5)
+	_add_pixel_detail_prop("ChickenFeedBasket", "produce_basket", Vector2(18, 13))
+	_add_pixel_detail_prop("ChickenHay", "market_sack", Vector2(21, 13))
+
+
+func _add_fence_detail(node_name: String, cell: Vector2i, angle: float = 0.0) -> void:
+	var detail := Node2D.new()
+	detail.name = node_name
+	detail.set_script(PIXEL_DETAIL_SCRIPT)
+	detail.set("detail_type", "fence_segment")
+	detail.set("variant", posmod(cell.x + cell.y, 4))
+	detail.position = (Vector2(cell) + Vector2(0.5, 0.5)) * TILE_SIZE
+	detail.rotation = angle
+	detail.z_index = int(detail.position.y)
+	detail.add_to_group("world_decoration")
+	props.add_child(detail)
+
+
+func _build_decorative_tree_line() -> void:
+	var positions: Array[Vector2] = [
+		Vector2(2, 12), Vector2(4, 16), Vector2(2, 25), Vector2(17, 5),
+		Vector2(24, 7), Vector2(31, 30), Vector2(39, 29), Vector2(54, 25),
+		Vector2(44, 32), Vector2(47, 4)
+	]
+	for cell in positions:
+		var tree_root := Node2D.new()
+		tree_root.name = "DecorativeTree_%d_%d" % [int(cell.x), int(cell.y)]
+		tree_root.position = (cell + Vector2(0.5, 0.5)) * TILE_SIZE
+		tree_root.z_index = int(tree_root.position.y)
+		tree_root.add_to_group("world_decoration")
+		var leaves := AnimatedSprite2D.new()
+		leaves.name = "Leaves"
+		leaves.set_script(REACTIVE_FOLIAGE_SCRIPT)
+		leaves.sprite_frames = _make_frames(OAK_SHEET, Vector2i(32, 40), "sway", 4.2)
+		leaves.animation = "sway"
+		leaves.frame = rng.randi_range(0, leaves.sprite_frames.get_frame_count("sway") - 1)
+		leaves.speed_scale = rng.randf_range(0.84, 1.12)
+		leaves.position = Vector2(0, -9)
+		tree_root.add_child(leaves)
+		props.add_child(tree_root)
+		leaves.play()
+
+
+func _build_farmhand() -> void:
+	var farmhand := Node2D.new()
+	farmhand.name = "Farmhand_Tomas"
+	farmhand.set_script(NPC_MOTION_SCRIPT)
+	farmhand.set("patrol_distance", 12.0)
+	farmhand.set("patrol_axis", Vector2.RIGHT)
+	farmhand.set("walk_speed", 11.0)
+	farmhand.position = Vector2(26.0 * TILE_SIZE + 8.0, 16.0 * TILE_SIZE + 8.0)
+	farmhand.z_index = int(farmhand.position.y)
+	farmhand.add_to_group("world_decoration")
+
+	var sprite := AnimatedSprite2D.new()
+	sprite.name = "AnimatedSprite2D"
+	sprite.sprite_frames = FARMER_FRAMES
+	sprite.animation = "walk_down"
+	sprite.position = Vector2(0, -4)
+	farmhand.add_child(sprite)
+
+	var name_tag := Label.new()
+	name_tag.name = "NameTag"
+	name_tag.text = "Tomas"
+	name_tag.position = Vector2(-15, -26)
+	name_tag.add_theme_font_size_override("font_size", 8)
+	name_tag.add_theme_color_override("font_color", Color(1.0, 0.91, 0.70))
+	name_tag.add_theme_color_override("font_shadow_color", Color(0.12, 0.15, 0.10, 0.9))
+	name_tag.add_theme_constant_override("shadow_offset_x", 1)
+	name_tag.add_theme_constant_override("shadow_offset_y", 1)
+	farmhand.add_child(name_tag)
+	props.add_child(farmhand)
 
 
 func _build_boundaries() -> void:
