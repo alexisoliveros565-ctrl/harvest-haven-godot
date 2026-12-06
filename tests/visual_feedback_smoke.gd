@@ -243,10 +243,10 @@ func _run() -> void:
 
 			inventory.add_item("blueberry", 2)
 			var hotbar_seed_count := hud.get_node("HUDRoot/Hotbar/HotbarSlots/Slot_turnip_seed/SlotContent/Count") as Label
-		_expect(hotbar_seed_count.get_theme_font_size("font_size") == 8, "hotbar item count uses the readable 8px minimum")
-		var bag_item_label := bag_grid.get_node("BagSlot_turnip_seed/SlotContent/ItemName") as Label
-		_expect(bag_item_label.get_theme_font_size("font_size") == 8, "inventory item names use the readable 8px minimum")
-		var berry_hotbar_count := hud.get_node("HUDRoot/Hotbar/HotbarSlots/Slot_blueberry/SlotContent/Count") as Label
+			_expect(hotbar_seed_count.get_theme_font_size("font_size") == 8, "hotbar item count uses the readable 8px minimum")
+			var bag_item_label := bag_grid.get_node("BagSlot_turnip_seed/SlotContent/ItemName") as Label
+			_expect(bag_item_label.get_theme_font_size("font_size") == 8, "inventory item names use the readable 8px minimum")
+			var berry_hotbar_count := hud.get_node("HUDRoot/Hotbar/HotbarSlots/Slot_blueberry/SlotContent/Count") as Label
 			_expect_equal("quick bar reads live blueberry count", berry_hotbar_count.text, "BERRY 02")
 			inventory.remove_item("blueberry", 2)
 

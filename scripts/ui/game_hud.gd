@@ -286,7 +286,7 @@ func _build_inventory_panel(root: Control) -> void:
 	bag_button.focus_mode = Control.FOCUS_NONE
 	bag_button.add_theme_font_size_override("font_size", 10)
 	_apply_circular_button_style(bag_button, Color(0.20, 0.31, 0.22), PANEL_BORDER, Color(0.29, 0.41, 0.27), 48.0)
-	bag_button.add_theme_font_size_override("font_size", 8)
+	bag_button.add_theme_font_size_override("font_size", 10)
 	bag_button.pressed.connect(_on_bag_pressed)
 	root.add_child(bag_button)
 
@@ -304,7 +304,7 @@ func _build_inventory_panel(root: Control) -> void:
 	map_button.focus_mode = Control.FOCUS_NONE
 	map_button.add_theme_font_size_override("font_size", 10)
 	_apply_circular_button_style(map_button, Color(0.20, 0.31, 0.22), PANEL_BORDER, Color(0.29, 0.41, 0.27), 48.0)
-	map_button.add_theme_font_size_override("font_size", 8)
+	map_button.add_theme_font_size_override("font_size", 10)
 	map_button.pressed.connect(_on_map_pressed)
 	root.add_child(map_button)
 
@@ -395,7 +395,7 @@ func _build_inventory_panel(root: Control) -> void:
 		item_label.name = "ItemName"
 		item_label.text = _short_item_name(item_id)
 		item_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		item_label.add_theme_font_size_override("font_size", 6)
+		item_label.add_theme_font_size_override("font_size", 8)
 		item_label.add_theme_color_override("font_color", TEXT_MUTED)
 		column.add_child(item_label)
 
@@ -1436,7 +1436,7 @@ func _make_button(
 	button.custom_minimum_size = Vector2(56.0, 56.0)
 	var fill := Color(0.25, 0.38, 0.24) if is_primary else Color(0.17, 0.27, 0.19)
 	_apply_circular_button_style(button, fill, PANEL_BORDER, Color(0.34, 0.47, 0.29), 56.0)
-	button.add_theme_font_size_override("font_size", 8)
+	button.add_theme_font_size_override("font_size", 12 if is_primary else 10)
 	parent.add_child(button)
 	return button
 
