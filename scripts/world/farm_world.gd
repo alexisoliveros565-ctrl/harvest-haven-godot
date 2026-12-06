@@ -403,7 +403,7 @@ func _build_tiny_farm_hens() -> void:
 		sprite.name = "Sprite"
 		sprite.texture = TINY_FARM_ATLAS_TEXTURE
 		sprite.region_enabled = true
-		var atlas_cell: Vector2i = HEN_DEFINITION.get("atlas_cell", Vector2i(2, 10))
+		var atlas_cell: Vector2i = HEN_DEFINITION.get("atlas_cell")
 		sprite.region_rect = Rect2(Vector2(atlas_cell * TILE_SIZE), Vector2(TILE_SIZE, TILE_SIZE))
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		hen.add_child(sprite)

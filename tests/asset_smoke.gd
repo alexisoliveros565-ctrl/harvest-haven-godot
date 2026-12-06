@@ -140,7 +140,7 @@ func _run() -> void:
 		if hen_definition != null:
 			_expect(bool(hen_definition.call("is_valid_definition")), "hen species definition passes data validation")
 			_expect(str(hen_definition.get("animal_id")) == "hen", "hen resource exposes a stable species ID")
-		var hen_cell: Vector2i = hen_definition.get("atlas_cell", Vector2i(-1, -1)) if hen_definition != null else Vector2i(-1, -1)
+		var hen_cell: Vector2i = hen_definition.get("atlas_cell") if hen_definition != null else Vector2i(-1, -1)
 		_expect(hen_cell == Vector2i(2, 10), "hen resource references the verified chicken cell in the Kenney atlas")
 		var hen_script := load("res://scripts/world/farm_animal_wanderer.gd") as Script
 		_expect(hen_script != null, "farm animal wander script loads")
