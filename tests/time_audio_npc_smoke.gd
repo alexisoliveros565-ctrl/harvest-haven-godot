@@ -47,6 +47,23 @@ func _run() -> void:
 	_expect("curated Kenney CC0 interface sounds are loaded", all_kenney_sounds_loaded)
 	_expect("primary UI click uses an imported WAV stream", kenney_streams.get("ui") is AudioStreamWAV)
 	_expect("primary UI confirmation uses an imported WAV stream", kenney_streams.get("ui_confirm") is AudioStreamWAV)
+	audio.call("set_world_context", "whispering_woods", true, "rain", 0.0)
+	var ambience_state: Dictionary = audio.call("get_ambience_state")
+	_expect("woods context starts a continuous wind layer", bool(ambience_state.get("wind_playing", false)))
+	_expect("woods context starts a zone-specific night layer", bool(ambience_state.get("detail_playing", false)))
+	_expect("rain weather adds a third ambience layer", bool(ambience_state.get("rain_playing", false)) and int(ambience_state.get("layer_count", 0)) == 3)
+	var detail_player := audio.get_node("AmbienceDetailPlayer") as AudioStreamPlayer
+	_expect("zone ambience is a loopable generated WAV", detail_player != null and detail_player.stream is AudioStreamWAV and (detail_player.stream as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_FORWARD)
+	audio.call("set_weather_context", "clear", 0.0)
+	ambience_state = audio.call("get_ambience_state")
+	_expect("clear weather removes only the rain layer", not bool(ambience_state.get("rain_playing", true)) and bool(ambience_state.get("wind_playing", false)) and bool(ambience_state.get("detail_playing", false)))
+	audio.call("set_ambience_enabled", false, 0.0)
+	ambience_state = audio.call("get_ambience_state")
+	_expect("ambient mute stops all three layers", int(ambience_state.get("layer_count", -1)) == 0)
+	audio.call("set_ambience_enabled", true, 0.0)
+	ambience_state = audio.call("get_ambience_state")
+	_expect("ambient unmute restores wind and zone detail", bool(ambience_state.get("wind_playing", false)) and bool(ambience_state.get("detail_playing", false)))
+	audio.call("set_world_context", "harvest_farm", false, "clear", 0.0)
 	state.reset_new_game()
 	state.call("set_clock_running", false)
 	_expect("new day begins at 6:00 AM", state.clock_minutes == 6 * 60)
@@ -91,6 +108,10 @@ func _run() -> void:
 	state.call("set_clock_running", false)
 
 	var player := game.get_node("Player") as CharacterBody2D
+	var initial_world_audio: Dictionary = audio.call("get_ambience_state")
+	_expect("gameplay starts with Harvest Farm ambience context", str(initial_world_audio.get("zone_id", "")) == "harvest_farm")
+	_expect("farm gameplay starts its two outdoor ambience layers", bool(initial_world_audio.get("wind_playing", false)) and bool(initial_world_audio.get("detail_playing", false)))
+	var farm_detail_stream: AudioStream = detail_player.stream if detail_player != null else null
 	var lighting := game.get_node_or_null("WorldLighting") as CanvasModulate
 	_expect("world lighting controller is part of the gameplay scene", lighting != null)
 	if lighting != null:
@@ -164,6 +185,17 @@ func _run() -> void:
 	_expect("shop includes the existing seed purchase", hud.get_node_or_null("HUDRoot/ShopPanel/ShopLayout/ShopColumns/ShopSupplies/BuySeed") != null)
 	_expect("shop includes existing forage and lake sale options", hud.get_node_or_null("HUDRoot/ShopPanel/ShopLayout/ShopColumns/ShopGoods/SellGoodsGrid/SellBlueberries") != null and hud.get_node_or_null("HUDRoot/ShopPanel/ShopLayout/ShopColumns/ShopGoods/SellGoodsGrid/SellLakeFish") != null)
 
+	game.call("_travel_to_zone", "bluebell_village", Vector2(56, 392))
+	await create_timer(0.7).timeout
+	var village_audio: Dictionary = audio.call("get_ambience_state")
+	var village_detail_stream: AudioStream = detail_player.stream if detail_player != null else null
+	_expect("zone transition selects the village ambience context", str(village_audio.get("zone_id", "")) == "bluebell_village")
+	_expect("village transition fades to its own cached audio stream", village_detail_stream != null and village_detail_stream != farm_detail_stream)
+	game.call("_travel_to_zone", "harvest_farm", Vector2(840, 312))
+	await create_timer(0.7).timeout
+	var farm_audio: Dictionary = audio.call("get_ambience_state")
+	_expect("returning home restores farm ambience context", str(farm_audio.get("zone_id", "")) == "harvest_farm")
+	_expect("return trip reuses the cached farm ambience stream", detail_player != null and detail_player.stream == farm_detail_stream)
 	game.queue_free()
 	await process_frame
 	print("Harvest Haven time/audio/NPC tests: %d passed, %d failed." % [passed, failed])

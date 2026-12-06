@@ -8,6 +8,7 @@ signal clock_updated(clock_text: String, weather_name: String)
 const WORLD_WIDTH_PIXELS: float = 56.0 * 16.0
 const WORLD_HEIGHT_PIXELS: float = 36.0 * 16.0
 const REDRAW_INTERVAL: float = 1.0 / 20.0
+const RAIN_POOL_SIZE: int = 52
 
 var _time: float = 0.0
 var _redraw_timer: float = 0.0
@@ -20,6 +21,7 @@ var _motes: Array[Dictionary] = []
 var _leaves: Array[Dictionary] = []
 var _fireflies: Array[Dictionary] = []
 var _rain_particles: Array[Dictionary] = []
+var _rain_enabled: bool = false
 var _rng := RandomNumberGenerator.new()
 
 
@@ -46,6 +48,12 @@ func _ready() -> void:
 			"phase": _rng.randf_range(0.0, TAU),
 			"velocity": Vector2(_rng.randf_range(-3.0, 3.0), _rng.randf_range(-2.0, 2.0))
 		})
+	for index in range(RAIN_POOL_SIZE):
+		_rain_particles.append({
+			"position": Vector2(_rng.randf_range(0.0, WORLD_WIDTH_PIXELS), _rng.randf_range(0.0, WORLD_HEIGHT_PIXELS)),
+			"speed": _rng.randf_range(92.0, 138.0),
+			"drift": _rng.randf_range(-20.0, -10.0)
+		})
 	_begin_wind_gust()
 
 	var events := get_node_or_null("/root/EventBus")
@@ -62,11 +70,19 @@ func _ready() -> void:
 
 
 func get_particle_count() -> int:
-	return _motes.size() + _leaves.size() + _fireflies.size() + _rain_particles.size()
+	return _motes.size() + _leaves.size() + _fireflies.size() + get_rain_particle_count()
 
 
 func get_rain_particle_count() -> int:
+	return _rain_particles.size() if _rain_enabled else 0
+
+
+func get_rain_pool_capacity() -> int:
 	return _rain_particles.size()
+
+
+func get_particle_pool_capacity() -> int:
+	return _motes.size() + _leaves.size() + _fireflies.size() + _rain_particles.size()
 
 
 func get_weather_name() -> String:
@@ -97,14 +113,12 @@ func _set_weather_for_day(day_number: int) -> void:
 		else:
 			_weather = "clear"
 
-	_rain_particles.clear()
-	if _weather == "rain":
-		for index in range(52):
-			_rain_particles.append({
-				"position": Vector2(_rng.randf_range(0.0, WORLD_WIDTH_PIXELS), _rng.randf_range(0.0, WORLD_HEIGHT_PIXELS)),
-				"speed": _rng.randf_range(92.0, 138.0),
-				"drift": _rng.randf_range(-20.0, -10.0)
-			})
+	_rain_enabled = _weather == "rain"
+	if _rain_enabled:
+		for index in range(_rain_particles.size()):
+			var drop: Dictionary = _rain_particles[index]
+			drop["position"] = Vector2(_rng.randf_range(0.0, WORLD_WIDTH_PIXELS), _rng.randf_range(0.0, WORLD_HEIGHT_PIXELS))
+			_rain_particles[index] = drop
 	var events := get_node_or_null("/root/EventBus")
 	if events != null:
 		events.emit_signal("weather_changed", _weather)
@@ -179,7 +193,7 @@ func _process(delta: float) -> void:
 		fly["phase"] = phase
 		_fireflies[index] = fly
 
-	if _weather == "rain":
+	if _rain_enabled:
 		for index in range(_rain_particles.size()):
 			var drop: Dictionary = _rain_particles[index]
 			var position: Vector2 = drop["position"]
@@ -366,7 +380,7 @@ func _draw_fireflies() -> void:
 
 
 func _draw_rain() -> void:
-	if _weather != "rain":
+	if not _rain_enabled:
 		return
 	for drop in _rain_particles:
 		var position: Vector2 = drop["position"]
