@@ -485,6 +485,43 @@
         "Compare it against the already imported Pixemith wood/parchment UI theme. Adopt only components that improve consistency; do not mix both styles on the same screen.",
         "If selected, wrap the chosen sprites in a reusable Godot Theme resource and shared UI components; keep the existing theme as a fallback until regression and device checks pass."
       ]
+    },
+    {
+      "id": "google_fonts_pixelify_sans",
+      "title": "Pixelify Sans — Variable Pixel Display Font",
+      "author": "The Pixelify Sans Project Authors (designer: Stefie Justprince)",
+      "license": "SIL-OFL-1.1",
+      "source_urls": [
+        "https://github.com/google/fonts/tree/main/ofl/pixelifysans",
+        "https://github.com/google/fonts/blob/main/ofl/pixelifysans/METADATA.pb"
+      ],
+      "categories": [
+        "ui_typography",
+        "display_font",
+        "body_font"
+      ],
+      "status": "imported_and_licensed",
+      "repository_paths": [
+        "assets/fonts/PixelifySans[wght].ttf",
+        "assets/licenses/PixelifySans-OFL.txt"
+      ],
+      "font_metadata": {
+        "format": "variable TTF",
+        "weight_axis": "wght 400–700",
+        "subsets": [
+          "latin",
+          "latin-ext",
+          "cyrillic"
+        ],
+        "source_filename": "PixelifySans[wght].ttf",
+        "sha256": "9ba86cd010a4de309d263ceff8e8044092c9db7efda869620cb9ff1c4389e8a5"
+      },
+      "integration_notes": [
+        "Used as the shared runtime Theme default font; heavier weight variation is used for title and section labels.",
+        "Default font size is 9 logical pixels; title, section, body and muted label variations are centralized in HarvestUITheme.",
+        "Keep the full SIL Open Font License 1.1 text in the shipped project.",
+        "Do not use this display font for dense long-form body content unless native-size readability is verified."
+      ]
     }
   ],
   "review_queue": [

@@ -42,6 +42,10 @@ func _run() -> void:
 		"title typography uses a dedicated font variation",
 		shared_theme != null and shared_theme.get_font(&"font", &"TitleLabel") != null
 	)
+	_expect(
+		"Pixelify Sans SIL OFL license is included in the project",
+		FileAccess.file_exists("res://assets/licenses/PixelifySans-OFL.txt")
+	)
 	_expect("HUD root uses the same shared Theme", hud_root != null and hud_root.theme == shared_theme)
 	_expect("primary button variation inherits Button", shared_theme != null and shared_theme.is_type_variation(&"PrimaryButton", &"Button"))
 	_expect("secondary button variation inherits Button", shared_theme != null and shared_theme.is_type_variation(&"SecondaryButton", &"Button"))

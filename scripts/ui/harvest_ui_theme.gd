@@ -3,6 +3,7 @@ extends RefCounted
 ## Shared Harvest Journal UI palette and reusable Theme variations.
 ## The cached Theme is reused by the title menu and gameplay HUD.
 
+const PIXELIFY_SANS_FONT: FontFile = preload("res://assets/fonts/PixelifySans[wght].ttf")
 const WOOD_THEME: Theme = preload("res://pixemith_ui/pixemith_wood_theme.tres")
 const PARCHMENT_THEME: Theme = preload("res://pixemith_ui/pixemith_parchment_theme.tres")
 
@@ -27,6 +28,14 @@ static func get_shared_theme() -> Theme:
 		return _shared_theme
 
 	var shared: Theme = WOOD_THEME.duplicate(true) as Theme
+	shared.set_default_font(PIXELIFY_SANS_FONT)
+	shared.set_default_font_size(9)
+	var display_font := FontVariation.new()
+	display_font.base_font = PIXELIFY_SANS_FONT
+	var text_server := TextServerManager.get_primary_interface()
+	display_font.variation_opentype = {text_server.name_to_tag("wght"): 650}
+	shared.set_font(&"font", &"TitleLabel", display_font)
+	shared.set_font(&"font", &"SectionLabel", display_font)
 	_define_button_variation(shared, &"PrimaryButton", Color("#D2E0B7"), Color("#E2EBCB"), Color("#A9C18D"), HONEY)
 	_define_button_variation(shared, &"SecondaryButton", Color("#F3E2C9"), Color("#FFF0D8"), Color("#D7BE9A"), HONEY)
 	_define_button_variation(shared, &"DangerButton", Color("#F1C9B8"), Color("#F8D8C8"), Color("#DDA18C"), Color("#D9A16D"))
@@ -49,9 +58,9 @@ static func get_shared_theme() -> Theme:
 	shared.set_stylebox(&"panel", &"SlotPanel", make_panel_style(Color("#E8D7B4"), Color("#B59668"), 3.0))
 
 	_define_label_variation(shared, &"TitleLabel", CREAM, 20)
-	_define_label_variation(shared, &"SectionLabel", HONEY, 10)
-	_define_label_variation(shared, &"BodyLabel", INK, 9)
-	_define_label_variation(shared, &"MutedLabel", MUTED_TEXT, 8)
+	_define_label_variation(shared, &"SectionLabel", HONEY, 11)
+	_define_label_variation(shared, &"BodyLabel", INK, 10)
+	_define_label_variation(shared, &"MutedLabel", MUTED_TEXT, 9)
 	_define_label_variation(shared, &"ValueLabel", Color("#6C7A45"), 10)
 
 	shared.set_color(&"font_color", &"LineEdit", INK)

@@ -116,3 +116,13 @@ These source pages and license statements have been checked. Their archives are 
 - Before integration, inspect the actual archive and license, native pixel scale, alpha edges, palette and any 9-slice margins. Select only components that fit Harvest Haven's existing warm wood/parchment style.
 - Planned use: candidate panels, buttons and interface widgets. Keep the imported Pixemith theme as the working fallback until the replacement passes visual, regression and Android touch QA.
 
+
+
+## Google Fonts — Pixelify Sans
+- Designer: Stefie Justprince; copyright: The Pixelify Sans Project Authors.
+- License: SIL Open Font License 1.1 (OFL). The font may be bundled with the game under the OFL terms; it may not be sold by itself.
+- Source: https://github.com/google/fonts/tree/main/ofl/pixelifysans
+- Source metadata: ofl/pixelifysans/METADATA.pb in Google Fonts; variable wght axis 400–700.
+- Imported file: assets/fonts/PixelifySans[wght].ttf (79,160 bytes).
+- Full license text is shipped at assets/licenses/PixelifySans-OFL.txt.
+- Use in Harvest Haven: shared default font for menu, HUD, dialogue and panels; title/section labels use a semibold weight variation. Verify actual device rendering before considering the typography pass final.
