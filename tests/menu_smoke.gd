@@ -37,8 +37,12 @@ func _run() -> void:
 	_ensure_autoload("WorldManager", WorldManagerScript)
 	_ensure_autoload("SettingsManager", SettingsManagerScript)
 
+	var menu_viewport := Control.new()
+	menu_viewport.name = "MenuViewportTest"
+	menu_viewport.size = Vector2(640.0, 360.0)
+	root.add_child(menu_viewport)
 	var menu := MenuScene.instantiate()
-	root.add_child(menu)
+	menu_viewport.add_child(menu)
 	await process_frame
 	_expect("title menu main card exists", menu.get_node_or_null("MainMenuCard") != null)
 	var main_card := menu.get_node("MainMenuCard") as Control
@@ -46,14 +50,14 @@ func _run() -> void:
 		"title card uses horizontal center anchors for expanded viewports",
 		is_equal_approx(main_card.anchor_left, 0.5) and is_equal_approx(main_card.anchor_right, 0.5)
 	)
-	var original_menu_size: Vector2 = menu.size
-	menu.size = Vector2(800.0, 360.0)
+	var original_viewport_size: Vector2 = menu_viewport.size
+	menu_viewport.size = Vector2(800.0, 360.0)
 	await process_frame
 	_expect(
 		"title card stays centered at 800x360 logical viewport width",
 		is_equal_approx(main_card.get_global_rect().get_center().x, 400.0)
 	)
-	menu.size = original_menu_size
+	menu_viewport.size = original_viewport_size
 	await process_frame
 	_expect("title screen displays Harvest Haven", menu.get_node_or_null("GameTitle") != null)
 	_expect("new world button exists", menu.get_node_or_null("MainMenuCard/MainButtons/NewWorldButton") != null)
@@ -82,7 +86,7 @@ func _run() -> void:
 	_expect("master volume setting updates", is_equal_approx(float(settings.master_volume), 0.65))
 	_expect("SFX volume setting updates", is_equal_approx(float(settings.sfx_volume), 0.55))
 
-	menu.queue_free()
+	menu_viewport.queue_free()
 	print("Harvest Haven menu tests: %d passed, %d failed." % [passed, failed])
 	quit(0 if failed == 0 else 1)
 
