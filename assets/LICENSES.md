@@ -107,3 +107,12 @@ These source pages and license statements have been checked. Their archives are 
 - Original license text is retained at `assets/third_party/kenney_interface_sounds/LICENSE.txt`.
 - Imported subset: eight curated interface cues. The upstream pack contains 100 sounds; only these eight files are included here.
 - The mirror converted the original OGG files to WAV and describes the conversion as lossless. Imported files were checked as RIFF/WAVE, 44.1 kHz, 16-bit PCM.
+
+### Kenney — Pixel UI Pack (pending download and inspection)
+- Author: Kenney.
+- License: Creative Commons Zero 1.0 (CC0), as listed on the official asset page.
+- Official source: https://kenney.nl/assets/pixel-ui-pack
+- The page lists 750+ files. The archive has not yet been downloaded or reviewed, so no pack files are shipped in the game yet.
+- Before integration, inspect the actual archive and license, native pixel scale, alpha edges, palette and any 9-slice margins. Select only components that fit Harvest Haven's existing warm wood/parchment style.
+- Planned use: candidate panels, buttons and interface widgets. Keep the imported Pixemith theme as the working fallback until the replacement passes visual, regression and Android touch QA.
+

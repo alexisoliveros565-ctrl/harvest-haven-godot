@@ -460,6 +460,31 @@
         "Species are not fully enumerated in the listing description; inspect each archive and README before assigning gameplay or region roles.",
         "Possible use: larger forest/ambient wildlife, subject to visual approval and mobile performance tests."
       ]
+    },
+    {
+      "id": "kenney_pixel_ui_pack",
+      "title": "Pixel UI Pack",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "source_urls": [
+        "https://kenney.nl/assets/pixel-ui-pack"
+      ],
+      "upstream_asset_count": 750,
+      "categories": [
+        "pixel_ui",
+        "panels",
+        "buttons",
+        "interface_widgets"
+      ],
+      "status": "source_verified_pending_download",
+      "target_directory": "assets/third_party/kenney_pixel_ui_pack/",
+      "integration_notes": [
+        "The official Kenney asset page lists 750+ files and Creative Commons CC0.",
+        "The archive has not been downloaded or inspected; this is not an active game asset.",
+        "After download, inspect the included license/README, native pixel scale, transparency, 9-slice margins and palette before importing.",
+        "Compare it against the already imported Pixemith wood/parchment UI theme. Adopt only components that improve consistency; do not mix both styles on the same screen.",
+        "If selected, wrap the chosen sprites in a reusable Godot Theme resource and shared UI components; keep the existing theme as a fallback until regression and device checks pass."
+      ]
     }
   ],
   "review_queue": [

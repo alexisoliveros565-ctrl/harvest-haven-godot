@@ -69,3 +69,19 @@ The existing `AudioManager` remains the single routing point for SFX and music. 
 ## Current migration note
 
 Several project assets are original procedural/placeholder artwork and PCM-generated tones. They remain as fallbacks only while replacement files are pending. The project is **not yet fully migrated** to external assets. See the states in `assets/ASSET_CATALOG.json` and `assets/LICENSES.md`.
+
+## UI and GUI asset intake
+
+The project already has an imported Pixemith CC0 wood/parchment Theme and bitmap font. Keep it as the working fallback. Kenney's Pixel UI Pack is recorded as a CC0 candidate in `assets/ASSET_CATALOG.json`, but its archive is pending download and inspection. Do not reference it from gameplay until it is imported and tested.
+
+For a candidate UI pack:
+
+1. Inspect the actual archive's license/README and confirm that the downloaded files match the official source page.
+2. Preview panels, buttons, icons and widgets at native pixel scale next to the player and world palette.
+3. Verify transparent edges, atlas dimensions, per-sprite margins and nine-slice borders.
+4. Pick a coherent subset; do not combine competing panel styles on one screen.
+5. Convert selected sprites into reusable Godot Theme StyleBoxTexture/icon items and shared UI components. Use Containers for internal layout and anchors for screen-level placement.
+6. Keep the prior Theme as a fallback until import, modal/touch regression tests and physical Android checks pass.
+
+Only CC0/public-domain or a clearly documented open license is accepted. For CC-BY, ship the required creator/title/license/source/change notice; pause integration for licenses whose share-alike or distribution conditions are unclear.
+

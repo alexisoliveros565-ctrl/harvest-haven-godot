@@ -580,10 +580,13 @@ func _build_pause_button(root: Control) -> void:
 	pause_button.name = "PauseButton"
 	pause_button.text = "II"
 	pause_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	pause_button.offset_left = -50.0
-	pause_button.offset_top = 12.0
-	pause_button.offset_right = -10.0
-	pause_button.offset_bottom = 52.0
+	# Keep the three utility actions in one predictable, non-overlapping toolbar.
+	# At the 640px reference width these 48px controls have 4px gaps:
+	# Pause (480-528), Map (532-580), Bag (584-632).
+	pause_button.offset_left = -160.0
+	pause_button.offset_top = 8.0
+	pause_button.offset_right = -112.0
+	pause_button.offset_bottom = 56.0
 	pause_button.z_index = 5
 	pause_button.add_theme_font_size_override("font_size", 11)
 	_apply_circular_button_style(
@@ -591,7 +594,7 @@ func _build_pause_button(root: Control) -> void:
 		Color(0.17, 0.27, 0.19),
 		PANEL_BORDER,
 		Color(0.34, 0.47, 0.29),
-		40.0
+		48.0
 	)
 	pause_button.tooltip_text = "Pause game"
 	pause_button.pressed.connect(_pause_game)

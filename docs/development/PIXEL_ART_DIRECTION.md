@@ -57,3 +57,14 @@ The project should feel handmade and calm. Avoid piling on random particles, rai
 - Visual comparison notes from cozy pixel-art farming RPG screenshots: layered foliage, varied ground detail, compact status information, and an inventory row integrated into the scene.
 
 This document is an art-direction constraint, not a promise that every planned feature is already in the game.
+
+## Composition and interface hierarchy
+
+- Compose playable spaces around useful landmarks (farmhouse, village noticeboard/market, forest clearing, lake shoreline and mine entrance), not decoration alone. The landmark should help the player orient or find an activity.
+- Preserve open routes and sightlines to entrances and work areas. Use dense prop clusters around the edges and leave small negative-space clearings around interaction points.
+- Give each local camera view one primary anchor; keep secondary props smaller and lower contrast. Avoid making every object equally bright or detailed.
+- Keep player feet, collision blockers and interactive props readable through Y-sorting and deliberate prop placement. Never cover a route or interactable with foliage, particles or HUD panels.
+- Keep the central play area clear. Group persistent status together; align Pause, Map and Bag as one separated 48px toolbar; use a blocking modal scrim for inventory/map/shop/pause.
+- Prefer one reusable Theme and shared Control scenes over one-off styling. Pixel art must retain nearest filtering and integer-scale edges.
+
+See [Composition, UI systems and technical workflow](GAME_COMPOSITION_AND_ADVANCED_UI.md) for the region-by-region brief, advanced UI standards and tool decisions.

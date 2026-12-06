@@ -59,6 +59,13 @@ The previous Android export run is [run 47624199515](https://github.com/alexisol
 - [ ] Broader progression objectives after the Valley Steward chapter.
 - [ ] Localization and a final accessibility/readability pass.
 
+## Composition and UI system direction
+
+- [x] Region-by-region composition brief and advanced Godot UI/architecture workflow documented.
+- [x] Top-right Pause/Map/Bag toolbar collision fix and automated rectangle regression checks added to the active feature branch.
+- [ ] Kenney Pixel UI Pack CC0 archive download, visual inspection and in-engine trial; existing Pixemith wood/parchment Theme remains the active UI foundation.
+- [ ] Apply the composition brief in a region-by-region camera and path playtest; documentation is not evidence that the maps have all been rebuilt.
+
 ## Physical Android QA — pending
 
 The debug APK has been exported, but a successful export is not an install test. The following still require a real device session on the target HONOR X9a:

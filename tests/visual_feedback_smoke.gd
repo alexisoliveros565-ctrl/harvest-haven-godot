@@ -120,6 +120,17 @@ func _run() -> void:
 		_expect(hotbar_seed_icon != null, "hotbar seed has a real pixel icon")
 		_expect(hud.get_node_or_null("HUDRoot/BagButton") != null, "inventory bag button exists")
 		_expect(hud.get_node_or_null("HUDRoot/MapButton") != null, "world map button exists")
+		var toolbar_pause := hud.get_node_or_null("HUDRoot/PauseButton") as Button
+		var toolbar_map := hud.get_node("HUDRoot/MapButton") as Button
+		var toolbar_bag := hud.get_node("HUDRoot/BagButton") as Button
+		_expect(toolbar_pause != null, "pause button exists in the top-right utility toolbar")
+		if toolbar_pause != null:
+			_expect(toolbar_pause.custom_minimum_size == Vector2(48, 48), "pause target matches the 48px map and bag targets")
+			var pause_circle := toolbar_pause.get_theme_stylebox("normal") as StyleBoxFlat
+			_expect(pause_circle != null and pause_circle.corner_radius_top_left == 24, "pause control uses the same circular pixel-button style")
+			_expect(not toolbar_pause.get_global_rect().intersects(toolbar_map.get_global_rect()), "pause and map controls do not overlap")
+			_expect(not toolbar_pause.get_global_rect().intersects(toolbar_bag.get_global_rect()), "pause and bag controls do not overlap")
+			_expect(not toolbar_map.get_global_rect().intersects(toolbar_bag.get_global_rect()), "map and bag controls do not overlap")
 		var hotbar := hud.get_node("HUDRoot/Hotbar") as Control
 		var action_button := hud.get_node("HUDRoot/ActionButton") as Control
 		var sleep_button := hud.get_node("HUDRoot/SleepButton") as Control

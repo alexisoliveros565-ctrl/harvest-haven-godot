@@ -67,7 +67,7 @@ The previous ARM64 Android debug APK was exported from gameplay commit `f4a8a1b5
 - [Playtest checklist](docs/development/PLAYTEST_CHECKLIST.md) — repeatable Android and gameplay QA.
 - [Implementation status](docs/development/IMPLEMENTATION_STATUS.md) — implemented, partial and pending work.
 - [Quality gates](docs/development/QUALITY_GATES.md) — checks required before a milestone is called complete.
-- [Pixel-art direction](docs/development/PIXEL_ART_DIRECTION.md), [tilemap and sprite workflow](docs/development/TILEMAP_AND_SPRITE_PIPELINE.md), and [asset pipeline](docs/development/EXTERNAL_ASSET_PIPELINE.md) — visual constraints and approved asset intake.
+- [Pixel-art direction](docs/development/PIXEL_ART_DIRECTION.md), [composition and advanced UI workflow](docs/development/GAME_COMPOSITION_AND_ADVANCED_UI.md), [tilemap and sprite workflow](docs/development/TILEMAP_AND_SPRITE_PIPELINE.md), and [asset pipeline](docs/development/EXTERNAL_ASSET_PIPELINE.md) — world composition, UI architecture, visual constraints and licensed asset intake.
 
 ## Architecture principles
 
