@@ -1,11 +1,13 @@
 extends Node
 
+const GameRules = preload("res://scripts/core/game_rules.gd")
+
 ## Bounded item storage. Adds/removes are all-or-nothing: no partial item loss.
 
 signal inventory_changed
 
-const MAX_SLOTS: int = 24
-const MAX_STACK: int = 99
+const MAX_SLOTS: int = GameRules.INVENTORY_SLOTS
+const MAX_STACK: int = GameRules.ITEM_STACK_LIMIT
 const ITEM_IDS: Array[String] = [
 	"turnip_seed", "turnip", "wood", "stone", "blueberry", "wild_herb", "lake_fish"
 ]

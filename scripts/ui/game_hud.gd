@@ -20,6 +20,7 @@ const TEXT_GOLD := Color(0.99, 0.82, 0.43)
 
 var status_label: Label
 var inventory_label: Label
+var journey_label: Label
 var clock_weather_label: Label
 var message_label: Label
 var energy_bar: ProgressBar
@@ -97,7 +98,7 @@ func _build_status_card(root: Control) -> void:
 	var status_panel := PanelContainer.new()
 	status_panel.name = "StatusCard"
 	status_panel.position = Vector2(12.0, 10.0)
-	status_panel.size = Vector2(236.0, 96.0)
+	status_panel.size = Vector2(236.0, 110.0)
 	status_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	status_panel.add_theme_stylebox_override("panel", _panel_style(PANEL_DARK, PANEL_BORDER))
 	root.add_child(status_panel)
@@ -129,6 +130,12 @@ func _build_status_card(root: Control) -> void:
 	inventory_label.add_theme_color_override("font_color", TEXT_MUTED)
 	inventory_label.add_theme_font_size_override("font_size", 9)
 	stack.add_child(inventory_label)
+
+	journey_label = Label.new()
+	journey_label.name = "JourneyProgress"
+	journey_label.add_theme_color_override("font_color", TEXT_GOLD)
+	journey_label.add_theme_font_size_override("font_size", 8)
+	stack.add_child(journey_label)
 
 	energy_bar = ProgressBar.new()
 	energy_bar.name = "EnergyBar"
@@ -888,6 +895,8 @@ func _connect_gameplay_signals() -> void:
 
 	var state := get_node_or_null("/root/GameState")
 	if state != null:
+		if state.has_signal("journey_progress_changed"):
+			state.connect("journey_progress_changed", _on_journey_progress_changed)
 		_on_time_changed(int(state.clock_minutes), str(state.call("get_clock_text")), bool(state.call("is_night")))
 	var world := get_parent().get_node_or_null("HarvestFarmWorld/WorldAmbience")
 	if world != null and world.has_signal("clock_updated"):
@@ -1276,6 +1285,10 @@ func _on_day_event(_new_day: int, _previous_day: int) -> void:
 	_refresh()
 
 
+func _on_journey_progress_changed(_progress: Dictionary) -> void:
+	_refresh()
+
+
 func _refresh() -> void:
 	if status_label == null or inventory_label == null:
 		return
@@ -1285,6 +1298,16 @@ func _refresh() -> void:
 		return
 
 	status_label.text = "DAY %02d   %dG" % [state.day, state.coins]
+	if journey_label != null:
+		var journey: Dictionary = state.call("get_journey_progress")
+		if bool(journey.get("chapter_complete", false)):
+			journey_label.text = "VALLEY STEWARD  ·  FREE PLAY"
+		else:
+			journey_label.text = "GOALS  T %d/%d  O %d/%d  A %d/%d" % [
+				int(journey.get("turnips", 0)), int(journey.get("turnip_goal", 10)),
+				int(journey.get("orders", 0)), int(journey.get("order_goal", 3)),
+				int(journey.get("regions", 0)), int(journey.get("region_goal", 5))
+			]
 	if shop_currency_label != null:
 		shop_currency_label.text = "GOLD %dG" % state.coins
 	inventory_label.text = "SEEDS %02d   TURNIPS %02d   WOOD %02d" % [

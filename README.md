@@ -21,6 +21,10 @@ This is still an early vertical slice, not a finished RPG. Fishing, mining, craf
 2. Import the repository folder by selecting its project.godot file.
 3. Open the project and run the main scene.
 
+## Gameplay rules
+
+See docs/development/GAMEPLAY_RULES.md for world constraints, action costs, progression and defeat rules. The first chapter goal is Valley Steward: harvest 10 turnips, complete 3 daily deliveries, and discover all 5 regions. Completion unlocks free play rather than ending the game.
+
 ## Run core tests
 
 With a Godot 4.7 executable available:

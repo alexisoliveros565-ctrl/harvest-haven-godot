@@ -77,6 +77,8 @@ func _ready() -> void:
 	var state := get_node_or_null("/root/GameState")
 	if state != null:
 		state.call("set_clock_running", true)
+		if state.has_signal("milestone_unlocked") and not state.is_connected("milestone_unlocked", _on_milestone_unlocked):
+			state.connect("milestone_unlocked", _on_milestone_unlocked)
 	apply_daylight_tint()
 	var audio := get_node_or_null("/root/AudioManager")
 	if audio != null:
@@ -350,6 +352,11 @@ func _snap_player_camera() -> void:
 	camera.position_smoothing_enabled = false
 	camera.reset_smoothing()
 	camera.position_smoothing_enabled = true
+
+
+func _on_milestone_unlocked(_milestone_id: String, title: String) -> void:
+	_show_house_message("MILESTONE UNLOCKED: " + title)
+	_save_current_world()
 
 
 func _on_day_changed(_new_day: int, _previous_day: int) -> void:

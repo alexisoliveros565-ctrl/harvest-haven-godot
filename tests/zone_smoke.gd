@@ -168,6 +168,9 @@ func _run() -> void:
 	_expect(map_panel.visible, "map button opens valley map")
 	_expect(map_view.discovered_zones.size() == 5, "map reveals each visited destination")
 	_expect(map_view.current_zone == "stonefall_mine", "map highlights current destination")
+	var journey_progress: Dictionary = root.get_node("GameState").call("get_journey_progress")
+	_expect(int(journey_progress.get("regions", 0)) == 5, "all five discovered regions update the Valley Steward journey")
+	_expect(journey_progress.get("milestones", []).has("valley_explorer"), "visiting all five regions unlocks Valley Explorer")
 
 	# Exit the mine north, then walk back through the woods and village to the farm.
 	player.global_position = Vector2(568, 24)

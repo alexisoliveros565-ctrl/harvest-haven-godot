@@ -1,15 +1,17 @@
 extends Node
 
+const GameRules = preload("res://scripts/core/game_rules.gd")
+
 ## Authoritative session state for values shared by gameplay systems.
 
-const STARTING_COINS: int = 100
-const MAX_COINS: int = 999_999_999
-const MAX_ENERGY: int = 100
-const MAX_DAY: int = 2_147_483_647
-const START_CLOCK_MINUTES: int = 6 * 60
-const MINUTES_PER_REAL_SECOND: float = 3.0
-const NIGHT_START_MINUTES: int = 20 * 60
-const MORNING_MINUTES: int = 6 * 60
+const STARTING_COINS: int = GameRules.STARTING_COINS
+const MAX_COINS: int = GameRules.MAX_COINS
+const MAX_ENERGY: int = GameRules.MAX_ENERGY
+const MAX_DAY: int = GameRules.MAX_DAY
+const START_CLOCK_MINUTES: int = GameRules.START_CLOCK_MINUTES
+const MINUTES_PER_REAL_SECOND: float = GameRules.MINUTES_PER_REAL_SECOND
+const NIGHT_START_MINUTES: int = GameRules.NIGHT_START_MINUTES
+const MORNING_MINUTES: int = GameRules.MORNING_MINUTES
 
 var coins: int = STARTING_COINS
 var day: int = 1
@@ -17,7 +19,14 @@ var energy: int = MAX_ENERGY
 var clock_minutes: int = START_CLOCK_MINUTES
 var clock_running: bool = false
 var daily_order_completed_day: int = 0
+var total_turnips_harvested: int = 0
+var total_daily_orders_completed: int = 0
+var discovered_zone_count: int = 0
+var _journey_milestones: Array[String] = []
 var _clock_fraction: float = 0.0
+
+signal journey_progress_changed(progress: Dictionary)
+signal milestone_unlocked(milestone_id: String, title: String)
 
 
 func reset_new_game(starting_coins: int = STARTING_COINS) -> void:
@@ -31,7 +40,12 @@ func reset_new_game(starting_coins: int = STARTING_COINS) -> void:
 	energy = MAX_ENERGY
 	clock_minutes = START_CLOCK_MINUTES
 	daily_order_completed_day = 0
+	total_turnips_harvested = 0
+	total_daily_orders_completed = 0
+	discovered_zone_count = 0
+	_journey_milestones.clear()
 	_clock_fraction = 0.0
+	_refresh_journey_progress(false)
 
 	var events := get_node_or_null("/root/EventBus")
 	if events == null:
@@ -195,6 +209,68 @@ func get_daylight_tint() -> Color:
 	return dusk.lerp(night, smoothstep(20.0, 24.0, hour))
 
 
+func record_turnip_harvested(amount: int = 1) -> bool:
+	if amount <= 0 or amount > GameRules.MAX_PROGRESS_COUNTER - total_turnips_harvested:
+		return false
+	total_turnips_harvested += amount
+	_refresh_journey_progress(true)
+	return true
+
+
+func record_daily_order_completed(amount: int = 1) -> bool:
+	if amount <= 0 or amount > GameRules.MAX_PROGRESS_COUNTER - total_daily_orders_completed:
+		return false
+	total_daily_orders_completed += amount
+	_refresh_journey_progress(true)
+	return true
+
+
+func set_discovered_zone_count(count: int) -> void:
+	var next_count := clampi(count, 0, GameRules.REGION_COUNT)
+	if discovered_zone_count == next_count:
+		return
+	discovered_zone_count = next_count
+	_refresh_journey_progress(true)
+
+
+func get_journey_progress() -> Dictionary:
+	return {
+		"turnips": total_turnips_harvested,
+		"turnip_goal": GameRules.JOURNEY_TURNIP_GOAL,
+		"orders": total_daily_orders_completed,
+		"order_goal": GameRules.JOURNEY_ORDER_GOAL,
+		"regions": discovered_zone_count,
+		"region_goal": GameRules.JOURNEY_REGION_GOAL,
+		"milestones": _journey_milestones.duplicate(),
+		"chapter_complete": is_journey_complete()
+	}
+
+
+func is_journey_complete() -> bool:
+	return (
+		total_turnips_harvested >= GameRules.JOURNEY_TURNIP_GOAL
+		and total_daily_orders_completed >= GameRules.JOURNEY_ORDER_GOAL
+		and discovered_zone_count >= GameRules.JOURNEY_REGION_GOAL
+	)
+
+
+func _refresh_journey_progress(emit_new_milestones: bool) -> void:
+	var candidates: Array[Dictionary] = [
+		{"id": "first_harvest", "unlocked": total_turnips_harvested >= 1},
+		{"id": "trusted_neighbor", "unlocked": total_daily_orders_completed >= GameRules.JOURNEY_ORDER_GOAL},
+		{"id": "valley_explorer", "unlocked": discovered_zone_count >= GameRules.REGION_COUNT},
+		{"id": "valley_steward", "unlocked": is_journey_complete()}
+	]
+	for candidate in candidates:
+		var milestone_id: String = str(candidate["id"])
+		if not bool(candidate["unlocked"]) or _journey_milestones.has(milestone_id):
+			continue
+		_journey_milestones.append(milestone_id)
+		if emit_new_milestones:
+			milestone_unlocked.emit(milestone_id, str(GameRules.JOURNEY_MILESTONE_TITLES[milestone_id]))
+	journey_progress_changed.emit(get_journey_progress())
+
+
 func has_completed_daily_order() -> bool:
 	return daily_order_completed_day == day
 
@@ -219,7 +295,17 @@ func _emit_time_changed() -> void:
 
 
 func export_save_data() -> Dictionary:
-	return {"coins": coins, "day": day, "energy": energy, "clock_minutes": clock_minutes, "daily_order_completed_day": daily_order_completed_day}
+	return {
+		"coins": coins,
+		"day": day,
+		"energy": energy,
+		"clock_minutes": clock_minutes,
+		"daily_order_completed_day": daily_order_completed_day,
+		"total_turnips_harvested": total_turnips_harvested,
+		"total_daily_orders_completed": total_daily_orders_completed,
+		"discovered_zone_count": discovered_zone_count,
+		"journey_milestones": _journey_milestones.duplicate()
+	}
 
 
 func validate_save_data(data: Variant) -> bool:
@@ -230,8 +316,32 @@ func validate_save_data(data: Variant) -> bool:
 	var energy_value: Variant = _as_integer(data.get("energy"))
 	var clock_value: Variant = _as_integer(data.get("clock_minutes", START_CLOCK_MINUTES))
 	var completed_order_value: Variant = _as_integer(data.get("daily_order_completed_day", 0))
+	var turnips_value: Variant = _as_integer(data.get("total_turnips_harvested", 0))
+	var orders_value: Variant = _as_integer(data.get("total_daily_orders_completed", 0))
+	var regions_value: Variant = _as_integer(data.get("discovered_zone_count", 0))
+	var milestones_value: Variant = data.get("journey_milestones", [])
 	if coins_value == null or day_value == null or energy_value == null or clock_value == null or completed_order_value == null:
 		return false
+	if turnips_value == null or orders_value == null or regions_value == null:
+		return false
+	if int(turnips_value) < 0 or int(turnips_value) > GameRules.MAX_PROGRESS_COUNTER:
+		return false
+	if int(orders_value) < 0 or int(orders_value) > GameRules.MAX_PROGRESS_COUNTER:
+		return false
+	if int(regions_value) < 0 or int(regions_value) > GameRules.REGION_COUNT:
+		return false
+	if typeof(milestones_value) != TYPE_ARRAY or milestones_value.size() > GameRules.JOURNEY_MILESTONE_IDS.size():
+		return false
+	var seen_milestones: Dictionary = {}
+	for milestone_id in milestones_value:
+		if typeof(milestone_id) != TYPE_STRING:
+			return false
+		var milestone_key := str(milestone_id)
+		if not GameRules.JOURNEY_MILESTONE_IDS.has(milestone_key):
+			return false
+		if seen_milestones.has(milestone_key):
+			return false
+		seen_milestones[milestone_key] = true
 	var new_coins := int(coins_value)
 	var new_day := int(day_value)
 	var new_energy := int(energy_value)
@@ -255,6 +365,12 @@ func apply_save_data(data: Variant) -> bool:
 	var new_energy := int(_as_integer(data["energy"]))
 	var new_clock := int(_as_integer(data.get("clock_minutes", START_CLOCK_MINUTES)))
 	var new_completed_order_day := int(_as_integer(data.get("daily_order_completed_day", 0)))
+	var new_turnips := int(_as_integer(data.get("total_turnips_harvested", 0)))
+	var new_orders := int(_as_integer(data.get("total_daily_orders_completed", 0)))
+	var new_regions := int(_as_integer(data.get("discovered_zone_count", 0)))
+	var new_milestones: Array[String] = []
+	for milestone_id in data.get("journey_milestones", []):
+		new_milestones.append(str(milestone_id))
 	var old_coins := coins
 	var old_day := day
 	var old_energy := energy
@@ -265,7 +381,12 @@ func apply_save_data(data: Variant) -> bool:
 	energy = new_energy
 	clock_minutes = new_clock
 	daily_order_completed_day = new_completed_order_day
+	total_turnips_harvested = new_turnips
+	total_daily_orders_completed = new_orders
+	discovered_zone_count = new_regions
+	_journey_milestones = new_milestones
 	_clock_fraction = 0.0
+	_refresh_journey_progress(false)
 
 	var events := get_node_or_null("/root/EventBus")
 	if events != null:

@@ -181,7 +181,12 @@ func mark_zone_discovered(zone_id: String) -> bool:
 	if not discoveries.has(zone_id):
 		discoveries.append(zone_id)
 	metadata["discovered_zones"] = discoveries
-	return _write_world_metadata(current_world_id, metadata)
+	var saved := _write_world_metadata(current_world_id, metadata)
+	if saved:
+		var state := get_node_or_null("/root/GameState")
+		if state != null and state.has_method("set_discovered_zone_count"):
+			state.call("set_discovered_zone_count", discoveries.size())
+	return saved
 
 
 func _migrate_legacy_save() -> void:

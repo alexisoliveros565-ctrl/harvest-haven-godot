@@ -1,5 +1,7 @@
 extends Node
 
+const GameRules = preload("res://scripts/core/game_rules.gd")
+
 ## Centralized shop transactions. UI code never edits coins or inventory directly.
 
 signal transaction_completed(message: String)
@@ -16,7 +18,7 @@ const SELL_PRICES: Dictionary = {
 	"wild_herb": 6,
 	"lake_fish": 20
 }
-const MAX_TRANSACTION_QUANTITY: int = 99
+const MAX_TRANSACTION_QUANTITY: int = GameRules.MAX_TRANSACTION_QUANTITY
 
 
 func get_buy_price(item_id: String) -> int:

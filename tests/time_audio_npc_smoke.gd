@@ -82,6 +82,20 @@ func _run() -> void:
 	state.call("set_clock_running", false)
 
 	var player := game.get_node("Player") as CharacterBody2D
+	# The action button and keyboard share one short input cooldown.
+	player.global_position = Vector2(160.0, 160.0)
+	var interaction_cells: Array[Vector2i] = []
+	player.interaction_requested.connect(func(cell: Vector2i) -> void:
+		interaction_cells.append(cell)
+	)
+	var expected_interaction_cell: Vector2i = player.call("get_interaction_cell")
+	player.call("request_interaction")
+	player.call("request_interaction")
+	_expect("rapid duplicate interactions are blocked by the cooldown", interaction_cells.size() == 1)
+	_expect("interaction targets the single tile in front of the player", interaction_cells.size() == 1 and interaction_cells[0] == expected_interaction_cell)
+	player.call("_process", 0.18)
+	player.call("request_interaction")
+	_expect("interaction becomes available again after 0.18 seconds", interaction_cells.size() == 2)
 	var mabel := game.get_node("HarvestFarmWorld/Props/Mabel") as Node2D
 	_expect("Mabel has the new idle motion controller", mabel != null and mabel.get_script() != null and str(mabel.get_script().resource_path).ends_with("npc_motion.gd"))
 	_expect("Mabel is registered as an interactable NPC", mabel != null and mabel.is_in_group("interactable_npc"))

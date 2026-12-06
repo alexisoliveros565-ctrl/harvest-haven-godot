@@ -1,17 +1,20 @@
 extends CharacterBody2D
 
+const GameRules = preload("res://scripts/core/game_rules.gd")
+
 ## Four-direction top-down character controller. Keyboard and touch joystick
 ## feed the same movement vector.
 
 signal interaction_requested(cell: Vector2i)
 
-@export var move_speed: float = 92.0
-const TILE_SIZE: float = 16.0
+@export var move_speed: float = GameRules.PLAYER_MOVE_SPEED
+const TILE_SIZE: float = GameRules.TILE_SIZE
 const FOOTSTEP_INTERVAL: float = 0.36
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 var facing: String = "walk_down"
 var _footstep_timer: float = 0.0
+var _interaction_cooldown_remaining: float = 0.0
 var _idle_clock: float = 0.0
 var z_index_origin_offset: float = 0.0
 
@@ -22,7 +25,8 @@ func _ready() -> void:
 	animated_sprite.frame = 0
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_interaction_cooldown_remaining = maxf(0.0, _interaction_cooldown_remaining - delta)
 	if Input.is_action_just_pressed("interact"):
 		request_interaction()
 
@@ -65,11 +69,14 @@ func _physics_process(delta: float) -> void:
 
 
 func request_interaction() -> void:
+	if _interaction_cooldown_remaining > 0.0:
+		return
+	_interaction_cooldown_remaining = GameRules.INTERACTION_COOLDOWN_SECONDS
 	interaction_requested.emit(get_interaction_cell())
 
 
 func get_interaction_cell() -> Vector2i:
-	var target_position := global_position + _facing_vector() * TILE_SIZE
+	var target_position := global_position + _facing_vector() * TILE_SIZE * GameRules.INTERACTION_RANGE_TILES
 	return Vector2i(floori(target_position.x / TILE_SIZE), floori(target_position.y / TILE_SIZE))
 
 

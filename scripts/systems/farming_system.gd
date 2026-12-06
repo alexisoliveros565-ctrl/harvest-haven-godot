@@ -1,5 +1,7 @@
 extends Node
 
+const GameRules = preload("res://scripts/core/game_rules.gd")
+
 ## Data-driven crop lifecycle. World rendering listens to plot_changed; the
 ## farming rules do not depend on TileMap nodes or UI nodes.
 
@@ -8,11 +10,11 @@ signal plot_removed(cell: Vector2i)
 signal plots_reset
 signal action_result(message: String)
 
-const MIN_PLOT := Vector2i(8, 23)
-const MAX_PLOT := Vector2i(14, 27)
+const MIN_PLOT: Vector2i = GameRules.FARM_MIN_CELL
+const MAX_PLOT: Vector2i = GameRules.FARM_MAX_CELL
 const CROP_ID := "turnip"
 const SEED_ID := "turnip_seed"
-const DAYS_TO_GROW: int = 3
+const DAYS_TO_GROW: int = GameRules.TURNIP_GROW_DAYS
 
 var _plots: Dictionary = {}
 var _is_raining: bool = false
@@ -59,7 +61,7 @@ func interact_at_cell(cell: Vector2i) -> bool:
 
 	match state:
 		"empty":
-			if not _spend_energy(3):
+			if not _spend_energy(GameRules.COST_TILL):
 				return _not_enough_energy()
 			_set_plot(cell, {
 				"state": "tilled",
@@ -75,7 +77,7 @@ func interact_at_cell(cell: Vector2i) -> bool:
 			if inventory == null or not inventory.has_item(SEED_ID, 1):
 				action_result.emit("You need a turnip seed.")
 				return false
-			if not _spend_energy(1):
+			if not _spend_energy(GameRules.COST_PLANT):
 				return _not_enough_energy()
 			if not inventory.remove_item(SEED_ID, 1):
 				action_result.emit("Could not use the seed.")
@@ -95,7 +97,7 @@ func interact_at_cell(cell: Vector2i) -> bool:
 			if bool(plot.get("watered", false)):
 				action_result.emit("This crop is already watered today.")
 				return false
-			if not _spend_energy(2):
+			if not _spend_energy(GameRules.COST_WATER):
 				return _not_enough_energy()
 			plot["watered"] = true
 			_set_plot(cell, plot)
@@ -107,13 +109,16 @@ func interact_at_cell(cell: Vector2i) -> bool:
 			if inventory == null or not inventory.can_add_item(CROP_ID, 1):
 				action_result.emit("Your inventory is full. Make room before harvesting.")
 				return false
-			if not _spend_energy(1):
+			if not _spend_energy(GameRules.COST_HARVEST):
 				return _not_enough_energy()
 			if not inventory.add_item(CROP_ID, 1):
 				action_result.emit("Could not add the harvest to your inventory.")
 				return false
 			_plots.erase(key)
 			plot_removed.emit(cell)
+			var state := get_node_or_null("/root/GameState")
+			if state != null and state.has_method("record_turnip_harvested"):
+				state.call("record_turnip_harvested", 1)
 			action_result.emit("Turnip harvested. Nice work!")
 			return true
 
