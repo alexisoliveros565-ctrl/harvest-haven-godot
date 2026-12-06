@@ -70,6 +70,11 @@ func _run() -> void:
 	_expect(village.get_node_or_null("RiverCollision_304") != null and village.get_node_or_null("RiverCollision_856") != null, "river water blocks both banks but leaves the bridge crossing open")
 	var water_animator := village.get_node_or_null("ZoneWaterAnimation")
 	_expect(water_animator != null and int(water_animator.call("get_ripple_count")) >= 14, "village river has animated pixel ripples")
+	var water_material := water_animator.get("material") as ShaderMaterial if water_animator != null else null
+	_expect(water_material != null, "zone water uses the dedicated pixel shimmer shader")
+	if water_material != null:
+		_expect(water_material.shader != null and water_material.shader.resource_path.ends_with("pixel_water_shimmer.gdshader"), "zone water loads the project pixel shimmer shader")
+		_expect(is_equal_approx(float(water_material.get_shader_parameter("shimmer_strength")), 0.035), "water shimmer remains within the subtle pixel-art intensity target")
 	for bystander_id in ["Baker", "Gardener", "Traveler"]:
 		var bystander := village.get_node_or_null("Props/" + bystander_id) as Node2D
 		_expect(bystander != null and bystander.is_in_group("interactable_npc"), bystander_id + " is a walking interactable bystander")
