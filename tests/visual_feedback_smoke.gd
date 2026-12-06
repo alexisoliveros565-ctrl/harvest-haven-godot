@@ -212,7 +212,7 @@ func _run() -> void:
 			_expect(pause_settings.find_child("SfxVolumeSlider", true, false) != null, "pause audio settings expose sound-effects volume")
 			_expect(pause_settings.find_child("MusicVolumeSlider", true, false) != null, "pause audio settings expose music volume")
 			pause_button.pressed.emit()
-			_expect(get_tree().paused, "touch pause button pauses the SceneTree")
+			_expect(root.get_tree().paused, "touch pause button pauses the SceneTree")
 			_expect(pause_panel.visible and hud.get_node("HUDRoot/ModalScrim").visible, "pause opens a blocking pause panel")
 			_expect(not pause_button.visible, "gameplay touch controls hide under the pause overlay")
 			var game_state := root.get_node_or_null("GameState")
@@ -226,11 +226,11 @@ func _run() -> void:
 			var settings_back := pause_settings.get_node_or_null("PauseAudioSettingsLayout/AudioSettingsBackButton") as Button
 			if settings_back != null:
 				settings_back.pressed.emit()
-			_expect(pause_panel.visible and not pause_settings.visible and get_tree().paused, "back from audio settings returns to the paused menu")
+			_expect(pause_panel.visible and not pause_settings.visible and root.get_tree().paused, "back from audio settings returns to the paused menu")
 			var resume_button := pause_panel.get_node_or_null("PauseLayout/ResumeButton") as Button
 			if resume_button != null:
 				resume_button.pressed.emit()
-			_expect(not get_tree().paused and not pause_panel.visible, "resume restores live gameplay")
+			_expect(not root.get_tree().paused and not pause_panel.visible, "resume restores live gameplay")
 			_expect(pause_button.visible, "resume restores the touch pause control")
 			_expect(game_state != null and bool(game_state.get("clock_running")), "resuming restarts the in-game clock")
 
