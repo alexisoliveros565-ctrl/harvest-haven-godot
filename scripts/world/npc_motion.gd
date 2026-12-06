@@ -60,7 +60,8 @@ func _process_idle(delta: float) -> void:
 	_idle_clock += delta
 	_sprite.stop()
 	_sprite.frame = 0
-	_sprite.position = _sprite_home_offset + Vector2(0.0, sin(_idle_clock * 2.5) * 0.65)
+	var idle_bob := -1.0 if sin(_idle_clock * 2.5) > 0.0 else 0.0
+	_sprite.position = _sprite_home_offset + Vector2(0.0, idle_bob)
 	_idle_timer -= delta
 	_look_timer -= delta
 

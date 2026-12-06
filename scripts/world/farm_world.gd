@@ -218,8 +218,10 @@ func _add_yard_prop(node_name: String, texture: Texture2D, center: Vector2, bloc
 	var sprite := Sprite2D.new()
 	sprite.name = node_name
 	sprite.texture = texture
-	sprite.position = center
-	sprite.z_index = int(center.y)
+	var ground_anchor := center + Vector2(0.0, float(texture.get_height()) * 0.5)
+	sprite.position = ground_anchor
+	sprite.offset.y = -float(texture.get_height()) * 0.5
+	sprite.z_index = roundi(ground_anchor.y)
 	sprite.add_to_group("world_decoration")
 	props.add_child(sprite)
 
@@ -234,14 +236,14 @@ func _add_yard_prop(node_name: String, texture: Texture2D, center: Vector2, bloc
 	collision.shape = shape
 	body.add_child(collision)
 	add_child(body)
-
-
 func _add_building(building_name: String, texture: Texture2D, world_position: Vector2) -> void:
 	var sprite := Sprite2D.new()
 	sprite.name = building_name + "Sprite"
 	sprite.texture = texture
-	sprite.position = world_position + Vector2(0, -7)
-	sprite.z_index = int(world_position.y)
+	var ground_anchor := world_position + Vector2(0.0, float(texture.get_height()) * 0.5 - 7.0)
+	sprite.position = ground_anchor
+	sprite.offset.y = -float(texture.get_height()) * 0.5
+	sprite.z_index = roundi(ground_anchor.y)
 	sprite.add_to_group("world_decoration")
 	props.add_child(sprite)
 
@@ -265,8 +267,6 @@ func _add_building(building_name: String, texture: Texture2D, world_position: Ve
 		smoke.speed_scale = 0.72
 		props.add_child(smoke)
 		smoke.play()
-
-
 func _build_mabel() -> void:
 	var mabel := Node2D.new()
 	mabel.name = "Mabel"
@@ -403,9 +403,14 @@ func _build_tiny_farm_hens() -> void:
 		hen.name = str(hen_data["name"])
 		hen.set_script(FARM_ANIMAL_WANDER_SCRIPT)
 		hen.set("definition", HEN_DEFINITION)
-		hen.set("wander_bounds", hen_data["bounds"])
+		var hen_bounds: Rect2 = hen_data["bounds"]
+		hen_bounds.position.y += 8.0
+		hen.set("wander_bounds", hen_bounds)
 		hen.set("wander_seed", int(rng.randi()))
-		hen.position = hen_data["start"]
+		var hen_start: Vector2 = hen_data["start"]
+		hen_start.y += 8.0
+		hen.position = hen_start
+		hen.z_index = roundi(hen.position.y)
 		hen.add_to_group("world_decoration")
 
 		var sprite := Sprite2D.new()
@@ -415,10 +420,9 @@ func _build_tiny_farm_hens() -> void:
 		var atlas_cell: Vector2i = HEN_DEFINITION.get("atlas_cell")
 		sprite.region_rect = Rect2(Vector2(atlas_cell * TILE_SIZE), Vector2(TILE_SIZE, TILE_SIZE))
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sprite.offset.y = -8.0
 		hen.add_child(sprite)
 		props.add_child(hen)
-
-
 func _build_grass() -> void:
 	var grass_cells: Array[Vector2] = [
 		Vector2(6, 17), Vector2(17, 22), Vector2(21, 14), Vector2(25, 29),
@@ -623,8 +627,8 @@ func _build_decorative_tree_line() -> void:
 	for cell in positions:
 		var tree_root := Node2D.new()
 		tree_root.name = "DecorativeTree_%d_%d" % [int(cell.x), int(cell.y)]
-		tree_root.position = (cell + Vector2(0.5, 0.5)) * TILE_SIZE
-		tree_root.z_index = int(tree_root.position.y)
+		tree_root.position = (cell + Vector2(0.5, 0.5)) * TILE_SIZE + Vector2(0.0, 11.0)
+		tree_root.z_index = roundi(tree_root.position.y)
 		tree_root.add_to_group("world_decoration")
 		var leaves := AnimatedSprite2D.new()
 		leaves.name = "Leaves"
@@ -633,12 +637,11 @@ func _build_decorative_tree_line() -> void:
 		leaves.animation = "sway"
 		leaves.frame = rng.randi_range(0, leaves.sprite_frames.get_frame_count("sway") - 1)
 		leaves.speed_scale = rng.randf_range(0.84, 1.12)
-		leaves.position = Vector2(0, -9)
+		leaves.position = Vector2.ZERO
+		leaves.offset.y = -20.0
 		tree_root.add_child(leaves)
 		props.add_child(tree_root)
 		leaves.play()
-
-
 func _build_farmhand() -> void:
 	var farmhand := Node2D.new()
 	farmhand.name = "Farmhand_Tomas"
@@ -646,21 +649,22 @@ func _build_farmhand() -> void:
 	farmhand.set("patrol_distance", 12.0)
 	farmhand.set("patrol_axis", Vector2.RIGHT)
 	farmhand.set("walk_speed", 11.0)
-	farmhand.position = Vector2(26.0 * TILE_SIZE + 8.0, 16.0 * TILE_SIZE + 8.0)
-	farmhand.z_index = int(farmhand.position.y)
+	farmhand.position = Vector2(26.0 * TILE_SIZE + 8.0, 16.0 * TILE_SIZE + 16.0)
+	farmhand.z_index = roundi(farmhand.position.y)
 	farmhand.add_to_group("world_decoration")
 
 	var sprite := AnimatedSprite2D.new()
 	sprite.name = "AnimatedSprite2D"
 	sprite.sprite_frames = FARMER_FRAMES
 	sprite.animation = "walk_down"
-	sprite.position = Vector2(0, -4)
+	sprite.position = Vector2.ZERO
+	sprite.offset.y = -12.0
 	farmhand.add_child(sprite)
 
 	var name_tag := Label.new()
 	name_tag.name = "NameTag"
 	name_tag.text = "Tomas"
-	name_tag.position = Vector2(-15, -26)
+	name_tag.position = Vector2(-15, -34)
 	name_tag.add_theme_font_size_override("font_size", 8)
 	name_tag.add_theme_color_override("font_color", Color(1.0, 0.91, 0.70))
 	name_tag.add_theme_color_override("font_shadow_color", Color(0.12, 0.15, 0.10, 0.9))
@@ -668,8 +672,6 @@ func _build_farmhand() -> void:
 	name_tag.add_theme_constant_override("shadow_offset_y", 1)
 	farmhand.add_child(name_tag)
 	props.add_child(farmhand)
-
-
 func _build_boundaries() -> void:
 	_add_wall(Vector2(WORLD_WIDTH * TILE_SIZE * 0.5, -8), Vector2(WORLD_WIDTH * TILE_SIZE, 16))
 	_add_wall(Vector2(WORLD_WIDTH * TILE_SIZE * 0.5, WORLD_HEIGHT * TILE_SIZE + 8), Vector2(WORLD_WIDTH * TILE_SIZE, 16))

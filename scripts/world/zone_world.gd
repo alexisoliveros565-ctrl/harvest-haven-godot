@@ -434,8 +434,10 @@ func _add_building(node_name: String, texture: Texture2D, cell: Vector2) -> void
 	var sprite := Sprite2D.new()
 	sprite.name = node_name
 	sprite.texture = texture
-	sprite.position = world_position
-	sprite.z_index = int(sprite.position.y)
+	var ground_anchor := world_position + Vector2(0.0, float(texture.get_height()) * 0.5)
+	sprite.position = ground_anchor
+	sprite.offset.y = -float(texture.get_height()) * 0.5
+	sprite.z_index = roundi(ground_anchor.y)
 	_props.add_child(sprite)
 
 	var body := StaticBody2D.new()
@@ -450,18 +452,15 @@ func _add_building(node_name: String, texture: Texture2D, cell: Vector2) -> void
 
 	if node_name in ["Tavern", "Blacksmith", "Cottage_West", "Cottage_East", "Cottage_NorthWest", "Cottage_NorthEast", "Cottage_SouthWest", "Cottage_SouthEast"]:
 		_add_chimney_smoke(node_name + "Smoke", world_position + Vector2(10, -float(texture.get_height()) * 0.35))
-
-
-
 func _add_sprite_prop(node_name: String, texture: Texture2D, cell: Vector2) -> void:
 	var sprite := Sprite2D.new()
 	sprite.name = node_name
 	sprite.texture = texture
-	sprite.position = (cell + Vector2(0.5, 0.5)) * TILE_SIZE
-	sprite.z_index = int(sprite.position.y)
+	var ground_anchor := (cell + Vector2(0.5, 0.5)) * TILE_SIZE + Vector2(0.0, float(texture.get_height()) * 0.5)
+	sprite.position = ground_anchor
+	sprite.offset.y = -float(texture.get_height()) * 0.5
+	sprite.z_index = roundi(ground_anchor.y)
 	_props.add_child(sprite)
-
-
 func _add_chimney_smoke(node_name: String, world_position: Vector2) -> void:
 	var smoke := AnimatedSprite2D.new()
 	smoke.name = node_name
@@ -662,25 +661,24 @@ func _add_npc(node_name: String, cell: Vector2, label_text: String) -> void:
 	npc.set("work_interval", 4.2)
 	npc.set("work_duration", 1.6)
 	npc.set("walk_speed", 12.0)
-	npc.position = (cell + Vector2(0.5, 0.5)) * TILE_SIZE
-	npc.z_index = int(npc.position.y)
+	npc.position = (cell + Vector2(0.5, 0.5)) * TILE_SIZE + Vector2(0.0, 12.0)
+	npc.z_index = roundi(npc.position.y)
 	var sprite := AnimatedSprite2D.new()
 	sprite.name = "AnimatedSprite2D"
 	sprite.sprite_frames = _make_village_npc_frames(_npc_style_index(node_name))
 	sprite.animation = "walk_down"
 	sprite.frame = 0
 	sprite.stop()
+	sprite.offset.y = -12.0
 	npc.add_child(sprite)
 	var label := Label.new()
 	label.name = "NameTag"
 	label.text = label_text
-	label.position = Vector2(-27, -28)
+	label.position = Vector2(-27, -40)
 	label.add_theme_font_size_override("font_size", 7)
 	label.add_theme_color_override("font_color", Color("#f0dfb6"))
 	npc.add_child(label)
 	_props.add_child(npc)
-
-
 func _npc_style_index(node_name: String) -> int:
 	match node_name:
 		"VillageResident":
@@ -711,12 +709,11 @@ func _add_tree(cell: Vector2i) -> void:
 	tree.animation = "sway"
 	tree.frame = _rng.randi_range(0, tree.sprite_frames.get_frame_count("sway") - 1)
 	tree.speed_scale = _rng.randf_range(0.84, 1.1)
-	tree.position = (Vector2(cell) + Vector2(0.5, 0.5)) * TILE_SIZE + Vector2(0, -6)
-	tree.z_index = int(tree.position.y)
+	tree.position = (Vector2(cell) + Vector2(0.5, 0.5)) * TILE_SIZE + Vector2(0.0, 14.0)
+	tree.offset.y = -20.0
+	tree.z_index = roundi(tree.position.y)
 	_props.add_child(tree)
 	tree.play()
-
-
 func _add_grass(cell: Vector2i) -> void:
 	var grass := AnimatedSprite2D.new()
 	grass.name = "Grass_%d_%d" % [cell.x, cell.y]
@@ -724,12 +721,11 @@ func _add_grass(cell: Vector2i) -> void:
 	grass.sprite_frames = _make_frames(GRASS_SHEET, Vector2i(16, 16), "sway", 4.5)
 	grass.animation = "sway"
 	grass.frame = _rng.randi_range(0, grass.sprite_frames.get_frame_count("sway") - 1)
-	grass.position = (Vector2(cell) + Vector2(0.5, 0.5)) * TILE_SIZE
-	grass.z_index = int(grass.position.y)
+	grass.position = (Vector2(cell) + Vector2(0.5, 0.5)) * TILE_SIZE + Vector2(0.0, 8.0)
+	grass.offset.y = -8.0
+	grass.z_index = roundi(grass.position.y)
 	_props.add_child(grass)
 	grass.play()
-
-
 func _add_rock(cell: Vector2i) -> void:
 	var rock := Node2D.new()
 	rock.name = "Rock_%d_%d" % [cell.x, cell.y]

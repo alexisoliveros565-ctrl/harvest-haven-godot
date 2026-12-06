@@ -22,7 +22,7 @@ var _footstep_timer: float = 0.0
 var _interaction_cooldown_remaining: float = 0.0
 var _interaction_buffer_remaining: float = 0.0
 var _idle_clock: float = 0.0
-var z_index_origin_offset: float = 0.0
+var z_index_origin_offset: float = -12.0
 
 
 func _ready() -> void:
@@ -71,7 +71,8 @@ func _physics_process(delta: float) -> void:
 		animated_sprite.stop()
 		animated_sprite.frame = 0
 		_idle_clock += delta
-		animated_sprite.position = Vector2(0.0, sin(_idle_clock * 3.4) * 0.65)
+		var idle_bob := -1.0 if sin(_idle_clock * 3.4) > 0.0 else 0.0
+		animated_sprite.position = Vector2(0.0, idle_bob)
 		_footstep_timer = 0.0
 
 	_update_camera_look_ahead(movement, delta)
