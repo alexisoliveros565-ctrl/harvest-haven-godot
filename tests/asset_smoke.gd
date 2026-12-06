@@ -170,7 +170,7 @@ func _run() -> void:
 			if bounds.size.x <= 0 or bounds.size.y <= 0 or bounds.position.x < 0 or bounds.position.y < 0 or bounds.end.x > 56 * 16 or bounds.end.y > 36 * 16:
 				hen_config_valid = false
 		_expect(hen_config_valid, "farm animal start positions and wander bounds stay inside Harvest Farm")
-		if hen_script != null and tiny_farm_atlas_texture != null:
+		if hen_script != null and tiny_farm_atlas_texture != null and hen_definition != null:
 			var behavior_hen := Node2D.new()
 			behavior_hen.set_script(hen_script)
 			behavior_hen.set("definition", hen_definition)

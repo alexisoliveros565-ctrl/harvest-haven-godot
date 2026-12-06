@@ -111,6 +111,7 @@ func interact_at_cell(cell: Vector2i) -> bool:
 			return true
 
 		"ready":
+			var inventory := get_node_or_null("/root/Inventory")
 			var crop_id := str(plot.get("crop_id", ""))
 			var crop_definition: Resource = CropCatalog.get_definition(crop_id)
 			if crop_definition == null or not bool(crop_definition.call("is_valid_definition")):
