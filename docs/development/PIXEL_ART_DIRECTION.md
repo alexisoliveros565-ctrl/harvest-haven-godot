@@ -37,6 +37,10 @@ The project should feel handmade and calm. Avoid piling on random particles, rai
 - Touch targets should remain large enough for thumbs; visual ornament must not reduce their hit area.
 - The shop panel must keep the same gameplay node paths so automated gameplay tests remain stable.
 
+## Original project art
+
+- Village residents and cottage textures are generated from pixel clusters in the world script, keeping the game self-contained and aligned to the 16px art scale.
+
 ## References consulted
 
 - Godot stable documentation: CanvasItem nearest texture filtering and pixel rendering.

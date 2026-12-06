@@ -72,7 +72,24 @@ func _run() -> void:
 	_expect(village.get_node("Willowbridge").get_script() != null and str(village.get_node("Willowbridge").get_script().resource_path).ends_with("river_bridge.gd"), "Willowbridge uses its pixel-art bridge renderer")
 	var zone_ambience := village.get_node_or_null("ZoneAmbience")
 	_expect(zone_ambience != null, "generated village has a background ambience layer")
-	_expect(zone_ambience != null and int(zone_ambience.call("get_particle_count")) >= 30, "generated zones animate pixel motes, leaves and fireflies")
+	_expect(zone_ambience != null and int(zone_ambience.call("get_particle_count")) >= 34, "village ambience includes gentle motes, drifting leaves and a small firefly group")
+	for cottage_id in ["Cottage_NorthWest", "Cottage_NorthEast", "Cottage_SouthWest", "Cottage_SouthEast"]:
+		_expect(village.get_node_or_null("Props/" + cottage_id) != null, cottage_id + " is visible in the village outskirts")
+	var village_npc_ids := ["VillageResident", "MarketKeeper", "Baker", "Gardener", "Traveler", "Innkeeper", "Scholar", "Fisher"]
+	var unique_npc_regions: Dictionary = {}
+	for npc_id in village_npc_ids:
+		var npc_node := village.get_node_or_null("Props/" + npc_id) as Node2D
+		var npc_sprite: AnimatedSprite2D = null
+		if npc_node != null:
+			npc_sprite = npc_node.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+		_expect(npc_sprite != null, npc_id + " has its own animated character sprite")
+		if npc_sprite != null:
+			var first_frame := npc_sprite.sprite_frames.get_frame_texture("walk_down", 0) as AtlasTexture
+			_expect(first_frame != null, npc_id + " uses a pixel atlas frame")
+			if first_frame != null and first_frame.atlas != null:
+				unique_npc_regions[str(first_frame.atlas.get_instance_id())] = true
+			_expect(npc_sprite.sprite_frames.has_animation("work"), npc_id + " includes a profession action animation")
+	_expect(unique_npc_regions.size() == 8, "all eight village residents use visually distinct sprite frames")
 	_expect(manager.call("get_discovered_zones").has("bluebell_village"), "village discovery is persisted")
 	var village_resident := village.get_node_or_null("Props/VillageResident") as Node2D
 	_expect(village_resident != null and village_resident.get_script() != null and str(village_resident.get_script().resource_path).ends_with("npc_motion.gd"), "village resident has the NPC motion controller")

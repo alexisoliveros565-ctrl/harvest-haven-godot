@@ -28,14 +28,14 @@ const WOODPILE_TEXTURE: Texture2D = preload("res://assets/village_props/woodpile
 const CHIMNEY_SMOKE_FRAMES: SpriteFrames = preload("res://assets/props/chimney_smoke_frames.tres")
 const LAMP_POST_FRAMES: SpriteFrames = preload("res://assets/props/lamp_post_frames.tres")
 const SHOP_TEXTURE: Texture2D = preload("res://assets/buildings/shop.png")
-const MAGE_FRAMES: SpriteFrames = preload("res://assets/characters/mage_frames.tres")
+# Village NPC and cottage textures are generated at the project 16px pixel scale.
 const OAK_SHEET: Texture2D = preload("res://assets/props/oak_tree_sheet.png")
 const GRASS_SHEET: Texture2D = preload("res://assets/props/tall_grass_sheet.png")
 const LANDMARK_SCRIPT: Script = preload("res://scripts/world/zone_landmark.gd")
 const NPC_MOTION_SCRIPT: Script = preload("res://scripts/world/npc_motion.gd")
 const ZONE_WATER_SCRIPT: Script = preload("res://scripts/world/zone_water.gd")
 const RIVER_BRIDGE_SCRIPT: Script = preload("res://scripts/world/river_bridge.gd")
-const FARMER_FRAMES: SpriteFrames = preload("res://assets/characters/farmer_frames.tres")
+
 const ZONE_AMBIENCE_SCRIPT: Script = preload("res://scripts/world/zone_ambience.gd")
 const BOARD_MARKER_SCRIPT: Script = preload("res://scripts/world/notice_board_marker.gd")
 
@@ -171,7 +171,7 @@ func _paint_water(center: Vector2i, width: int, height: int) -> void:
 
 func _build_village() -> void:
 	_build_village_river()
-	# Stone market square, road running between the western and woodland gates.
+	# A readable central square, with a main road and short home lanes.
 	for y in range(18, 31):
 		for x in range(25, 48):
 			_ground.set_cell(Vector2i(x, y), 0, Vector2i(7, 0))
@@ -179,13 +179,24 @@ func _build_village() -> void:
 	_paint_path(36, 0, 36, 47, 2)
 	_paint_path(36, 24, 52, 24, 2)
 
+	# Six homes frame the village instead of leaving the outer lanes empty.
+	_add_building("Cottage_NorthWest", _village_cottage_texture(0), Vector2(7, 13))
 	_add_building("Cottage_West", HOUSE_TEXTURE, Vector2(15, 13))
 	_add_building("Cottage_East", HOUSE_BLUE_TEXTURE, Vector2(57, 13))
+	_add_building("Cottage_NorthEast", _village_cottage_texture(2), Vector2(65, 13))
+	_add_building("Cottage_SouthWest", _village_cottage_texture(1), Vector2(7, 40))
+	_add_building("Cottage_SouthEast", _village_cottage_texture(3), Vector2(65, 40))
 	_add_building("VillageShop", SHOP_TEXTURE, Vector2(50, 35))
 	_add_building("Tavern", TAVERN_TEXTURE, Vector2(15, 35))
 	_add_building("Blacksmith", BLACKSMITH_TEXTURE, Vector2(57, 35))
 
-	# Actual CC0 market and village furniture sprites replace the old hand-drawn stand-ins.
+	# Short lanes connect the houses to the main street without blocking the plaza.
+	for home_x in [7, 15, 57, 65]:
+		_paint_path(home_x, 15, home_x, 24, 2)
+	_paint_path(7, 39, 15, 39, 2)
+	_paint_path(57, 39, 65, 39, 2)
+
+	# Market furniture, useful landmarks and small garden details.
 	_add_sprite_prop("MarketStallRed", MARKET_STALL_RED_TEXTURE, Vector2(29, 22))
 	_add_sprite_prop("MarketStallBlue", MARKET_STALL_BLUE_TEXTURE, Vector2(43, 22))
 	_add_sprite_prop("NoticeBoard", NOTICE_BOARD_TEXTURE, Vector2(39, 18))
@@ -213,15 +224,23 @@ func _build_village() -> void:
 	_add_sprite_prop("Haystack", HAYSTACK_TEXTURE, Vector2(22, 29))
 	_add_sprite_prop("VillageSignpost", SIGNPOST_TEXTURE, Vector2(10, 23))
 	_add_sprite_prop("SmithWoodpile", WOODPILE_TEXTURE, Vector2(60, 33))
+	_add_sprite_prop("CottageGarden_West", FLOWER_POT_TEXTURE, Vector2(4, 17))
+	_add_sprite_prop("CottageGarden_East", FLOWER_POT_TEXTURE, Vector2(68, 17))
+	_add_sprite_prop("SouthGarden_West", FLOWER_POT_TEXTURE, Vector2(4, 42))
+	_add_sprite_prop("SouthGarden_East", FLOWER_POT_TEXTURE, Vector2(68, 42))
 	_add_lamp_post("MarketLamp_West", Vector2(24, 30))
 	_add_lamp_post("MarketLamp_East", Vector2(48, 30))
 	_add_lamp_post("TavernLamp", Vector2(15, 30))
 
+	# Residents keep their stable node names for dialogue and interaction tests.
 	_add_npc("VillageResident", Vector2(34, 22), "Mabel's neighbour")
 	_add_npc("MarketKeeper", Vector2(47, 25), "Market keeper")
 	_add_npc("Baker", Vector2(28, 31), "Village baker")
 	_add_npc("Gardener", Vector2(20, 28), "Village gardener")
 	_add_npc("Traveler", Vector2(57, 26), "Passing traveler")
+	_add_npc("Innkeeper", Vector2(15, 39), "The innkeeper")
+	_add_npc("Scholar", Vector2(43, 15), "Village scholar")
+	_add_npc("Fisher", Vector2(61, 17), "River fisher")
 
 
 func _build_village_river() -> void:
@@ -335,6 +354,79 @@ func _build_mine() -> void:
 		_add_rock(cell)
 
 
+func _pixel_rect(image: Image, origin: Vector2i, x: int, y: int, width: int, height: int, color: Color) -> void:
+	for py in range(y, y + height):
+		for px in range(x, x + width):
+			var target := origin + Vector2i(px, py)
+			if target.x >= 0 and target.x < image.get_width() and target.y >= 0 and target.y < image.get_height():
+				image.set_pixel(target.x, target.y, color)
+
+
+func _village_cottage_texture(variant_index: int) -> Texture2D:
+	var image := Image.create(48, 48, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	var roof_colors: Array[Color] = [Color("#8b4f45"), Color("#66564b"), Color("#52728a"), Color("#6c6959")]
+	var roof_highlights: Array[Color] = [Color("#b86c54"), Color("#9a795c"), Color("#83a5b7"), Color("#969078")]
+	var wall_colors: Array[Color] = [Color("#d4b982"), Color("#b6a27a"), Color("#c4b58b"), Color("#9b856b")]
+	var wall_lights: Array[Color] = [Color("#ead6a8"), Color("#d6c39a"), Color("#e7d6ac"), Color("#c4ab82")]
+	var roof: Color = roof_colors[posmod(variant_index, 4)]
+	var roof_light: Color = roof_highlights[posmod(variant_index, 4)]
+	var wall: Color = wall_colors[posmod(variant_index, 4)]
+	var wall_light: Color = wall_lights[posmod(variant_index, 4)]
+	var outline := Color("#302d32")
+	var wood := Color("#74503d")
+	var door := Color("#694936")
+	var window := Color("#8ab6b1")
+	_pixel_rect(image, Vector2i.ZERO, 5, 43, 38, 3, Color("#393b36"))
+	_pixel_rect(image, Vector2i.ZERO, 8, 36, 32, 8, outline)
+	_pixel_rect(image, Vector2i.ZERO, 9, 37, 30, 5, Color("#b8ad91"))
+	_pixel_rect(image, Vector2i.ZERO, 10, 21, 28, 17, wall)
+	_pixel_rect(image, Vector2i.ZERO, 11, 22, 26, 14, wall_light)
+	_pixel_rect(image, Vector2i.ZERO, 10, 34, 28, 4, wall)
+	if variant_index == 0:
+		_pixel_rect(image, Vector2i.ZERO, 5, 18, 38, 5, roof)
+		_pixel_rect(image, Vector2i.ZERO, 8, 15, 32, 5, roof)
+		_pixel_rect(image, Vector2i.ZERO, 12, 12, 24, 5, roof)
+		_pixel_rect(image, Vector2i.ZERO, 17, 9, 14, 5, roof)
+	elif variant_index == 1:
+		_pixel_rect(image, Vector2i.ZERO, 5, 13, 38, 11, roof)
+		_pixel_rect(image, Vector2i.ZERO, 8, 10, 32, 4, roof)
+		_pixel_rect(image, Vector2i.ZERO, 13, 7, 22, 4, roof)
+	elif variant_index == 2:
+		_pixel_rect(image, Vector2i.ZERO, 6, 16, 36, 8, roof)
+		_pixel_rect(image, Vector2i.ZERO, 10, 12, 28, 6, roof)
+		_pixel_rect(image, Vector2i.ZERO, 15, 8, 18, 6, roof)
+		_pixel_rect(image, Vector2i.ZERO, 20, 8, 8, 7, roof_light)
+	else:
+		_pixel_rect(image, Vector2i.ZERO, 6, 14, 36, 10, roof)
+		_pixel_rect(image, Vector2i.ZERO, 9, 11, 33, 4, roof)
+	_pixel_rect(image, Vector2i.ZERO, 7, 18, 34, 2, roof_light)
+	_pixel_rect(image, Vector2i.ZERO, 6, 22, 36, 2, outline)
+	_pixel_rect(image, Vector2i.ZERO, 9, 21, 30, 2, outline)
+	_pixel_rect(image, Vector2i.ZERO, 21, 28, 8, 10, outline)
+	_pixel_rect(image, Vector2i.ZERO, 22, 29, 6, 9, door)
+	_pixel_rect(image, Vector2i.ZERO, 26, 33, 1, 1, Color("#d9a955"))
+	for wx in [13, 32]:
+		_pixel_rect(image, Vector2i.ZERO, wx, 25, 6, 7, outline)
+		_pixel_rect(image, Vector2i.ZERO, wx + 1, 26, 4, 5, window)
+		_pixel_rect(image, Vector2i.ZERO, wx + 2, 26, 1, 5, Color("#c8d5c0"))
+		_pixel_rect(image, Vector2i.ZERO, wx + 1, 28, 4, 1, outline)
+	_pixel_rect(image, Vector2i.ZERO, 33, 5, 6, 10, outline)
+	_pixel_rect(image, Vector2i.ZERO, 34, 6, 4, 8, wall)
+	_pixel_rect(image, Vector2i.ZERO, 32, 5, 8, 2, outline)
+	_pixel_rect(image, Vector2i.ZERO, 19, 38, 12, 2, wood)
+	_pixel_rect(image, Vector2i.ZERO, 20, 40, 10, 2, Color("#996a48"))
+	_pixel_rect(image, Vector2i.ZERO, 21, 42, 8, 1, outline)
+	_pixel_rect(image, Vector2i.ZERO, 12, 32, 8, 2, wood)
+	_pixel_rect(image, Vector2i.ZERO, 13, 31, 2, 1, Color("#71945a"))
+	_pixel_rect(image, Vector2i.ZERO, 16, 30, 2, 2, Color("#c87c68"))
+	if variant_index in [1, 3]:
+		_pixel_rect(image, Vector2i.ZERO, 2, 30, 5, 2, wood)
+		_pixel_rect(image, Vector2i.ZERO, 3, 32, 1, 7, outline)
+		_pixel_rect(image, Vector2i.ZERO, 4, 31, 3, 1, Color("#d9a955"))
+	return ImageTexture.create_from_image(image)
+
+
 func _add_building(node_name: String, texture: Texture2D, cell: Vector2) -> void:
 	var world_position := (cell + Vector2(0.5, 0.5)) * TILE_SIZE
 	var sprite := Sprite2D.new()
@@ -354,7 +446,7 @@ func _add_building(node_name: String, texture: Texture2D, cell: Vector2) -> void
 	body.add_child(collision)
 	_props.add_child(body)
 
-	if node_name in ["Tavern", "Blacksmith", "Cottage_West", "Cottage_East"]:
+	if node_name in ["Tavern", "Blacksmith", "Cottage_West", "Cottage_East", "Cottage_NorthWest", "Cottage_NorthEast", "Cottage_SouthWest", "Cottage_SouthEast"]:
 		_add_chimney_smoke(node_name + "Smoke", world_position + Vector2(10, -float(texture.get_height()) * 0.35))
 
 
@@ -404,18 +496,175 @@ func _on_time_changed(_minutes: int, _clock_text: String, _night: bool) -> void:
 	_sync_lamp_posts()
 
 
+func _draw_village_npc_frame(image: Image, origin: Vector2i, style_index: int, row: int, frame_index: int) -> void:
+	var skin_colors: Array[Color] = [Color("#e2b38d"), Color("#dca77f"), Color("#edc29b"), Color("#d9aa84"), Color("#d5a17f"), Color("#e6b894"), Color("#d8a987"), Color("#d7a17d")]
+	var hair_colors: Array[Color] = [Color("#b8b8a8"), Color("#73503d"), Color("#6a493a"), Color("#6f8b55"), Color("#463c3a"), Color("#985b42"), Color("#52728a"), Color("#423b38")]
+	var coat_colors: Array[Color] = [Color("#775b83"), Color("#63845f"), Color("#e2d0ac"), Color("#6e8b58"), Color("#5f637c"), Color("#7e5160"), Color("#596e91"), Color("#507d80")]
+	var trim_colors: Array[Color] = [Color("#d7b66f"), Color("#d5a95d"), Color("#a85f4c"), Color("#b8c36e"), Color("#c1a879"), Color("#e0c49a"), Color("#bba6ce"), Color("#8db8b5")]
+	var skin: Color = skin_colors[style_index]
+	var hair: Color = hair_colors[style_index]
+	var coat: Color = coat_colors[style_index]
+	var trim: Color = trim_colors[style_index]
+	var outline := Color("#302d32")
+	var boot := Color("#514039")
+	var is_work: bool = row == 4
+	var is_back: bool = row == 3
+	var is_side: bool = row == 1 or row == 2
+	var step: int = frame_index % 4
+	_pixel_rect(image, origin, 4, 22, 8, 1, Color("#3d3b36", 0.8))
+	# Head, neck and hair/hood silhouette.
+	_pixel_rect(image, origin, 4, 2, 8, 9, outline)
+	_pixel_rect(image, origin, 5, 3, 6, 7, skin)
+	_pixel_rect(image, origin, 4, 2, 8, 3, hair)
+	_pixel_rect(image, origin, 4, 4, 2, 5, hair)
+	_pixel_rect(image, origin, 10, 4, 2, 5, hair)
+	if style_index == 1:
+		_pixel_rect(image, origin, 2, 2, 12, 2, outline)
+		_pixel_rect(image, origin, 3, 1, 10, 2, Color("#c8a66a"))
+	elif style_index == 2:
+		_pixel_rect(image, origin, 5, 0, 6, 4, outline)
+		_pixel_rect(image, origin, 6, 1, 4, 2, Color("#eee5d1"))
+	elif style_index == 3:
+		_pixel_rect(image, origin, 4, 1, 8, 3, outline)
+		_pixel_rect(image, origin, 5, 1, 6, 2, Color("#78975c"))
+	elif style_index in [4, 6]:
+		_pixel_rect(image, origin, 3, 2, 10, 7, outline)
+		_pixel_rect(image, origin, 4, 3, 8, 5, coat)
+	elif style_index == 5:
+		_pixel_rect(image, origin, 10, 0, 4, 4, outline)
+		_pixel_rect(image, origin, 11, 1, 2, 2, Color("#b66e52"))
+	elif style_index == 7:
+		_pixel_rect(image, origin, 4, 1, 8, 3, outline)
+		_pixel_rect(image, origin, 5, 1, 6, 2, Color("#5c8b91"))
+	# Eyes only appear on the front and side views.
+	if row == 0:
+		_pixel_rect(image, origin, 6, 7, 1, 1, outline)
+		_pixel_rect(image, origin, 9, 7, 1, 1, outline)
+	elif is_side:
+		var eye_x: int = 9 if row == 2 else 6
+		_pixel_rect(image, origin, eye_x, 7, 1, 1, outline)
+	# Body outline, shoulders, sleeves and clothing.
+	_pixel_rect(image, origin, 3, 11, 10, 8, outline)
+	_pixel_rect(image, origin, 4, 12, 8, 6, coat)
+	_pixel_rect(image, origin, 2, 12, 2, 6, outline)
+	_pixel_rect(image, origin, 12, 12, 2, 6, outline)
+	_pixel_rect(image, origin, 2, 13, 1, 4, skin)
+	_pixel_rect(image, origin, 13, 13, 1, 4, skin)
+	_pixel_rect(image, origin, 4, 17, 8, 1, trim)
+	_pixel_rect(image, origin, 7, 11, 2, 7, trim)
+	if style_index in [2, 5]:
+		_pixel_rect(image, origin, 5, 13, 6, 5, Color("#e8d9bd"))
+		_pixel_rect(image, origin, 7, 13, 2, 5, trim)
+	elif style_index == 6:
+		_pixel_rect(image, origin, 4, 15, 8, 3, Color("#46556e"))
+		_pixel_rect(image, origin, 5, 15, 6, 1, trim)
+	# Work poses lift the arms; walking frames alternate feet.
+	if is_work:
+		_pixel_rect(image, origin, 1, 10, 3, 3, outline)
+		_pixel_rect(image, origin, 2, 10, 2, 2, skin)
+		_pixel_rect(image, origin, 12, 10, 3, 3, outline)
+		_pixel_rect(image, origin, 12, 10, 2, 2, skin)
+	else:
+		_pixel_rect(image, origin, 2, 16, 2, 3, skin)
+		_pixel_rect(image, origin, 12, 16, 2, 3, skin)
+	# Personal props create readable silhouettes at the tiny sprite scale.
+	if style_index == 0:
+		_pixel_rect(image, origin, 1, 16, 1, 7, Color("#8f7654"))
+	elif style_index == 1:
+		_pixel_rect(image, origin, 12, 15, 3, 4, Color("#9a7049"))
+		_pixel_rect(image, origin, 13, 16, 1, 2, trim)
+	elif style_index == 3:
+		_pixel_rect(image, origin, 12, 15, 3, 3, Color("#79965a"))
+		_pixel_rect(image, origin, 13, 14, 1, 1, Color("#8cb66a"))
+	elif style_index == 4:
+		_pixel_rect(image, origin, 3, 12, 2, 6, Color("#927455"))
+	elif style_index == 6:
+		_pixel_rect(image, origin, 12, 14, 3, 4, Color("#5d6b8d"))
+		_pixel_rect(image, origin, 13, 15, 1, 2, Color("#ead9b1"))
+	elif style_index == 7:
+		_pixel_rect(image, origin, 12, 15, 3, 4, Color("#477c86"))
+		_pixel_rect(image, origin, 13, 14, 1, 1, Color("#8ab6b1"))
+	# Feet change by a pixel each frame; the back pose hides facial details.
+	var left_step: int = 0 if step in [0, 2] else 1
+	var right_step: int = 1 if step in [0, 2] else 0
+	_pixel_rect(image, origin, 5, 18 + left_step, 3, 4 - left_step, outline)
+	_pixel_rect(image, origin, 5, 19 + left_step, 2, 3 - left_step, boot)
+	_pixel_rect(image, origin, 8, 18 + right_step, 3, 4 - right_step, outline)
+	_pixel_rect(image, origin, 9, 19 + right_step, 2, 3 - right_step, boot)
+	if is_back:
+		_pixel_rect(image, origin, 5, 3, 6, 5, hair)
+		_pixel_rect(image, origin, 4, 7, 8, 2, hair)
+
+
+func _make_village_npc_frames(style_index: int) -> SpriteFrames:
+	var character_image := Image.create(64, 120, false, Image.FORMAT_RGBA8)
+	character_image.fill(Color(0, 0, 0, 0))
+	for row in range(5):
+		for frame_index in range(4):
+			_draw_village_npc_frame(character_image, Vector2i(frame_index * 16, row * 24), style_index, row, frame_index)
+	var character_atlas := ImageTexture.create_from_image(character_image)
+	var result := SpriteFrames.new()
+	var animation_names: Array[String] = ["walk_down", "walk_left", "walk_right", "walk_up"]
+	for row in range(animation_names.size()):
+		var animation_name: String = animation_names[row]
+		result.add_animation(animation_name)
+		result.set_animation_speed(animation_name, 7.0)
+		result.set_animation_loop(animation_name, true)
+		for frame_index in range(4):
+			var atlas_frame := AtlasTexture.new()
+			atlas_frame.atlas = character_atlas
+			atlas_frame.region = Rect2(Vector2(frame_index * 16, row * 24), Vector2(16, 24))
+			result.add_frame(animation_name, atlas_frame)
+	result.add_animation("work")
+	result.set_animation_speed("work", 4.0)
+	result.set_animation_loop("work", true)
+	for frame_index in range(4):
+		var work_frame := AtlasTexture.new()
+		work_frame.atlas = character_atlas
+		work_frame.region = Rect2(Vector2(frame_index * 16, 96), Vector2(16, 24))
+		result.add_frame("work", work_frame)
+	return result
+
+
 func _add_npc(node_name: String, cell: Vector2, label_text: String) -> void:
 	var npc := Node2D.new()
 	npc.name = node_name
 	npc.add_to_group("interactable_npc")
 	npc.set_script(NPC_MOTION_SCRIPT)
-	npc.set("patrol_distance", 10.0 if node_name == "VillageResident" else 6.0)
+	var patrol_distance: float = 6.0
+	var patrol_axis := Vector2.RIGHT
+	var work_cycle_enabled: bool = node_name in ["MarketKeeper", "Baker", "Gardener", "Innkeeper", "Scholar", "Fisher"]
+	match node_name:
+		"VillageResident":
+			patrol_distance = 10.0
+		"MarketKeeper":
+			patrol_distance = 0.0
+		"Baker":
+			patrol_distance = 3.0
+		"Gardener":
+			patrol_distance = 4.0
+			patrol_axis = Vector2.DOWN
+		"Traveler":
+			patrol_distance = 14.0
+			work_cycle_enabled = false
+		"Innkeeper":
+			patrol_distance = 0.0
+		"Scholar":
+			patrol_distance = 3.0
+			patrol_axis = Vector2.DOWN
+		"Fisher":
+			patrol_distance = 5.0
+	npc.set("patrol_distance", patrol_distance)
+	npc.set("patrol_axis", patrol_axis)
+	npc.set("work_cycle_enabled", work_cycle_enabled)
+	npc.set("work_interval", 4.2)
+	npc.set("work_duration", 1.6)
 	npc.set("walk_speed", 12.0)
 	npc.position = (cell + Vector2(0.5, 0.5)) * TILE_SIZE
 	npc.z_index = int(npc.position.y)
 	var sprite := AnimatedSprite2D.new()
 	sprite.name = "AnimatedSprite2D"
-	sprite.sprite_frames = FARMER_FRAMES if node_name in ["Baker", "Gardener"] else MAGE_FRAMES
+	sprite.sprite_frames = _make_village_npc_frames(_npc_style_index(node_name))
 	sprite.animation = "walk_down"
 	sprite.frame = 0
 	sprite.stop()
@@ -428,6 +677,28 @@ func _add_npc(node_name: String, cell: Vector2, label_text: String) -> void:
 	label.add_theme_color_override("font_color", Color("#f0dfb6"))
 	npc.add_child(label)
 	_props.add_child(npc)
+
+
+func _npc_style_index(node_name: String) -> int:
+	match node_name:
+		"VillageResident":
+			return 0
+		"MarketKeeper":
+			return 1
+		"Baker":
+			return 2
+		"Gardener":
+			return 3
+		"Traveler":
+			return 4
+		"Innkeeper":
+			return 5
+		"Scholar":
+			return 6
+		"Fisher":
+			return 7
+		_:
+			return 0
 
 
 func _add_tree(cell: Vector2i) -> void:

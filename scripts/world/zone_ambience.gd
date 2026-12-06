@@ -36,7 +36,7 @@ func _ready() -> void:
 			"phase": _rng.randf_range(0.0, TAU),
 			"size": 2 if index % 2 == 0 else 3
 		})
-	var firefly_count: int = 8 if zone_id in ["whispering_woods", "bluebell_lake"] else 0
+	var firefly_count: int = 8 if zone_id in ["whispering_woods", "bluebell_lake"] else (4 if zone_id == "bluebell_village" else 0)
 	for index in range(firefly_count):
 		_fireflies.append({
 			"position": Vector2(_rng.randf_range(420.0, 730.0), _rng.randf_range(120.0, 380.0)),
