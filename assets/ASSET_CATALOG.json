@@ -1,0 +1,447 @@
+{
+  "schema_version": 1,
+  "project": "Harvest Haven",
+  "reviewed_on": "2026-12-06",
+  "visual_contract": {
+    "camera": "top-down",
+    "target_tile_size_px": 16,
+    "rendering": "nearest-neighbor, crisp pixels",
+    "palette": "warm natural greens, soil browns, water blue-greens and restrained honey-gold accents",
+    "platform": "Android, landscape, Godot 4.7, GL Compatibility"
+  },
+  "licensing_policy": {
+    "preferred_licenses": [
+      "CC0-1.0",
+      "public-domain dedication"
+    ],
+    "allow_other_open_licenses_only_when": "Their exact terms are recorded and any required attribution is shipped with the game.",
+    "reject_when": [
+      "The license is missing or ambiguous",
+      "The download is only a preview of a paid pack and the needed assets are not in the free sampler",
+      "The asset cannot be adapted to the project's top-down pixel scale and palette without degrading readability",
+      "The listing permits game use but does not grant a sufficiently clear open license for the project's intended reuse"
+    ],
+    "statuses": {
+      "imported_and_licensed": "Archive was imported, license recorded, and assets are present in the repository.",
+      "source_verified_pending_download": "The source page and CC0 grant were checked; archive has not yet been imported.",
+      "review_after_download": "The source is promising, but exact frames, palette, transparency, slicing or integration still need inspection.",
+      "blocked": "Do not import until the stated license or compatibility issue is resolved."
+    }
+  },
+  "sources": [
+    {
+      "id": "pixemith_existing_bundle",
+      "title": "Pixemith free top-down RPG characters, nature tileset, village map, animated props and UI pack",
+      "author": "Arslan Eren (Pixemith)",
+      "license": "CC0-1.0",
+      "source_urls": [
+        "https://arslaneren-dev.itch.io/free-top-down-rpg-characters",
+        "https://arslaneren-dev.itch.io/free-pixel-art-village-map-pack-16x16",
+        "https://arslaneren-dev.itch.io/free-pixel-art-nature-tileset-16x16",
+        "https://arslaneren-dev.itch.io/free-animated-pixel-art-props-16x16",
+        "https://arslaneren-dev.itch.io/free-pixel-ui-pack"
+      ],
+      "categories": [
+        "characters",
+        "nature_tiles",
+        "village_buildings",
+        "village_props",
+        "animated_props",
+        "ui"
+      ],
+      "status": "imported_and_licensed",
+      "repository_paths": [
+        "assets/characters",
+        "assets/buildings",
+        "assets/props",
+        "assets/tilesets",
+        "assets/village_props",
+        "pixemith_ui"
+      ],
+      "notes": "Already recorded in assets/LICENSES.md. Keep existing imported files until replacements are visually checked."
+    },
+    {
+      "id": "farm_friends_free_sampler",
+      "title": "Farm Friends Top-Down Pack — Free Sampler",
+      "author": "VeniceMenaceBakingCo",
+      "license": "CC0-1.0",
+      "source_urls": [
+        "https://venicemenacebakingco.itch.io/farm-friends-topdown-pack-free-sampler"
+      ],
+      "sampler_contents": [
+        "14 pasture and path/yard tiles",
+        "top-down sheep sprite",
+        "top-down goat sprite",
+        "wheat in 4 growth stages",
+        "fox farmhand NPC with 2-frame idle"
+      ],
+      "sampler_archive": "farm-friends-topdown-pack-free-sampler.zip",
+      "full_pack_is_paid": true,
+      "categories": [
+        "farm_animals",
+        "crop_growth",
+        "farm_tiles",
+        "character"
+      ],
+      "status": "source_verified_pending_download",
+      "target_directory": "assets/third_party/farm_friends/",
+      "integration_notes": [
+        "Sampler only; do not assume the paid pack's extra animals, walk frames or full scene are included.",
+        "The listing describes a loose tile arrangement and white-background PNGs; inspect the archive before slicing or removing backgrounds.",
+        "Check sprite scale and palette against the existing player and village before enabling these assets in a live scene."
+      ],
+      "ai_assisted_graphics_disclosed_by_author": true
+    },
+    {
+      "id": "cozy_farm_free_sampler",
+      "title": "Cozy Farm Top-Down Pack — Free Sampler",
+      "author": "VeniceMenaceBakingCo",
+      "license": "CC0-1.0",
+      "source_urls": [
+        "https://venicemenacebakingco.itch.io/cozy-farm-topdown-pack-free-sampler"
+      ],
+      "sampler_contents": [
+        "16 farm tiles",
+        "static chicken sprite",
+        "static pig sprite",
+        "static cow sprite",
+        "fox farmer NPC sprite"
+      ],
+      "sampler_archive": "cozy-farm-topdown-pack-free-sampler.zip",
+      "full_pack_is_paid": true,
+      "categories": [
+        "farm_animals",
+        "farm_tiles",
+        "character"
+      ],
+      "status": "source_verified_pending_download",
+      "target_directory": "assets/third_party/cozy_farm/",
+      "integration_notes": [
+        "Sampler is the free CC0 download; the complete crop and props sheet belongs to the paid pack.",
+        "Animal sprites are described as static, not animated sheets.",
+        "Check visual match with the Farm Friends sampler before mixing both sets in one scene."
+      ],
+      "ai_assisted_graphics_disclosed_by_author": true
+    },
+    {
+      "id": "bakery_interior_free_sampler",
+      "title": "Bakery Cozy Interior Top-Down Pack — Free Sampler",
+      "author": "VeniceMenaceBakingCo",
+      "license": "CC0-1.0",
+      "source_urls": [
+        "https://venicemenacebakingco.itch.io/bakery-cozy-interior-topdown-pack-free-sampler"
+      ],
+      "sampler_contents": [
+        "selection of bakery interior tiles",
+        "fox baker NPC sprite",
+        "selection of bakery props"
+      ],
+      "sampler_archive": "bakery-cozy-interior-topdown-pack-free-sampler.zip",
+      "full_pack_is_paid": true,
+      "categories": [
+        "interiors",
+        "furniture_and_props",
+        "character"
+      ],
+      "status": "source_verified_pending_download",
+      "target_directory": "assets/third_party/bakery_interior/",
+      "integration_notes": [
+        "Use only the files inside the free sampler; the complete 32-tile sheet, all props and wide scene are paid.",
+        "Inspect tile dimensions and palette before changing the farmhouse or village interiors."
+      ],
+      "ai_assisted_graphics_disclosed_by_author": true
+    },
+    {
+      "id": "forest_grove_free_sampler",
+      "title": "Forest Grove Top-Down Pack — Free Sampler",
+      "author": "VeniceMenaceBakingCo",
+      "license": "CC0-1.0",
+      "source_urls": [
+        "https://venicemenacebakingco.itch.io/forest-grove-topdown-pack-free-sampler"
+      ],
+      "sampler_contents": [
+        "selection of large top-down forest ground tiles",
+        "fox ranger NPC sprite",
+        "selection of nature props"
+      ],
+      "sampler_archive": "forest-grove-topdown-pack-free-sampler.zip",
+      "full_pack_is_paid": true,
+      "categories": [
+        "forest_tiles",
+        "nature_props",
+        "character"
+      ],
+      "status": "source_verified_pending_download",
+      "target_directory": "assets/third_party/forest_grove/",
+      "integration_notes": [
+        "The free sampler is CC0; the complete six-ground-tile set and nine props are in the paid pack.",
+        "Test whether its larger tiles can be used as scenery without breaking the 16px world grid."
+      ],
+      "ai_assisted_graphics_disclosed_by_author": true
+    },
+    {
+      "id": "soft_rooms_bgm",
+      "title": "Soft Rooms — 8 Seamless Chill BGM Loops",
+      "author": "sheetwise",
+      "license": "CC0-1.0",
+      "source_urls": [
+        "https://sheetwise.itch.io/soft-rooms-bgm-loops"
+      ],
+      "sampler_archive": "Soft-Rooms-BGM-Loops-OGG.zip",
+      "archive_size": "2.9 MB",
+      "audio_format": "OGG Vorbis, 44.1 kHz stereo",
+      "tracks": [
+        "Velvet Hour — hub/café/title",
+        "Floating Menu — menu/world map",
+        "Lantern Steps — exploration",
+        "Rain on Glass — night",
+        "Corner Shop — shop/inventory",
+        "Deep Cellar — cave",
+        "Sunday Walk — village",
+        "Homeward — rest/credits"
+      ],
+      "categories": [
+        "music"
+      ],
+      "status": "source_verified_pending_download",
+      "target_directory": "assets/audio/bgm/soft_rooms/",
+      "integration_notes": [
+        "Eight-bar seamless loops; preserve OGG files rather than converting to MP3.",
+        "Map tracks to the existing AudioManager only after the archives are imported and tested."
+      ],
+      "ai_assisted_synthesis_disclosed_by_author": true
+    },
+    {
+      "id": "pocket_blips_sfx",
+      "title": "Pocket Blips — 100 Free UI & Game Sound Effects",
+      "author": "sheetwise",
+      "license": "CC0-1.0",
+      "source_urls": [
+        "https://sheetwise.itch.io/pocket-blips-sfx"
+      ],
+      "sampler_archive": "Pocket-Blips-SFX.zip",
+      "archive_size": "5.4 MB",
+      "audio_formats": [
+        "OGG Vorbis",
+        "WAV 44.1 kHz 16-bit mono"
+      ],
+      "categories": [
+        "ui_sfx",
+        "pickup_sfx",
+        "notification_sfx",
+        "transition_sfx"
+      ],
+      "status": "source_verified_pending_download",
+      "target_directory": "assets/audio/sfx/pocket_blips/",
+      "integration_notes": [
+        "Use only categories that exist in Harvest Haven: UI click/confirm/error/notify/toggle, pickup, and transition.",
+        "Do not wire unrelated action categories into farming gameplay.",
+        "Import a small selected subset first; do not load all 100 sounds into active scenes."
+      ],
+      "ai_assisted_synthesis_disclosed_by_author": true
+    },
+    {
+      "id": "kenney_tiny_farm_1_0",
+      "title": "Tiny Farm (1.0)",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "source_urls": [
+        "https://kenney.nl/assets/tiny-farm"
+      ],
+      "version": "1.0",
+      "categories": [
+        "farm_tiles",
+        "crop_assets",
+        "farm_props",
+        "animal_sprites",
+        "tile_atlas"
+      ],
+      "status": "imported_and_licensed",
+      "repository_paths": [
+        "assets/third_party/kenney_tiny_farm/Tilemap/tilemap.png",
+        "assets/third_party/kenney_tiny_farm/Tilemap/tilemap_packed.png",
+        "assets/third_party/kenney_tiny_farm/Tilesheet.txt",
+        "assets/third_party/kenney_tiny_farm/LICENSE.txt",
+        "assets/third_party/kenney_tiny_farm/README.md",
+        "assets/third_party/kenney_tiny_farm/tiny_farm_tileset.tres",
+        "scenes/previews/tiny_farm_atlas_preview.tscn",
+        "scripts/world/farm_world.gd",
+        "scripts/world/farm_animal_wanderer.gd"
+      ],
+      "mirror_source": "https://github.com/TianyaSKY/SKYCity/tree/main/kenney_tiny-farm",
+      "tile_layout": {
+        "tile_size_px": [
+          16,
+          16
+        ],
+        "spacing_px": [
+          1,
+          1
+        ],
+        "columns": 12,
+        "rows": 11,
+        "atlas_cells": 132,
+        "variants": [
+          "tilemap.png",
+          "tilemap_packed.png"
+        ]
+      },
+      "integration_status": "live_farm_accents_and_roaming_pecking_hens",
+      "notes": [
+        "Only the original atlas exports and source license/layout documents are included; individual per-tile PNG duplicates are omitted because the atlases contain the same 132 cells.",
+        "The official Kenney page lists 130 assets; the supplied Tilesheet.txt describes a 12 by 11 atlas (132 cells).",
+        "Existing Pixemith terrain and crop layers remain active. Tiny Farm atlas cells are currently used only as explicit nearest-filtered Sprite2D regions; expand TileMap use only after a separate visual and gameplay review.",
+        "The packed atlas was verified as 192×176 px with 12 columns × 11 rows of 16×16 cells and no inter-cell gap.",
+        "The 132-cell TileSet and full-atlas preview remain staging resources; the live farm uses seven selected Sprite2D regions from the same checked-in atlas.",
+        "Seven decorative-only atlas sprites (three pine sprites using two source cell variants and four flowers) are drawn as nearest-filtered Sprite2D regions in the live Harvest Farm Props layer. They add no collision and do not replace the existing terrain TileSets, crop renderer, farming state or save data.",
+        "Two decorative hen actors use the single-frame hen cell at atlas coordinate (2,10), deterministic world-seeded wandering inside separate pasture bounds, a subtle one-pixel movement bob and periodic one-pixel peck dips. The source atlas is not an animation strip; no extra frames are claimed. They remain scenery-only: no collision, feeding, item drops or saved livestock state."
+      ]
+    },
+    {
+      "id": "kenney_interface_sounds_1_0",
+      "title": "Interface Sounds (1.0)",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "source_urls": [
+        "https://kenney.nl/assets/interface-sounds"
+      ],
+      "mirror_source": "https://github.com/Calinou/kenney-interface-sounds",
+      "upstream_asset_count": 100,
+      "imported_asset_count": 8,
+      "status": "imported_and_licensed",
+      "categories": [
+        "audio_ui",
+        "audio_feedback"
+      ],
+      "audio_format": "PCM WAV, 44.1 kHz, 16-bit",
+      "repository_paths": [
+        "assets/third_party/kenney_interface_sounds/back_001.wav",
+        "assets/third_party/kenney_interface_sounds/click_001.wav",
+        "assets/third_party/kenney_interface_sounds/close_001.wav",
+        "assets/third_party/kenney_interface_sounds/confirmation_001.wav",
+        "assets/third_party/kenney_interface_sounds/error_001.wav",
+        "assets/third_party/kenney_interface_sounds/open_001.wav",
+        "assets/third_party/kenney_interface_sounds/select_007.wav",
+        "assets/third_party/kenney_interface_sounds/toggle_001.wav",
+        "assets/third_party/kenney_interface_sounds/LICENSE.txt",
+        "assets/third_party/kenney_interface_sounds/README.md",
+        "assets/third_party/kenney_interface_sounds/manifest.json"
+      ],
+      "integration_status": "curated_ui_sfx_integrated",
+      "notes": [
+        "Imported eight selected UI cues from the 100-sound CC0 pack; the other 92 sounds are not copied into the project.",
+        "The Godot-ready public mirror converted the original OGG sounds to WAV and documents the conversion as lossless.",
+        "The AudioManager uses imported click/open/back/select sounds for existing UI keys and exposes separate close/confirm/error/toggle cues.",
+        "Generated gameplay sounds and procedural music remain unchanged."
+      ]
+    },
+    {
+      "id": "tnypixels_tiny_farm_animals",
+      "title": "Tiny Farm pack — Pixel Art Asset Pack",
+      "author": "Tnypixels",
+      "license": "CC0-1.0",
+      "source_urls": [
+        "https://tnypixels.itch.io/tiny-farm-animals-pixel-art-asset-pack"
+      ],
+      "last_source_page_update": "2026-12-02",
+      "download_archives": [
+        {
+          "file": "chicken, duck and rabbit.zip",
+          "size": "1.3 kB"
+        },
+        {
+          "file": "cow.zip",
+          "size": "1.0 kB"
+        },
+        {
+          "file": "pig.zip",
+          "size": "1.2 kB"
+        },
+        {
+          "file": "sheep.zip",
+          "size": "1.6 kB"
+        },
+        {
+          "file": "horses..aseprite.zip",
+          "size": "1.3 kB"
+        },
+        {
+          "file": "food assets.zip",
+          "size": "6.1 kB"
+        }
+      ],
+      "sampler_contents": [
+        "chick",
+        "duck",
+        "chicken",
+        "rabbit in two colors",
+        "cow in two variants",
+        "pig views",
+        "sheep variants",
+        "horses",
+        "eggs",
+        "milk bottles",
+        "cheese",
+        "carrot",
+        "potato",
+        "corn",
+        "turnip",
+        "pumpkin",
+        "eggplant",
+        "tomato"
+      ],
+      "categories": [
+        "farm_animals",
+        "animal_variants",
+        "farm_products",
+        "crop_item_icons"
+      ],
+      "status": "source_verified_pending_download",
+      "target_directory": "assets/third_party/tnypixels_tiny_farm_animals/",
+      "integration_notes": [
+        "Itch.io page states Creative Commons Zero v1.0 Universal; files remain pending download and inspection.",
+        "Do not mark individual animal species as integrated until each archive is downloaded, its original license/README is checked and sprite dimensions/transparency/palette are validated.",
+        "The horses archive contains Aseprite source; inspect for exported PNGs or a valid conversion workflow before integration.",
+        "The author disclosed AI assistance for text on the listing; source art itself has not been independently inspected yet."
+      ],
+      "ai_assisted_text_disclosed_by_author": true
+    }
+  ],
+  "review_queue": [
+    {
+      "id": "oul_studio_gameboy_interiors",
+      "title": "Gameboy Style Top-Down Interiors",
+      "source_url": "https://oul-studio.itch.io/gameboy-style-top-down-interiors",
+      "license": "CC0-1.0",
+      "status": "review_after_download",
+      "reason": "8x8 monochrome art may not fit the warm 16x16 environment; only use after a palette and scale review."
+    },
+    {
+      "id": "farmyard_lite",
+      "title": "Farmyard Lite",
+      "source_url": "https://riekahq.itch.io/farmyard-lite",
+      "license": null,
+      "status": "blocked",
+      "reason": "The listing grants commercial and personal game use, but does not identify a formal open license. Do not label it CC0 or include it in the open-license set without clearer terms."
+    },
+    {
+      "id": "top_down_tileset_basics",
+      "title": "Top-Down Tileset Basics — Free 16x16",
+      "source_url": "https://munchkin-jonesy.itch.io/top-down-tileset-free",
+      "license": "custom game-use terms",
+      "status": "blocked",
+      "reason": "The listing permits personal and commercial project use but does not grant a CC0/open license; its terms also prohibit reselling the tiles themselves."
+    }
+  ],
+  "missing_categories_to_source": [
+    "additional livestock species and variants (Tnypixels CC0 source identified; pending download/inspection)",
+    "additional crop growth-stage sheets beyond the current crop system",
+    "cohesive item/inventory icons and farm-product icons (Tnypixels food-assets archive identified; pending download/inspection)",
+    "more furniture/interior variants",
+    "farm tools and tool-use animation frames"
+  ],
+  "legacy_artwork_migration": {
+    "note": "The project currently contains original/procedural placeholder artwork and PCM-generated sound effects. Keep them as fallbacks until external replacements are downloaded, inspected, integrated and regression-tested. Do not claim the entire game is already third-party-only.",
+    "rule": "Replace one coherent asset family at a time and retain a fallback until the new family passes in-engine checks."
+  }
+}
