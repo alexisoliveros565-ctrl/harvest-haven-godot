@@ -47,15 +47,15 @@ func _run() -> void:
 	_expect("title menu main card exists", menu.get_node_or_null("MainMenuCard") != null)
 	var main_card := menu.get_node("MainMenuCard") as Control
 	_expect(
-		"title card uses horizontal center anchors for expanded viewports",
-		is_equal_approx(main_card.anchor_left, 0.5) and is_equal_approx(main_card.anchor_right, 0.5)
+		"title card preserves its intentional left-aligned composition",
+		is_equal_approx(main_card.anchor_left, 0.0) and is_equal_approx(main_card.anchor_right, 0.0)
 	)
 	var original_viewport_size: Vector2 = menu_viewport.size
 	menu_viewport.size = Vector2(800.0, 360.0)
 	await process_frame
 	_expect(
-		"title card stays centered at 800x360 logical viewport width",
-		is_equal_approx(main_card.get_global_rect().get_center().x, 400.0)
+		"title card preserves its authored 26px left inset at 800x360",
+		is_equal_approx(main_card.get_global_rect().position.x, 26.0)
 	)
 	menu_viewport.size = original_viewport_size
 	await process_frame

@@ -300,14 +300,15 @@ func _make_card(node_name: String, position_value: Vector2, size_value: Vector2)
 	panel.name = node_name
 	panel.position = position_value
 	panel.size = size_value
-	# Keep the original 640x360 placement while centering the card on expanded viewports.
-	panel.anchor_left = 0.5
-	panel.anchor_right = 0.5
-	panel.offset_left = position_value.x - 320.0
-	panel.offset_right = position_value.x + size_value.x - 320.0
+	# Main menu composition is intentionally asymmetric: the menu card stays left
+	# beneath the broad title plaque while the expanded viewport reveals more scenery.
 	if node_name != "MainMenuCard":
+		panel.anchor_left = 0.5
+		panel.anchor_right = 0.5
 		panel.anchor_top = 0.5
 		panel.anchor_bottom = 0.5
+		panel.offset_left = -size_value.x * 0.5
+		panel.offset_right = size_value.x * 0.5
 		panel.offset_top = position_value.y - 180.0
 		panel.offset_bottom = position_value.y + size_value.y - 180.0
 	panel.theme_type_variation = &"WoodPanel" if node_name == "MainMenuCard" else &"ParchmentPanel"
