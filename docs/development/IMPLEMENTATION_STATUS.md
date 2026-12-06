@@ -36,6 +36,7 @@ Harvest Haven is a playable Godot project and an early vertical slice. The proje
 - [x] Five wandering hens and a fenced farm paddock.
 - [x] Farm, village and region scenery, readable pixel palette and depth sorting.
 - [x] Day/night presentation, clear/cloudy/rain weather, water and environmental motion.
+- [x] Pixel-grid shimmer shader layered over the existing water ripple renderer; real-device visual/performance QA remains pending.
 - [x] Centralized generated music, regional/weather ambience, gameplay SFX and curated CC0 UI sounds.
 - [x] Bounded feedback and ambient particle pools.
 - [x] HUD, touch action buttons, inventory, shop, request board and discovered-region map.
@@ -60,6 +61,7 @@ The previous Android export run is [run 47624199515](https://github.com/alexisol
 - [ ] Localization and a final accessibility/readability pass.
 
 ## Composition and UI system direction
+- [x] Project-specific pixel-art production standard covering pixel craft, shading, animation, world tiles, UI, shaders and Android rendering guardrails.
 
 - [x] Region-by-region composition brief and advanced Godot UI/architecture workflow documented.
 - [x] Top-right Pause/Map/Bag toolbar collision fix and automated rectangle regression checks added to the active feature branch.

@@ -6,6 +6,10 @@ This guide treats *game composition* as three connected design problems: spatial
 
 The target remains Godot 4.7, GDScript, 640×360 logical landscape viewport, 16×16 pixel tiles, nearest filtering and the GL Compatibility renderer. Keep the original warm natural palette and low-pressure farming identity.
 
+## Pixel-art production standard
+
+The full project rules for pixel clusters, outlines, color ramps, animation, terrain, UI assets, shaders and final rendering live in the [Pixel Art Production Standard](../art/PIXEL_ART_PRODUCTION_STANDARD.md). Follow that guide for new and revised assets; techniques marked selective or deferred are not assumed to be active game features.
+
 ## 1. World and level composition
 
 Composition is not just making a screenshot attractive. A useful landmark should help the player understand where they are or where an activity happens. Build a hierarchy of recognizable landmarks, open routes and smaller decorative details. Use empty space deliberately so paths, entrances, crops and interactables remain readable.
