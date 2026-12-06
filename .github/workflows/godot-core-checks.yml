@@ -57,6 +57,12 @@ jobs:
       - name: Run gathering and regrowth tests
         run: godot --headless --path . --script res://tests/gathering_smoke.gd
 
+      - name: Run Bluebell Lake fishing tests
+        run: godot --headless --path . --script res://tests/fishing_smoke.gd
+
+      - name: Run Stonefall Mine activity tests
+        run: godot --headless --path . --script res://tests/mining_smoke.gd
+
       - name: Run economy transaction tests
         run: godot --headless --path . --script res://tests/economy_smoke.gd
 
