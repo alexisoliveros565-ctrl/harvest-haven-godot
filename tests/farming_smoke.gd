@@ -1,5 +1,7 @@
 extends SceneTree
 
+const CropCatalog = preload("res://scripts/data/crop_catalog.gd")
+
 ## End-to-end farm rules run against the actual autoload services.
 
 var passed: int = 0
@@ -22,6 +24,14 @@ func _run() -> void:
 	var inventory := root.get_node("Inventory")
 	var farming := root.get_node("FarmingSystem")
 	var events := root.get_node("EventBus")
+	var turnip_definition: Resource = CropCatalog.get_definition("turnip")
+	_expect_true("turnip definition loads through the crop catalog", turnip_definition != null)
+	if turnip_definition != null:
+		_expect_true("turnip definition passes data validation", bool(turnip_definition.call("is_valid_definition")))
+		_expect_equal("turnip definition keeps the legacy seed item ID", str(turnip_definition.get("seed_item_id")), "turnip_seed")
+		_expect_equal("turnip definition keeps three growth days", int(turnip_definition.get("growth_days")), 3)
+		_expect_equal("turnip definition keeps the existing harvest item", str(turnip_definition.get("harvest_item_id")), "turnip")
+	_expect_true("unknown crop IDs are not silently mapped to turnips", CropCatalog.get_definition("missing_crop") == null)
 	events.connect("soil_tilled", _on_soil_tilled)
 	events.connect("crop_planted", _on_crop_planted)
 	events.connect("crop_watered", _on_crop_watered)

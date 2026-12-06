@@ -8,7 +8,12 @@
 - Adds and removals are all-or-nothing. Failed operations do not change item counts.
 - A harvest is rejected before the crop state changes when the inventory cannot accept it.
 
-## Turnip lifecycle
+## Crop definitions and turnip lifecycle
+
+Crop data is authored in `data/crops/*.tres` and registered by stable ID in
+`scripts/data/crop_catalog.gd`. Each definition owns its seed item, harvest item,
+display name, growth days and harvest quantity. The first registered crop is the
+turnip, and its balance and behavior remain unchanged.
 
 The first prepared field occupies tile coordinates x=8–14 and y=23–27 (35 plots).
 

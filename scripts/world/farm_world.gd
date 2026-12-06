@@ -32,7 +32,7 @@ const PIXEL_DETAIL_SCRIPT: Script = preload("res://scripts/world/pixel_detail_pr
 const PATH_DETAIL_SCRIPT: Script = preload("res://scripts/world/path_detail_renderer.gd")
 const TINY_FARM_ATLAS_TEXTURE: Texture2D = preload("res://assets/third_party/kenney_tiny_farm/Tilemap/tilemap_packed.png")
 const FARM_ANIMAL_WANDER_SCRIPT: Script = preload("res://scripts/world/farm_animal_wanderer.gd")
-const TINY_FARM_HEN_CELL := Vector2i(2, 10)
+const HEN_DEFINITION: Resource = preload("res://data/animals/hen.tres")
 const TINY_FARM_DECORATIONS := [
 	{"name": "TinyFarmPine_North", "atlas_cell": Vector2i(3, 0), "world_cell": Vector2i(17, 6)},
 	{"name": "TinyFarmPine_East", "atlas_cell": Vector2i(3, 1), "world_cell": Vector2i(39, 6)},
@@ -394,8 +394,8 @@ func _build_tiny_farm_hens() -> void:
 		var hen := Node2D.new()
 		hen.name = str(hen_data["name"])
 		hen.set_script(FARM_ANIMAL_WANDER_SCRIPT)
+		hen.set("definition", HEN_DEFINITION)
 		hen.set("wander_bounds", hen_data["bounds"])
-		hen.set("move_speed", 9.0)
 		hen.set("wander_seed", int(rng.randi()))
 		hen.position = hen_data["start"]
 
@@ -403,7 +403,8 @@ func _build_tiny_farm_hens() -> void:
 		sprite.name = "Sprite"
 		sprite.texture = TINY_FARM_ATLAS_TEXTURE
 		sprite.region_enabled = true
-		sprite.region_rect = Rect2(Vector2(TINY_FARM_HEN_CELL * TILE_SIZE), Vector2(TILE_SIZE, TILE_SIZE))
+		var atlas_cell: Vector2i = HEN_DEFINITION.get("atlas_cell", Vector2i(2, 10))
+		sprite.region_rect = Rect2(Vector2(atlas_cell * TILE_SIZE), Vector2(TILE_SIZE, TILE_SIZE))
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		hen.add_child(sprite)
 		props.add_child(hen)

@@ -1,6 +1,8 @@
 extends Node
 
 const GameRules = preload("res://scripts/core/game_rules.gd")
+const CropCatalog = preload("res://scripts/data/crop_catalog.gd")
+const STARTER_CROP: Resource = CropCatalog.STARTER_CROP
 
 ## Data-driven crop lifecycle. World rendering listens to plot_changed; the
 ## farming rules do not depend on TileMap nodes or UI nodes.
@@ -12,9 +14,6 @@ signal action_result(message: String)
 
 const MIN_PLOT: Vector2i = GameRules.FARM_MIN_CELL
 const MAX_PLOT: Vector2i = GameRules.FARM_MAX_CELL
-const CROP_ID := "turnip"
-const SEED_ID := "turnip_seed"
-const DAYS_TO_GROW: int = GameRules.TURNIP_GROW_DAYS
 
 var _plots: Dictionary = {}
 var _is_raining: bool = false
@@ -70,30 +69,33 @@ func interact_at_cell(cell: Vector2i) -> bool:
 				"watered": false
 			})
 			_emit_global_event(&"soil_tilled", [cell])
-			action_result.emit("Soil prepared. Plant a turnip seed next.")
+			action_result.emit("Soil prepared. Plant %s seed next." % str(STARTER_CROP.get("display_name")).to_lower())
 			return true
 
 		"tilled":
 			var inventory := get_node_or_null("/root/Inventory")
-			if inventory == null or not inventory.has_item(SEED_ID, 1):
-				action_result.emit("You need a turnip seed.")
+			var seed_item_id := str(STARTER_CROP.get("seed_item_id"))
+			var crop_id := str(STARTER_CROP.get("crop_id"))
+			var crop_name := str(STARTER_CROP.get("display_name"))
+			if inventory == null or not inventory.has_item(seed_item_id, 1):
+				action_result.emit("You need a %s seed." % crop_name.to_lower())
 				return false
 			if not _spend_energy(GameRules.COST_PLANT):
 				return _not_enough_energy()
-			if not inventory.remove_item(SEED_ID, 1):
+			if not inventory.remove_item(seed_item_id, 1):
 				action_result.emit("Could not use the seed.")
 				return false
 			plot["state"] = "planted"
-			plot["crop_id"] = CROP_ID
+			plot["crop_id"] = crop_id
 			plot["days_grown"] = 0
 			plot["watered"] = _is_raining
 			_set_plot(cell, plot)
-			_emit_global_event(&"crop_planted", [cell, CROP_ID])
+			_emit_global_event(&"crop_planted", [cell, crop_id])
 			if _is_raining:
-				_emit_global_event(&"crop_watered", [cell, CROP_ID, "rain"])
-				action_result.emit("Turnip planted in the rain. Nature watered it for you.")
+				_emit_global_event(&"crop_watered", [cell, crop_id, "rain"])
+				action_result.emit("%s planted in the rain. Nature watered it for you." % crop_name)
 			else:
-				action_result.emit("Turnip seed planted. Water it each day.")
+				action_result.emit("%s seed planted. Water it each day." % crop_name)
 			return true
 
 		"planted":
@@ -104,27 +106,33 @@ func interact_at_cell(cell: Vector2i) -> bool:
 				return _not_enough_energy()
 			plot["watered"] = true
 			_set_plot(cell, plot)
-			_emit_global_event(&"crop_watered", [cell, CROP_ID, "player"])
+			_emit_global_event(&"crop_watered", [cell, str(plot.get("crop_id", "")), "player"])
 			action_result.emit("Crop watered. It will grow after the day ends.")
 			return true
 
 		"ready":
-			var inventory := get_node_or_null("/root/Inventory")
-			if inventory == null or not inventory.can_add_item(CROP_ID, 1):
+			var crop_id := str(plot.get("crop_id", ""))
+			var crop_definition: Resource = CropCatalog.get_definition(crop_id)
+			if crop_definition == null or not bool(crop_definition.call("is_valid_definition")):
+				action_result.emit("This crop has no valid definition.")
+				return false
+			var harvest_item_id := str(crop_definition.get("harvest_item_id"))
+			var harvest_quantity := int(crop_definition.get("harvest_quantity"))
+			if inventory == null or not inventory.can_add_item(harvest_item_id, harvest_quantity):
 				action_result.emit("Your inventory is full. Make room before harvesting.")
 				return false
 			if not _spend_energy(GameRules.COST_HARVEST):
 				return _not_enough_energy()
-			if not inventory.add_item(CROP_ID, 1):
+			if not inventory.add_item(harvest_item_id, harvest_quantity):
 				action_result.emit("Could not add the harvest to your inventory.")
 				return false
 			_plots.erase(key)
 			plot_removed.emit(cell)
-			_emit_global_event(&"crop_harvested", [cell, CROP_ID, 1])
+			_emit_global_event(&"crop_harvested", [cell, crop_id, harvest_quantity])
 			var game_state := get_node_or_null("/root/GameState")
-			if game_state != null and game_state.has_method("record_turnip_harvested"):
-				game_state.call("record_turnip_harvested", 1)
-			action_result.emit("Turnip harvested. Nice work!")
+			if crop_id == CropCatalog.STARTER_CROP_ID and game_state != null and game_state.has_method("record_turnip_harvested"):
+				game_state.call("record_turnip_harvested", harvest_quantity)
+			action_result.emit("%s harvested. Nice work!" % str(crop_definition.get("display_name")))
 			return true
 
 		_:
@@ -140,14 +148,19 @@ func advance_growth_for_new_day() -> void:
 		if not bool(plot.get("watered", false)):
 			continue
 
-		plot["days_grown"] = mini(int(plot.get("days_grown", 0)) + 1, DAYS_TO_GROW)
+		var crop_id := str(plot.get("crop_id", ""))
+		var crop_definition: Resource = CropCatalog.get_definition(crop_id)
+		if crop_definition == null or not bool(crop_definition.call("is_valid_definition")):
+			continue
+		var growth_days := int(crop_definition.get("growth_days"))
+		plot["days_grown"] = mini(int(plot.get("days_grown", 0)) + 1, growth_days)
 		plot["watered"] = false
-		if int(plot["days_grown"]) >= DAYS_TO_GROW:
+		if int(plot["days_grown"]) >= growth_days:
 			plot["state"] = "ready"
 		_plots[key] = plot
 		var cell := _key_to_cell(key)
 		plot_changed.emit(cell, plot.duplicate(true))
-		_emit_global_event(&"crop_growth_advanced", [cell, str(plot.get("crop_id", CROP_ID)), int(plot.get("days_grown", 0)), str(plot.get("state", "")) == "ready"])
+		_emit_global_event(&"crop_growth_advanced", [cell, crop_id, int(plot.get("days_grown", 0)), str(plot.get("state", "")) == "ready"])
 
 
 func export_save_data() -> Dictionary:
@@ -184,12 +197,17 @@ func validate_save_data(data: Variant) -> bool:
 		if state == "tilled":
 			if crop_id != "" or days != 0 or watered:
 				return false
-		elif crop_id != CROP_ID or days < 0 or days > DAYS_TO_GROW:
-			return false
-		elif state == "planted" and days >= DAYS_TO_GROW:
-			return false
-		elif state == "ready" and (days != DAYS_TO_GROW or watered):
-			return false
+		else:
+			var crop_definition: Resource = CropCatalog.get_definition(str(crop_id))
+			if crop_definition == null or not bool(crop_definition.call("is_valid_definition")):
+				return false
+			var growth_days := int(crop_definition.get("growth_days"))
+			if days < 0 or days > growth_days:
+				return false
+			if state == "planted" and days >= growth_days:
+				return false
+			if state == "ready" and (days != growth_days or watered):
+				return false
 	return true
 
 
@@ -223,7 +241,7 @@ func _on_weather_changed(weather_name: String) -> void:
 		_plots[key] = plot
 		var cell := _key_to_cell(key)
 		plot_changed.emit(cell, plot.duplicate(true))
-		_emit_global_event(&"crop_watered", [cell, str(plot.get("crop_id", CROP_ID)), "rain"])
+		_emit_global_event(&"crop_watered", [cell, str(plot.get("crop_id", "")), "rain"])
 
 
 func is_raining() -> bool:

@@ -135,8 +135,13 @@ func _run() -> void:
 		_expect(decoration_cells_valid, "live farm decoration atlas and world coordinates stay in bounds")
 		var hen_configs: Array = farm_world_constants.get("TINY_FARM_HENS", [])
 		_expect(hen_configs.size() == 2, "live farm declares two bounded Kenney hens")
-		var hen_cell: Vector2i = farm_world_constants.get("TINY_FARM_HEN_CELL", Vector2i(-1, -1))
-		_expect(hen_cell == Vector2i(2, 10), "live hens reference the verified chicken cell in the Kenney atlas")
+		var hen_definition := load("res://data/animals/hen.tres") as Resource
+		_expect(hen_definition != null, "hen species definition resource loads")
+		if hen_definition != null:
+			_expect(bool(hen_definition.call("is_valid_definition")), "hen species definition passes data validation")
+			_expect(str(hen_definition.get("animal_id")) == "hen", "hen resource exposes a stable species ID")
+		var hen_cell: Vector2i = hen_definition.get("atlas_cell", Vector2i(-1, -1)) if hen_definition != null else Vector2i(-1, -1)
+		_expect(hen_cell == Vector2i(2, 10), "hen resource references the verified chicken cell in the Kenney atlas")
 		var hen_script := load("res://scripts/world/farm_animal_wanderer.gd") as Script
 		_expect(hen_script != null, "farm animal wander script loads")
 		var has_wander_bounds := false
@@ -145,7 +150,7 @@ func _run() -> void:
 				if str(property_info.get("name", "")) == "wander_bounds":
 					has_wander_bounds = true
 		_expect(has_wander_bounds, "farm animal script exposes configurable wander bounds")
-		var behavior_properties := ["wander_seed", "peck_interval_min", "peck_interval_max", "peck_duration"]
+		var behavior_properties := ["definition", "wander_seed", "peck_interval_min", "peck_interval_max", "peck_duration"]
 		for behavior_property in behavior_properties:
 			var property_exists := false
 			if hen_script != null:
@@ -168,8 +173,8 @@ func _run() -> void:
 		if hen_script != null and tiny_farm_atlas_texture != null:
 			var behavior_hen := Node2D.new()
 			behavior_hen.set_script(hen_script)
+			behavior_hen.set("definition", hen_definition)
 			behavior_hen.set("wander_bounds", Rect2(Vector2.ZERO, Vector2(32.0, 32.0)))
-			behavior_hen.set("move_speed", 24.0)
 			behavior_hen.set("idle_time_min", 0.2)
 			behavior_hen.set("idle_time_max", 0.3)
 			behavior_hen.set("wander_seed", 24680)
@@ -184,6 +189,11 @@ func _run() -> void:
 			root.add_child(behavior_hen)
 			await process_frame
 			_expect(behavior_hen.is_in_group("farm_animals"), "live farm animal joins the farm_animals group")
+			_expect(is_equal_approx(float(behavior_hen.get("move_speed")), float(hen_definition.get("move_speed"))), "animal controller applies movement tuning from its definition")
+			_expect(is_equal_approx(float(behavior_hen.get("peck_duration")), float(hen_definition.get("peck_duration"))), "animal controller applies peck timing from its definition")
+			behavior_hen.set("move_speed", 24.0)
+			behavior_hen.set("idle_time_min", 0.2)
+			behavior_hen.set("idle_time_max", 0.3)
 			var simulated_inside_bounds := true
 			for step in range(160):
 				behavior_hen.call("_process", 0.05)
