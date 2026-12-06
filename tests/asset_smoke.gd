@@ -91,6 +91,32 @@ func _run() -> void:
 	_expect(load("res://assets/tilesets/nature_tileset.tres") is TileSet, "nature TileSet resource loads")
 	_expect(load("res://assets/tilesets/village_tileset.tres") is TileSet, "village TileSet resource loads")
 
+	var nature_tileset := load("res://assets/tilesets/nature_tileset.tres") as TileSet
+	var village_tileset := load("res://assets/tilesets/village_tileset.tres") as TileSet
+	_expect(nature_tileset != null and village_tileset != null, "both live world TileSets load as Godot TileSet resources")
+	for tileset_entry in [nature_tileset, village_tileset]:
+		if tileset_entry == null:
+			continue
+		_expect(tileset_entry.tile_size == Vector2i(16, 16), "live world TileSet uses the 16px project grid")
+		var atlas_source := tileset_entry.get_source(0) as TileSetAtlasSource
+		_expect(atlas_source != null, "live world TileSet has a sliced atlas source")
+		if atlas_source != null:
+			_expect(atlas_source.get_texture_region_size() == Vector2i(16, 16), "live TileSet atlas regions match 16px cells")
+			_expect(atlas_source.get_tiles_count() >= 20, "live TileSet contains enough terrain cells for authored maps")
+
+	var farmer_frames := load("res://assets/characters/farmer_frames.tres") as SpriteFrames
+	_expect(farmer_frames != null, "player farmer SpriteFrames resource loads")
+	if farmer_frames != null:
+		for animation_name in ["walk_down", "walk_left", "walk_right", "walk_up"]:
+			_expect(farmer_frames.has_animation(animation_name), "player animation exists: " + animation_name)
+			if farmer_frames.has_animation(animation_name):
+				_expect(farmer_frames.get_frame_count(animation_name) == 4, "player animation has four authored frames: " + animation_name)
+				_expect(farmer_frames.get_animation_loop(animation_name), "player movement animation loops: " + animation_name)
+	_expect(
+		int(ProjectSettings.get_setting("rendering/textures/default_filters/texture_filter", 0)) == CanvasItem.TEXTURE_FILTER_NEAREST,
+		"project default texture filter preserves crisp pixel art"
+	)
+
 	_expect(FileAccess.file_exists("res://assets/third_party/kenney_tiny_farm/LICENSE.txt"), "Kenney Tiny Farm CC0 license is preserved")
 	_expect(FileAccess.file_exists("res://assets/third_party/kenney_tiny_farm/Tilesheet.txt"), "Kenney Tiny Farm original tile layout note is preserved")
 	_expect(FileAccess.file_exists("res://assets/third_party/kenney_tiny_farm/README.md"), "Kenney Tiny Farm source README is preserved")

@@ -15,6 +15,14 @@ The project should feel handmade and calm. Avoid piling on random particles, rai
 - Keep collision shapes and interaction targets aligned to the tile grid.
 - Use small pixel clusters for decorative elements instead of smooth, high-resolution effects.
 
+## Tilemap and sprite-sheet workflow
+
+- Use separate TileMapLayer nodes for base terrain and gameplay-owned tile layers; keep large Y-sorted props in a dedicated Node2D layer.
+- Keep all live TileSet atlas regions on the 16×16 grid. Use named atlas coordinates in scripted world construction and do not move tiles in the source atlas without updating every reference and test.
+- Vary large ground fields with curated tile variants; keep routes, interaction cells and collision boundaries deterministic. Use Terrain Sets only when automatic edge/corner matching is required.
+- Slice sprite sheets into named SpriteFrames resources with explicit frame sizes, directional rows, frame counts and animation speeds.
+- Preserve nearest filtering and whole-pixel alignment for every sprite and TileMapLayer.
+
 ## Animation rules
 
 - Reuse AnimatedSprite2D and SpriteFrames for authored sprite sheets such as the trees, grass, player, and NPC.

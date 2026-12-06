@@ -58,9 +58,15 @@ var _inventory_slots: Array[PanelContainer] = []
 var _inventory_slot_ids: Array[String] = []
 var _hotbar_counts: Dictionary = {}
 var _message_tween: Tween
+var pause_button: Button
+var pause_panel: PanelContainer
+var pause_settings_panel: PanelContainer
+var pause_status_label: Label
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	layer = 10
 	var root := Control.new()
 	root.name = "HUDRoot"
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -87,9 +93,12 @@ func _ready() -> void:
 	rest_button.pressed.connect(_on_rest_pressed)
 	shop_button.pressed.connect(_on_shop_pressed)
 
+	_build_pause_button(root)
+	_build_pause_panel(root)
+	_build_pause_settings_panel(root)
 	_build_shop_panel(root)
 	_build_modal_scrim(root)
-	_gameplay_buttons = [action_button, rest_button, shop_button, bag_button, map_button]
+	_gameplay_buttons = [action_button, rest_button, shop_button, bag_button, map_button, pause_button]
 	_connect_gameplay_signals()
 	_refresh()
 
@@ -566,6 +575,244 @@ func open_shop_for_npc(npc_id: String) -> void:
 
 
 
+func _build_pause_button(root: Control) -> void:
+	pause_button = Button.new()
+	pause_button.name = "PauseButton"
+	pause_button.text = "II"
+	pause_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	pause_button.offset_left = -50.0
+	pause_button.offset_top = 12.0
+	pause_button.offset_right = -10.0
+	pause_button.offset_bottom = 52.0
+	pause_button.z_index = 5
+	pause_button.add_theme_font_size_override("font_size", 11)
+	_apply_circular_button_style(
+		pause_button,
+		Color(0.17, 0.27, 0.19),
+		PANEL_BORDER,
+		Color(0.34, 0.47, 0.29),
+		40.0
+	)
+	pause_button.tooltip_text = "Pause game"
+	pause_button.pressed.connect(_pause_game)
+	root.add_child(pause_button)
+
+
+func _build_pause_panel(root: Control) -> void:
+	pause_panel = PanelContainer.new()
+	pause_panel.name = "PausePanel"
+	pause_panel.position = Vector2(195.0, 65.0)
+	pause_panel.size = Vector2(250.0, 230.0)
+	pause_panel.theme = PARCHMENT_THEME
+	pause_panel.add_theme_stylebox_override("panel", _panel_style(PANEL_DARK, PANEL_BORDER))
+	pause_panel.z_index = 20
+	pause_panel.visible = false
+	root.add_child(pause_panel)
+
+	var layout := VBoxContainer.new()
+	layout.name = "PauseLayout"
+	layout.add_theme_constant_override("separation", 5)
+	pause_panel.add_child(layout)
+
+	var title := Label.new()
+	title.name = "PauseTitle"
+	title.text = "PAUSED"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 16)
+	title.add_theme_color_override("font_color", TEXT_GOLD)
+	layout.add_child(title)
+
+	var subtitle := Label.new()
+	subtitle.text = "Your valley is taking a break."
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.add_theme_font_size_override("font_size", 9)
+	subtitle.add_theme_color_override("font_color", TEXT_MUTED)
+	layout.add_child(subtitle)
+
+	pause_status_label = Label.new()
+	pause_status_label.name = "PauseStatusLabel"
+	pause_status_label.text = ""
+	pause_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pause_status_label.add_theme_font_size_override("font_size", 8)
+	pause_status_label.add_theme_color_override("font_color", TEXT_MUTED)
+	layout.add_child(pause_status_label)
+
+	var resume := _make_panel_button("RESUME", layout, "ResumeButton")
+	resume.pressed.connect(_resume_game)
+	var save := _make_panel_button("SAVE WORLD", layout, "SaveWorldButton")
+	save.pressed.connect(_on_pause_save_pressed)
+	var audio_settings := _make_panel_button("AUDIO SETTINGS", layout, "AudioSettingsButton")
+	audio_settings.pressed.connect(_on_pause_settings_pressed)
+	var title_button := _make_panel_button("RETURN TO TITLE", layout, "ReturnToTitleButton")
+	title_button.pressed.connect(_on_pause_title_pressed)
+
+
+func _build_pause_settings_panel(root: Control) -> void:
+	pause_settings_panel = PanelContainer.new()
+	pause_settings_panel.name = "PauseAudioSettingsPanel"
+	pause_settings_panel.position = Vector2(178.0, 48.0)
+	pause_settings_panel.size = Vector2(284.0, 264.0)
+	pause_settings_panel.theme = PARCHMENT_THEME
+	pause_settings_panel.add_theme_stylebox_override("panel", _panel_style(PANEL_DARK, PANEL_BORDER))
+	pause_settings_panel.z_index = 21
+	pause_settings_panel.visible = false
+	root.add_child(pause_settings_panel)
+
+	var layout := VBoxContainer.new()
+	layout.name = "PauseAudioSettingsLayout"
+	layout.add_theme_constant_override("separation", 7)
+	pause_settings_panel.add_child(layout)
+
+	var title := Label.new()
+	title.text = "AUDIO SETTINGS"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 13)
+	title.add_theme_color_override("font_color", TEXT_GOLD)
+	layout.add_child(title)
+
+	var settings := get_node_or_null("/root/SettingsManager")
+	var master_value: float = float(settings.get("master_volume")) if settings != null else 0.82
+	var sfx_value: float = float(settings.get("sfx_volume")) if settings != null else 0.78
+	var music_value: float = float(settings.get("music_volume")) if settings != null else 0.64
+	_add_pause_volume_control(layout, "MASTER VOLUME", "MasterVolumeSlider", master_value, _on_pause_master_volume_changed)
+	_add_pause_volume_control(layout, "SOUND EFFECTS", "SfxVolumeSlider", sfx_value, _on_pause_sfx_volume_changed)
+	_add_pause_volume_control(layout, "MUSIC VOLUME", "MusicVolumeSlider", music_value, _on_pause_music_volume_changed)
+
+	var back := _make_panel_button("BACK", layout, "AudioSettingsBackButton")
+	back.pressed.connect(_on_pause_settings_back_pressed)
+
+
+func _add_pause_volume_control(
+	parent: Control,
+	label_text: String,
+	slider_name: String,
+	initial_value: float,
+	callback: Callable
+) -> HSlider:
+	var row := VBoxContainer.new()
+	row.add_theme_constant_override("separation", 1)
+	parent.add_child(row)
+
+	var label := Label.new()
+	label.text = label_text
+	label.add_theme_font_size_override("font_size", 8)
+	label.add_theme_color_override("font_color", TEXT_MAIN)
+	row.add_child(label)
+
+	var slider := HSlider.new()
+	slider.name = slider_name
+	slider.min_value = 0.0
+	slider.max_value = 1.0
+	slider.step = 0.01
+	slider.value = clampf(initial_value, 0.0, 1.0)
+	slider.custom_minimum_size = Vector2(0.0, 20.0)
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.value_changed.connect(callback)
+	row.add_child(slider)
+	return slider
+
+
+func _pause_game() -> void:
+	if pause_panel == null or get_tree().paused:
+		return
+	for panel in [shop_panel, inventory_panel, map_panel, commission_panel]:
+		if panel != null:
+			panel.hide()
+	hide_npc_dialogue()
+	if pause_settings_panel != null:
+		pause_settings_panel.hide()
+	pause_panel.show()
+	var state := get_node_or_null("/root/GameState")
+	if state != null:
+		state.call("set_clock_running", false)
+	get_tree().paused = true
+	_refresh_modal_state()
+	_play_sound("ui_open")
+
+
+func _resume_game() -> void:
+	if pause_panel != null:
+		pause_panel.hide()
+	if pause_settings_panel != null:
+		pause_settings_panel.hide()
+	if get_tree().paused:
+		get_tree().paused = false
+	var state := get_node_or_null("/root/GameState")
+	if state != null:
+		state.call("set_clock_running", true)
+	_refresh_modal_state()
+	_play_sound("ui_cancel")
+
+
+func _on_pause_settings_pressed() -> void:
+	if pause_panel == null or pause_settings_panel == null:
+		return
+	pause_panel.hide()
+	pause_settings_panel.show()
+	_refresh_modal_state()
+	_play_sound("ui_open")
+
+
+func _on_pause_settings_back_pressed() -> void:
+	if pause_settings_panel != null:
+		pause_settings_panel.hide()
+	if pause_panel != null:
+		pause_panel.show()
+	_refresh_modal_state()
+	_play_sound("ui_cancel")
+
+
+func _on_pause_master_volume_changed(value: float) -> void:
+	var settings := get_node_or_null("/root/SettingsManager")
+	if settings != null:
+		settings.call("set_master_volume", value)
+
+
+func _on_pause_sfx_volume_changed(value: float) -> void:
+	var settings := get_node_or_null("/root/SettingsManager")
+	if settings != null:
+		settings.call("set_sfx_volume", value)
+
+
+func _on_pause_music_volume_changed(value: float) -> void:
+	var settings := get_node_or_null("/root/SettingsManager")
+	if settings != null:
+		settings.call("set_music_volume", value)
+
+
+func _save_pause_game() -> bool:
+	var save_service := get_node_or_null("/root/SaveService")
+	if save_service == null or not save_service.has_method("save_game"):
+		_set_pause_status("SAVE UNAVAILABLE — PLEASE RETRY", false)
+		_play_sound("ui_error")
+		return false
+	var saved: bool = bool(save_service.call("save_game"))
+	_set_pause_status("WORLD SAVED SAFELY" if saved else "SAVE FAILED — PLEASE RETRY", saved)
+	_play_sound("ui_confirm" if saved else "ui_error")
+	return saved
+
+
+func _set_pause_status(message: String, success: bool) -> void:
+	if pause_status_label == null:
+		return
+	pause_status_label.text = message
+	pause_status_label.add_theme_color_override("font_color", TEXT_GOLD if success else Color("#d69b83"))
+
+
+func _on_pause_save_pressed() -> void:
+	_save_pause_game()
+
+
+func _on_pause_title_pressed() -> void:
+	if not _save_pause_game():
+		return
+	get_tree().paused = false
+	var change_error: Error = get_tree().change_scene_to_file("res://scenes/menu.tscn")
+	if change_error != OK:
+		_pause_game()
+		_set_message("Could not return to the title screen.")
+
+
 func _build_modal_scrim(root: Control) -> void:
 	modal_scrim = ColorRect.new()
 	modal_scrim.name = "ModalScrim"
@@ -584,6 +831,8 @@ func _refresh_modal_state() -> void:
 		or (map_panel != null and map_panel.visible)
 		or (shop_panel != null and shop_panel.visible)
 		or (commission_panel != null and commission_panel.visible)
+		or (pause_panel != null and pause_panel.visible)
+		or (pause_settings_panel != null and pause_settings_panel.visible)
 	)
 	if modal_scrim != null:
 		modal_scrim.visible = modal_open
@@ -613,6 +862,12 @@ func _close_modal(panel: PanelContainer) -> void:
 
 
 func _close_active_overlay() -> bool:
+	if pause_settings_panel != null and pause_settings_panel.visible:
+		_on_pause_settings_back_pressed()
+		return true
+	if pause_panel != null and pause_panel.visible:
+		_resume_game()
+		return true
 	for panel in [shop_panel, inventory_panel, map_panel, commission_panel]:
 		if panel != null and panel.visible:
 			_close_modal(panel)
@@ -635,7 +890,10 @@ func _is_cancel_event(event: InputEvent) -> bool:
 func handle_cancel_input(event: InputEvent) -> bool:
 	if not _is_cancel_event(event):
 		return false
-	return _close_active_overlay()
+	if _close_active_overlay():
+		return true
+	_pause_game()
+	return true
 
 
 func _input(event: InputEvent) -> void:
@@ -650,7 +908,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		_close_active_overlay()
+		if not _close_active_overlay():
+			_pause_game()
 
 
 func _build_commission_panel(root: Control) -> void:

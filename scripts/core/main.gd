@@ -329,7 +329,7 @@ func _notification(what: int) -> void:
 	elif what == NOTIFICATION_APPLICATION_RESUMED:
 		var state := get_node_or_null("/root/GameState")
 		if state != null:
-			state.call("set_clock_running", true)
+			state.call("set_clock_running", not get_tree().paused)
 
 
 func is_inside_house() -> bool:

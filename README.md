@@ -18,6 +18,7 @@ The current project includes:
 - Village NPCs with proximity greetings and lightweight idle, patrol and work animations; five wandering hens in the farm paddock.
 - A shared day/night clock, clear/cloudy/rain weather, rain-assisted crop watering, and region-aware ambience.
 - A centralized AudioManager with generated day/night music, regional/weather ambience, original gameplay sound effects and a curated CC0 UI sound subset.
+- A touch-accessible pause screen with Resume, Save World, persistent audio settings and Return to Title.
 - Pooled pixel feedback and ambient effects, a location-aware map, inventory/shop overlays, and persistent settings.
 - Versioned save data with recovery handling.
 
@@ -56,7 +57,7 @@ godot --headless --path . --script res://tests/run_tests.gd
 
 GitHub Actions runs the import, boot and gameplay regression checks. The latest recorded core-check run for the current gameplay code passed all 17 workflow steps: [run 47624102431](https://github.com/alexisoliveros565-ctrl/harvest-haven-godot/actions/runs/47624102431).
 
-The latest ARM64 Android debug APK was exported from gameplay commit `f4a8a1b5ce2f6d06eca2a430e18a1ad87e0b2bbf): [Android build run 47624199515](https://github.com/alexisoliveros565-ctrl/harvest-haven-godot/actions/runs/47624199515). Device installation and play-testing remain separate manual checks.
+The previous ARM64 Android debug APK was exported from gameplay commit `f4a8a1b5ce2f6d06eca2a430e18a1ad87e0b2bbf`: [Android build run 47624199515](https://github.com/alexisoliveros565-ctrl/harvest-haven-godot/actions/runs/47624199515). That APK predates the new pause menu; export the updated feature branch before testing the pause controls. Device installation and play-testing remain separate manual checks.
 
 ## Development documentation
 
@@ -66,7 +67,7 @@ The latest ARM64 Android debug APK was exported from gameplay commit `f4a8a1b5ce
 - [Playtest checklist](docs/development/PLAYTEST_CHECKLIST.md) — repeatable Android and gameplay QA.
 - [Implementation status](docs/development/IMPLEMENTATION_STATUS.md) — implemented, partial and pending work.
 - [Quality gates](docs/development/QUALITY_GATES.md) — checks required before a milestone is called complete.
-- [Pixel-art direction](docs/development/PIXEL_ART_DIRECTION.md) and [asset pipeline](docs/development/EXTERNAL_ASSET_PIPELINE.md) — visual constraints and approved asset intake.
+- [Pixel-art direction](docs/development/PIXEL_ART_DIRECTION.md), [tilemap and sprite workflow](docs/development/TILEMAP_AND_SPRITE_PIPELINE.md), and [asset pipeline](docs/development/EXTERNAL_ASSET_PIPELINE.md) — visual constraints and approved asset intake.
 
 ## Architecture principles
 

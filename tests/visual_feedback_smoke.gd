@@ -25,6 +25,13 @@ func _run() -> void:
 
 	var world := game.get_node_or_null("HarvestFarmWorld")
 	_expect(world != null, "farm world exists")
+	if world != null:
+		var ground_layer := world.get_node_or_null("Ground") as TileMapLayer
+		var crop_layer := world.get_node_or_null("FarmPlots") as TileMapLayer
+		var prop_layer := world.get_node_or_null("Props") as Node2D
+		_expect(ground_layer != null and ground_layer.tile_set != null, "base terrain is owned by its own TileMapLayer")
+		_expect(crop_layer != null and crop_layer.tile_set != null, "farm plots use a separate TileMapLayer")
+		_expect(prop_layer != null and prop_layer.y_sort_enabled, "world props use Y-sorting for top-down depth")
 	var world_lighting := game.get_node_or_null("WorldLighting") as CanvasModulate
 	_expect(world_lighting != null, "world-wide ambient lighting controller exists")
 	if world_lighting != null:
@@ -190,6 +197,42 @@ func _run() -> void:
 		hud.call("_on_bag_pressed")
 		_expect(bag_panel != null and not bag_panel.visible, "bag closes from its button handler")
 		_expect(hud.get_node_or_null("HUDRoot/MessageToast") != null, "message toast exists")
+
+
+		var pause_button := hud.get_node_or_null("HUDRoot/PauseButton") as Button
+		var pause_panel := hud.get_node_or_null("HUDRoot/PausePanel") as PanelContainer
+		var pause_settings := hud.get_node_or_null("HUDRoot/PauseAudioSettingsPanel") as PanelContainer
+		_expect(hud.process_mode == Node.PROCESS_MODE_ALWAYS, "HUD remains interactive while the game tree is paused")
+		_expect(pause_button != null and pause_panel != null and pause_settings != null, "touch pause button and both pause panels exist")
+		if pause_button != null and pause_panel != null and pause_settings != null:
+			_expect(pause_panel.get_node_or_null("PauseLayout/SaveWorldButton") != null, "pause menu exposes a save action")
+			_expect(pause_panel.get_node_or_null("PauseStatusLabel") != null, "pause menu shows save confirmation in its own panel")
+			_expect(pause_panel.get_node_or_null("PauseLayout/ReturnToTitleButton") != null, "pause menu exposes a return-to-title action")
+			_expect(pause_settings.find_child("MasterVolumeSlider", true, false) != null, "pause audio settings expose master volume")
+			_expect(pause_settings.find_child("SfxVolumeSlider", true, false) != null, "pause audio settings expose sound-effects volume")
+			_expect(pause_settings.find_child("MusicVolumeSlider", true, false) != null, "pause audio settings expose music volume")
+			pause_button.pressed.emit()
+			_expect(get_tree().paused, "touch pause button pauses the SceneTree")
+			_expect(pause_panel.visible and hud.get_node("HUDRoot/ModalScrim").visible, "pause opens a blocking pause panel")
+			_expect(not pause_button.visible, "gameplay touch controls hide under the pause overlay")
+			var game_state := root.get_node_or_null("GameState")
+			_expect(game_state != null and not bool(game_state.get("clock_running")), "pausing stops the in-game clock")
+			game.call("_notification", NOTIFICATION_APPLICATION_RESUMED)
+			_expect(game_state != null and not bool(game_state.get("clock_running")), "Android resume does not restart the clock while pause remains open")
+			var audio_button := pause_panel.get_node_or_null("PauseLayout/AudioSettingsButton") as Button
+			if audio_button != null:
+				audio_button.pressed.emit()
+			_expect(pause_settings.visible and not pause_panel.visible, "audio settings open inside the paused state")
+			var settings_back := pause_settings.get_node_or_null("PauseAudioSettingsLayout/AudioSettingsBackButton") as Button
+			if settings_back != null:
+				settings_back.pressed.emit()
+			_expect(pause_panel.visible and not pause_settings.visible and get_tree().paused, "back from audio settings returns to the paused menu")
+			var resume_button := pause_panel.get_node_or_null("PauseLayout/ResumeButton") as Button
+			if resume_button != null:
+				resume_button.pressed.emit()
+			_expect(not get_tree().paused and not pause_panel.visible, "resume restores live gameplay")
+			_expect(pause_button.visible, "resume restores the touch pause control")
+			_expect(game_state != null and bool(game_state.get("clock_running")), "resuming restarts the in-game clock")
 
 	var player := game.get_node_or_null("Player")
 	if player != null:

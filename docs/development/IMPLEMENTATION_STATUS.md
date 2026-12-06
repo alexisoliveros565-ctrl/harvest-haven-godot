@@ -39,12 +39,13 @@ Harvest Haven is a playable Godot project and an early vertical slice. The proje
 - [x] Centralized generated music, regional/weather ambience, gameplay SFX and curated CC0 UI sounds.
 - [x] Bounded feedback and ambient particle pools.
 - [x] HUD, touch action buttons, inventory, shop, request board and discovered-region map.
+- [x] Touch-accessible pause menu with Resume, atomic Save World, persistent audio sliders and Return to Title.
 
 ## Automated verification
 
-The latest recorded full Godot 4.7 core-check run for the gameplay baseline is [run 47624102431](https://github.com/alexisoliveros565-ctrl/harvest-haven-godot/actions/runs/47624102431). All 17 workflow steps passed, including project import, main-scene boot and the asset, menu, gameplay, interior, NPC/time/audio, zone, farming, gathering, economy, shop and visual-feedback checks.
+The previous Godot 4.7 baseline run is [run 47624102431](https://github.com/alexisoliveros565-ctrl/harvest-haven-godot/actions/runs/47624102431). All 17 workflow steps passed, including project import, main-scene boot and the asset, menu, gameplay, interior, NPC/time/audio, zone, farming, gathering, economy, shop and visual-feedback checks.
 
-The latest Android export run is [run 47624199515](https://github.com/alexisoliveros565-ctrl/harvest-haven-godot/actions/runs/47624199515). It successfully exported an ARM64 **debug** APK from the gameplay baseline.
+The previous Android export run is [run 47624199515](https://github.com/alexisoliveros565-ctrl/harvest-haven-godot/actions/runs/47624199515). It successfully exported an ARM64 **debug** APK from the gameplay baseline.
 
 ## Partial or not yet implemented
 
@@ -69,6 +70,7 @@ The debug APK has been exported, but a successful export is not an install test.
 - [ ] Farming, gathering, shop and request-board interactions.
 - [ ] Save, close, relaunch and restore.
 - [ ] Day/night, weather, sound settings and audio balance.
+- [ ] Pause/resume, audio slider feel and pause-screen safe-area layout.
 - [ ] Frame pacing, memory use and sustained thermal behavior.
 
 Use [PLAYTEST_CHECKLIST.md](PLAYTEST_CHECKLIST.md) for the repeatable procedure. Do not mark a device item complete based on headless CI.
