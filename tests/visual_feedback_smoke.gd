@@ -206,7 +206,7 @@ func _run() -> void:
 		_expect(pause_button != null and pause_panel != null and pause_settings != null, "touch pause button and both pause panels exist")
 		if pause_button != null and pause_panel != null and pause_settings != null:
 			_expect(pause_panel.get_node_or_null("PauseLayout/SaveWorldButton") != null, "pause menu exposes a save action")
-			_expect(pause_panel.get_node_or_null("PauseStatusLabel") != null, "pause menu shows save confirmation in its own panel")
+			_expect(pause_panel.get_node_or_null("PauseLayout/PauseStatusLabel") != null, "pause menu shows save confirmation in its own panel")
 			_expect(pause_panel.get_node_or_null("PauseLayout/ReturnToTitleButton") != null, "pause menu exposes a return-to-title action")
 			_expect(pause_settings.find_child("MasterVolumeSlider", true, false) != null, "pause audio settings expose master volume")
 			_expect(pause_settings.find_child("SfxVolumeSlider", true, false) != null, "pause audio settings expose sound-effects volume")
