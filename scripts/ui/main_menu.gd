@@ -4,19 +4,18 @@ extends Control
 ## remains crisp at the game's 640x360 pixel-art viewport.
 
 const GAME_SCENE: PackedScene = preload("res://scenes/main.tscn")
-const WOOD_THEME: Theme = preload("res://pixemith_ui/pixemith_wood_theme.tres")
-const PARCHMENT_THEME: Theme = preload("res://pixemith_ui/pixemith_parchment_theme.tres")
+const UI_THEME_SCRIPT: Script = preload("res://scripts/ui/harvest_ui_theme.gd")
 const HOUSE_TEXTURE: Texture2D = preload("res://assets/buildings/house_red.png")
 
-const INK := Color("#3d3028")
-const BARK := Color("#574033")
-const BARK_DARK := Color("#392c26")
-const PAPER := Color("#e8d6ad")
-const PAPER_LIGHT := Color("#f4e6c4")
-const EDGE := Color("#a57b4c")
-const MOSS := Color("#687b4b")
-const MOSS_DARK := Color("#465b3a")
-const MUTED := Color("#9e8969")
+const INK: Color = UI_THEME_SCRIPT.INK
+const BARK: Color = UI_THEME_SCRIPT.WARM_WOOD
+const BARK_DARK: Color = UI_THEME_SCRIPT.DARK_WOOD
+const PAPER: Color = UI_THEME_SCRIPT.PARCHMENT
+const PAPER_LIGHT: Color = UI_THEME_SCRIPT.CREAM
+const EDGE: Color = UI_THEME_SCRIPT.HONEY
+const MOSS: Color = UI_THEME_SCRIPT.MOSS
+const MOSS_DARK: Color = UI_THEME_SCRIPT.DEEP_FOREST
+const MUTED: Color = UI_THEME_SCRIPT.MUTED_TEXT
 
 var _main_card: PanelContainer
 var _create_card: PanelContainer
@@ -37,7 +36,7 @@ var _background_redraw_timer: float = 0.0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	theme = PARCHMENT_THEME
+	theme = UI_THEME_SCRIPT.get_shared_theme()
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_build_screen()
 	_refresh_world_state()
@@ -161,12 +160,21 @@ func _build_screen() -> void:
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shade)
 
+	var title_plaque := PanelContainer.new()
+	title_plaque.name = "TitlePlaque"
+	title_plaque.position = Vector2(19.0, 15.0)
+	title_plaque.size = Vector2(452.0, 82.0)
+	title_plaque.theme_type_variation = &"WoodPanel"
+	title_plaque.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(title_plaque)
+
 	var title := Label.new()
 	title.name = "GameTitle"
 	title.text = "HARVEST HAVEN"
-	title.position = Vector2(28, 22)
-	title.size = Vector2(455, 48)
-	title.add_theme_font_size_override("font_size", 30)
+	title.position = Vector2(31, 24)
+	title.size = Vector2(430, 42)
+	title.theme_type_variation = &"TitleLabel"
+	title.add_theme_font_size_override("font_size", 27)
 	title.add_theme_color_override("font_color", PAPER_LIGHT)
 	title.add_theme_color_override("font_outline_color", BARK_DARK)
 	title.add_theme_constant_override("outline_size", 4)
@@ -174,8 +182,8 @@ func _build_screen() -> void:
 
 	var subtitle := Label.new()
 	subtitle.text = "A LITTLE PLACE TO GROW ROOTS"
-	subtitle.position = Vector2(32, 68)
-	subtitle.size = Vector2(350, 18)
+	subtitle.position = Vector2(35, 69)
+	subtitle.size = Vector2(350, 16)
 	subtitle.add_theme_font_size_override("font_size", 9)
 	subtitle.add_theme_color_override("font_color", Color("#f1d8a4"))
 	add_child(subtitle)
@@ -291,13 +299,13 @@ func _make_card(node_name: String, position_value: Vector2, size_value: Vector2)
 	panel.name = node_name
 	panel.position = position_value
 	panel.size = size_value
-	panel.theme = PARCHMENT_THEME
+	panel.theme_type_variation = &"WoodPanel" if node_name == "MainMenuCard" else &"ParchmentPanel"
 	return panel
 
 
 func _make_column(panel: PanelContainer) -> VBoxContainer:
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 7)
+	column.add_theme_constant_override("separation", 8)
 	panel.add_child(column)
 	return column
 
@@ -319,13 +327,15 @@ func _make_button(
 	var button := Button.new()
 	button.name = node_name
 	button.text = text_value
-	button.custom_minimum_size = Vector2(0, 30 if primary else 27)
+	button.custom_minimum_size = Vector2(0, 34 if primary else 31)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.focus_mode = Control.FOCUS_NONE
-	button.add_theme_font_size_override("font_size", 10)
-	button.theme = WOOD_THEME
-	button.add_theme_color_override("font_color", PAPER_LIGHT)
-	button.add_theme_color_override("font_hover_color", Color.WHITE)
-	button.add_theme_color_override("font_pressed_color", PAPER_LIGHT)
+	button.theme_type_variation = (
+		&"PrimaryButton" if primary
+		else &"DangerButton" if node_name == "ExitButton"
+		else &"SecondaryButton"
+	)
+	button.add_theme_font_size_override("font_size", 10 if primary else 9)
 	button.pressed.connect(callback)
 	return button
 
