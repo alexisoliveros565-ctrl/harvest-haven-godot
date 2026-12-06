@@ -64,6 +64,7 @@ func _run() -> void:
 	# Inventory is checked before casting, so a full bag never consumes energy.
 	inventory.call("reset_new_game")
 	inventory.set("slot_limit", 1)
+	inventory.call("remove_item", "turnip_seed", 10)
 	state.call("reset_new_game", 100)
 	_expect_true(bool(inventory.call("add_item", "wood", 1)), "full-bag precondition occupies the final slot")
 	var energy_before_full_bag: int = int(state.get("energy"))
