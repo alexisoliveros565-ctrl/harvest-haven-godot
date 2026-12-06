@@ -11,7 +11,7 @@ Harvest Haven is a playable Godot project and an early vertical slice. The proje
 ### Engine and project foundation
 - [x] Godot 4 project using GDScript; validated with Godot 4.7.
 - [x] GL Compatibility renderer.
-- [x] 640×360 logical viewport, `canvas_items` stretch, nearest-neighbor pixel rendering and 16×16 world tile scale.
+- [x] 640×360 logical viewport, `viewport` stretch, `expand` aspect, integer scale, nearest-neighbor pixel rendering and 16×16 world tile scale.
 - [x] Separate core services, gameplay systems, world composition, UI and audio responsibilities.
 - [x] Typed EventBus contracts and data-driven crop/animal definitions.
 - [x] Versioned save data (schema v3) with validation and recovery handling.
@@ -97,6 +97,21 @@ Use [PLAYTEST_CHECKLIST.md](PLAYTEST_CHECKLIST.md) for the repeatable procedure.
 - [ ] Produce a production-signed release APK/AAB with a managed release key.
 - [ ] Test installation and save migration using the release package.
 - [ ] Complete final performance and regression checks.
+
+## Production quality overhaul — 2026-12-06
+
+- [x] Production design/spec and nine-stage implementation plan committed under `docs/superpowers/`.
+- [x] Pixel-art viewport corrected for the 20:9 landscape target: viewport stretch, expand aspect and integer scaling. HUD/modal layout is adapted for expanded visible width.
+- [x] Ground-contact sorting applied to farm/village buildings, furniture, trees, grass, NPCs and hens while collision geometry remains separate.
+- [x] Pixelify Sans variable font imported from Google Fonts with SIL OFL 1.1 license text, catalogue entry and shared Theme integration.
+- [x] HUD typography cleanup: duplicate small-font overrides corrected; hotbar counts and inventory names have a tested minimum.
+- [x] Core workflow passed after viewport/anchor changes: https://github.com/alexisoliveros565-ctrl/harvest-haven-godot/actions/runs/47642935033
+- [x] Core workflow passed after Pixelify Sans integration: https://github.com/alexisoliveros565-ctrl/harvest-haven-godot/actions/runs/47643416896
+- [ ] Latest HUD typography run for commit f33af8e7faf067fecb7561caa4f88b824e61c40a is running.
+- [ ] Full region composition rebuild, more animated character packs, selected CC0 music/SFX integration, fishing/mining loops and physical HONOR X9a QA remain planned/not complete.
+- [ ] No 100 MiB+ APK claim: earlier debug APK was about 27 MiB. Size must grow through useful shipped content, not padding.
+
+See `PRODUCTION_PLAYBOOK.md` and the design/implementation documents in `docs/superpowers/`.
 
 ## Project constraints
 
