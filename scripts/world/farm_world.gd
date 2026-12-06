@@ -31,6 +31,8 @@ const FORAGE_VISUAL_SCRIPT: Script = preload("res://scripts/world/forage_resourc
 const PIXEL_DETAIL_SCRIPT: Script = preload("res://scripts/world/pixel_detail_prop.gd")
 const PATH_DETAIL_SCRIPT: Script = preload("res://scripts/world/path_detail_renderer.gd")
 const TINY_FARM_ATLAS_TEXTURE: Texture2D = preload("res://assets/third_party/kenney_tiny_farm/Tilemap/tilemap_packed.png")
+const FARM_ANIMAL_WANDER_SCRIPT: Script = preload("res://scripts/world/farm_animal_wanderer.gd")
+const TINY_FARM_HEN_CELL := Vector2i(2, 10)
 const TINY_FARM_DECORATIONS := [
 	{"name": "TinyFarmPine_North", "atlas_cell": Vector2i(3, 0), "world_cell": Vector2i(17, 6)},
 	{"name": "TinyFarmPine_East", "atlas_cell": Vector2i(3, 1), "world_cell": Vector2i(39, 6)},
@@ -39,6 +41,19 @@ const TINY_FARM_DECORATIONS := [
 	{"name": "TinyFarmFlower_Field", "atlas_cell": Vector2i(11, 8), "world_cell": Vector2i(16, 21)},
 	{"name": "TinyFarmFlower_East", "atlas_cell": Vector2i(11, 8), "world_cell": Vector2i(38, 22)},
 	{"name": "TinyFarmFlower_South", "atlas_cell": Vector2i(11, 8), "world_cell": Vector2i(45, 26)}
+]
+
+const TINY_FARM_HENS := [
+	{
+		"name": "Hen_West",
+		"start": Vector2(18 * TILE_SIZE + 8, 10 * TILE_SIZE + 8),
+		"bounds": Rect2(Vector2(17 * TILE_SIZE, 9 * TILE_SIZE), Vector2(2 * TILE_SIZE, 4 * TILE_SIZE))
+	},
+	{
+		"name": "Hen_East",
+		"start": Vector2(21 * TILE_SIZE + 8, 11 * TILE_SIZE + 8),
+		"bounds": Rect2(Vector2(20 * TILE_SIZE, 9 * TILE_SIZE), Vector2(2 * TILE_SIZE, 4 * TILE_SIZE))
+	}
 ]
 
 @onready var ground: TileMapLayer = $Ground
@@ -60,6 +75,7 @@ func _ready() -> void:
 	_build_mabel()
 	_build_trees()
 	_build_tiny_farm_accents()
+	_build_tiny_farm_hens()
 	_build_grass()
 	_build_foraging_props()
 	_build_light_props()
@@ -370,6 +386,26 @@ func _add_tiny_farm_atlas_sprite(node_name: String, atlas_cell: Vector2i, world_
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	sprite.z_index = int(sprite.position.y)
 	props.add_child(sprite)
+
+
+func _build_tiny_farm_hens() -> void:
+	# The source atlas contains a single-frame hen; movement stays decorative.
+	for hen_data in TINY_FARM_HENS:
+		var hen := Node2D.new()
+		hen.name = str(hen_data["name"])
+		hen.set_script(FARM_ANIMAL_WANDER_SCRIPT)
+		hen.set("wander_bounds", hen_data["bounds"])
+		hen.set("move_speed", 9.0)
+		hen.position = hen_data["start"]
+
+		var sprite := Sprite2D.new()
+		sprite.name = "Sprite"
+		sprite.texture = TINY_FARM_ATLAS_TEXTURE
+		sprite.region_enabled = true
+		sprite.region_rect = Rect2(Vector2(TINY_FARM_HEN_CELL * TILE_SIZE), Vector2(TILE_SIZE, TILE_SIZE))
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		hen.add_child(sprite)
+		props.add_child(hen)
 
 
 func _build_grass() -> void:

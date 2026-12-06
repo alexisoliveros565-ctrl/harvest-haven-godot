@@ -265,7 +265,8 @@
         "assets/third_party/kenney_tiny_farm/README.md",
         "assets/third_party/kenney_tiny_farm/tiny_farm_tileset.tres",
         "scenes/previews/tiny_farm_atlas_preview.tscn",
-        "scripts/world/farm_world.gd"
+        "scripts/world/farm_world.gd",
+        "scripts/world/farm_animal_wanderer.gd"
       ],
       "mirror_source": "https://github.com/TianyaSKY/SKYCity/tree/main/kenney_tiny-farm",
       "tile_layout": {
@@ -285,14 +286,15 @@
           "tilemap_packed.png"
         ]
       },
-      "integration_status": "live_farm_accents_active",
+      "integration_status": "live_farm_accents_and_roaming_hens",
       "notes": [
         "Only the original atlas exports and source license/layout documents are included; individual per-tile PNG duplicates are omitted because the atlases contain the same 132 cells.",
         "The official Kenney page lists 130 assets; the supplied Tilesheet.txt describes a 12 by 11 atlas (132 cells).",
         "Existing Pixemith terrain and crop layers remain active. Tiny Farm atlas cells are currently used only as explicit nearest-filtered Sprite2D regions; expand TileMap use only after a separate visual and gameplay review.",
         "The packed atlas was verified as 192×176 px with 12 columns × 11 rows of 16×16 cells and no inter-cell gap.",
         "The 132-cell TileSet and full-atlas preview remain staging resources; the live farm uses seven selected Sprite2D regions from the same checked-in atlas.",
-        "Seven decorative-only atlas sprites (three pine sprites using two source cell variants and four flowers) are drawn as nearest-filtered Sprite2D regions in the live Harvest Farm Props layer. They add no collision and do not replace the existing terrain TileSets, crop renderer, farming state or save data."
+        "Seven decorative-only atlas sprites (three pine sprites using two source cell variants and four flowers) are drawn as nearest-filtered Sprite2D regions in the live Harvest Farm Props layer. They add no collision and do not replace the existing terrain TileSets, crop renderer, farming state or save data.",
+        "Two decorative hen actors use the single-frame hen cell at atlas coordinate (2,10) and a lightweight bounded local wander script. They stay in the open pasture between the existing tall-grass clusters. They are scenery-only: no collision, feeding, item drops or saved livestock state."
       ]
     },
     {

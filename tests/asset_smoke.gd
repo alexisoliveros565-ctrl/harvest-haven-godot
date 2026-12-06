@@ -133,6 +133,30 @@ func _run() -> void:
 			if world_cell.x < 0 or world_cell.x >= 56 or world_cell.y < 0 or world_cell.y >= 36:
 				decoration_cells_valid = false
 		_expect(decoration_cells_valid, "live farm decoration atlas and world coordinates stay in bounds")
+		var hen_configs: Array = farm_world_constants.get("TINY_FARM_HENS", [])
+		_expect(hen_configs.size() == 2, "live farm declares two bounded Kenney hens")
+		var hen_cell: Vector2i = farm_world_constants.get("TINY_FARM_HEN_CELL", Vector2i(-1, -1))
+		_expect(hen_cell == Vector2i(2, 10), "live hens reference the verified chicken cell in the Kenney atlas")
+		var hen_script := load("res://scripts/world/farm_animal_wanderer.gd") as Script
+		_expect(hen_script != null, "farm animal wander script loads")
+		var has_wander_bounds := false
+		if hen_script != null:
+			for property_info in hen_script.get_script_property_list():
+				if str(property_info.get("name", "")) == "wander_bounds":
+					has_wander_bounds = true
+		_expect(has_wander_bounds, "farm animal script exposes configurable wander bounds")
+		var hen_config_valid := hen_configs.size() == 2
+		for hen_data in hen_configs:
+			if not hen_data is Dictionary:
+				hen_config_valid = false
+				continue
+			var start_position: Vector2 = hen_data.get("start", Vector2(-1, -1))
+			var bounds: Rect2 = hen_data.get("bounds", Rect2())
+			if start_position.x < bounds.position.x or start_position.x > bounds.end.x or start_position.y < bounds.position.y or start_position.y > bounds.end.y:
+				hen_config_valid = false
+			if bounds.size.x <= 0 or bounds.size.y <= 0 or bounds.position.x < 0 or bounds.position.y < 0 or bounds.end.x > 56 * 16 or bounds.end.y > 36 * 16:
+				hen_config_valid = false
+		_expect(hen_config_valid, "farm animal start positions and wander bounds stay inside Harvest Farm")
 
 	print("Harvest Haven asset checks: %d passed, %d failed." % [passed, failed])
 	quit(0 if failed == 0 else 1)
