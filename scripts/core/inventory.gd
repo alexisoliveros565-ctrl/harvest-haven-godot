@@ -41,16 +41,18 @@ func can_add_item(item_id: String, amount: int = 1) -> bool:
 	return true
 
 
-func add_item(item_id: String, amount: int = 1) -> bool:
+func add_item(item_id: String, amount: int = 1, publish_global_event: bool = true) -> bool:
 	if not can_add_item(item_id, amount):
 		return false
 
 	_items[item_id] = get_count(item_id) + amount
 	inventory_changed.emit()
+	if publish_global_event:
+		_emit_global_event(&"inventory_item_added", [item_id, amount, get_count(item_id)])
 	return true
 
 
-func remove_item(item_id: String, amount: int = 1) -> bool:
+func remove_item(item_id: String, amount: int = 1, publish_global_event: bool = true) -> bool:
 	if not ITEM_IDS.has(item_id) or amount <= 0 or not has_item(item_id, amount):
 		return false
 
@@ -60,6 +62,8 @@ func remove_item(item_id: String, amount: int = 1) -> bool:
 	else:
 		_items[item_id] = remaining
 	inventory_changed.emit()
+	if publish_global_event:
+		_emit_global_event(&"inventory_item_removed", [item_id, amount, remaining])
 	return true
 
 
@@ -96,6 +100,15 @@ func apply_save_data(data: Variant) -> bool:
 	_items = next_items
 	inventory_changed.emit()
 	return true
+
+
+func _emit_global_event(signal_name: StringName, arguments: Array = []) -> void:
+	var event_bus := get_node_or_null("/root/EventBus")
+	if event_bus == null or not event_bus.has_signal(signal_name):
+		return
+	var call_arguments: Array = [signal_name]
+	call_arguments.append_array(arguments)
+	event_bus.callv("emit_signal", call_arguments)
 
 
 func _as_integer(value: Variant) -> Variant:

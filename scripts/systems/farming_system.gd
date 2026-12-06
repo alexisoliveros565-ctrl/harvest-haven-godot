@@ -69,6 +69,7 @@ func interact_at_cell(cell: Vector2i) -> bool:
 				"days_grown": 0,
 				"watered": false
 			})
+			_emit_global_event(&"soil_tilled", [cell])
 			action_result.emit("Soil prepared. Plant a turnip seed next.")
 			return true
 
@@ -87,7 +88,9 @@ func interact_at_cell(cell: Vector2i) -> bool:
 			plot["days_grown"] = 0
 			plot["watered"] = _is_raining
 			_set_plot(cell, plot)
+			_emit_global_event(&"crop_planted", [cell, CROP_ID])
 			if _is_raining:
+				_emit_global_event(&"crop_watered", [cell, CROP_ID, "rain"])
 				action_result.emit("Turnip planted in the rain. Nature watered it for you.")
 			else:
 				action_result.emit("Turnip seed planted. Water it each day.")
@@ -101,6 +104,7 @@ func interact_at_cell(cell: Vector2i) -> bool:
 				return _not_enough_energy()
 			plot["watered"] = true
 			_set_plot(cell, plot)
+			_emit_global_event(&"crop_watered", [cell, CROP_ID, "player"])
 			action_result.emit("Crop watered. It will grow after the day ends.")
 			return true
 
@@ -116,6 +120,7 @@ func interact_at_cell(cell: Vector2i) -> bool:
 				return false
 			_plots.erase(key)
 			plot_removed.emit(cell)
+			_emit_global_event(&"crop_harvested", [cell, CROP_ID, 1])
 			var game_state := get_node_or_null("/root/GameState")
 			if game_state != null and game_state.has_method("record_turnip_harvested"):
 				game_state.call("record_turnip_harvested", 1)
@@ -142,6 +147,7 @@ func advance_growth_for_new_day() -> void:
 		_plots[key] = plot
 		var cell := _key_to_cell(key)
 		plot_changed.emit(cell, plot.duplicate(true))
+		_emit_global_event(&"crop_growth_advanced", [cell, str(plot.get("crop_id", CROP_ID)), int(plot.get("days_grown", 0)), str(plot.get("state", "")) == "ready"])
 
 
 func export_save_data() -> Dictionary:
@@ -215,7 +221,9 @@ func _on_weather_changed(weather_name: String) -> void:
 			continue
 		plot["watered"] = true
 		_plots[key] = plot
-		plot_changed.emit(_key_to_cell(key), plot.duplicate(true))
+		var cell := _key_to_cell(key)
+		plot_changed.emit(cell, plot.duplicate(true))
+		_emit_global_event(&"crop_watered", [cell, str(plot.get("crop_id", CROP_ID)), "rain"])
 
 
 func is_raining() -> bool:
@@ -229,6 +237,15 @@ func _on_day_changed(_new_day: int, _previous_day: int) -> void:
 func _set_plot(cell: Vector2i, plot: Dictionary) -> void:
 	_plots[_cell_key(cell)] = plot.duplicate(true)
 	plot_changed.emit(cell, plot.duplicate(true))
+
+
+func _emit_global_event(signal_name: StringName, arguments: Array = []) -> void:
+	var event_bus := get_node_or_null("/root/EventBus")
+	if event_bus == null or not event_bus.has_signal(signal_name):
+		return
+	var call_arguments: Array = [signal_name]
+	call_arguments.append_array(arguments)
+	event_bus.callv("emit_signal", call_arguments)
 
 
 func _spend_energy(amount: int) -> bool:
