@@ -1,5 +1,7 @@
 extends SceneTree
 
+const DepthSort2D = preload("res://scripts/world/depth_sort_2d.gd")
+
 ## The editor can exit successfully even when an individual PNG fails import.
 ## Decode raw PNG data directly; this validates CRC without resource-loader warnings.
 
@@ -201,6 +203,7 @@ func _run() -> void:
 				if animal_position.x < 0.0 or animal_position.x > 32.0 or animal_position.y < 0.0 or animal_position.y > 32.0:
 					simulated_inside_bounds = false
 			_expect(simulated_inside_bounds, "farm animal movement remains within pasture bounds over 8 simulated seconds")
+			_expect(behavior_hen.z_index == DepthSort2D.calculate_z_index(behavior_hen.global_position.y), "roaming hen depth order follows its moving foot position")
 			var pixel_animation_bounded := absf(behavior_sprite.position.x) <= 0.01 and absf(behavior_sprite.position.y) <= 1.0
 			_expect(pixel_animation_bounded, "animal bob/peck animation stays within a one-pixel offset")
 			_expect(behavior_sprite.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "farm animal sprite keeps nearest-neighbour pixel filtering")

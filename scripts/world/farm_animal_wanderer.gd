@@ -1,5 +1,7 @@
 extends Node2D
 
+const DepthSort2D = preload("res://scripts/world/depth_sort_2d.gd")
+
 ## Decorative livestock controller for single-frame pixel sprites.
 ## Movement, idle bob and pecking are visual-only: no collision, inventory,
 ## hunger, production, feeding or saved livestock state is introduced here.
@@ -37,11 +39,13 @@ func _ready() -> void:
 		return
 	_next_peck_in = _roll_next_peck_delay()
 	_choose_next_target()
+	DepthSort2D.apply(self, global_position)
 
 
 func _process(delta: float) -> void:
 	if sprite == null:
 		return
+	DepthSort2D.apply(self, global_position)
 	var safe_delta := maxf(0.0, delta)
 	_animation_phase += safe_delta
 
@@ -62,6 +66,7 @@ func _process(delta: float) -> void:
 
 	sprite.flip_h = offset.x < 0.0
 	position = position.move_toward(_target, maxf(0.0, move_speed) * safe_delta)
+	DepthSort2D.apply(self, global_position)
 	# The source is one frame, so keep the gait intentionally subtle and pixel-snapped.
 	sprite.position = Vector2(0.0, -1.0 if sin(_animation_phase * 9.0) > 0.35 else 0.0)
 

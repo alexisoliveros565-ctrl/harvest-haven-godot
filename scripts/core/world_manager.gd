@@ -6,6 +6,7 @@ extends Node
 const WORLDS_ROOT: String = "user://worlds"
 const LEGACY_SAVE_PATH: String = "user://harvest_haven_save.json"
 const WORLD_FORMAT_VERSION: int = 1
+const ZoneRoutePlanner = preload("res://scripts/core/zone_route_planner.gd")
 
 const ZONE_IDS: Array[String] = [
 	"harvest_farm",
@@ -137,6 +138,14 @@ func get_current_world_data() -> Dictionary:
 
 func get_zone_ids() -> Array[String]:
 	return ZONE_IDS.duplicate()
+
+
+func get_zone_route(start_zone: String, target_zone: String) -> Array[String]:
+	return ZoneRoutePlanner.find_route(start_zone, target_zone)
+
+
+func get_next_exploration_route(start_zone: String) -> Array[String]:
+	return ZoneRoutePlanner.find_next_discovery_route(start_zone, get_discovered_zones())
 
 
 func get_zone_name(zone_id: String) -> String:

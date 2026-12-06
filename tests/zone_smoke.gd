@@ -14,6 +14,8 @@ const AudioScript: Script = preload("res://scripts/audio/audio_manager.gd")
 const WorldManagerScript: Script = preload("res://scripts/core/world_manager.gd")
 const CommissionScript: Script = preload("res://scripts/systems/commission_system.gd")
 const SettingsScript: Script = preload("res://scripts/core/settings_manager.gd")
+const ZoneRoutePlanner = preload("res://scripts/core/zone_route_planner.gd")
+const WorldMapViewScript: Script = preload("res://scripts/ui/world_map_view.gd")
 
 var passed: int = 0
 var failed: int = 0
@@ -51,6 +53,9 @@ func _run() -> void:
 	var player := game.get_node("Player") as CharacterBody2D
 	_expect(game.call("get_current_zone_id") == "harvest_farm", "new world begins at Harvest Farm")
 	_expect(manager.call("get_discovered_zones").has("harvest_farm"), "starting farm is discovered")
+	_expect(manager.call("get_zone_route", "harvest_farm", "stonefall_mine") == ["harvest_farm", "bluebell_village", "whispering_woods", "stonefall_mine"], "A* finds the connected route from the farm to Stonefall Mine")
+	_expect(manager.call("get_zone_route", "harvest_farm", "unknown_zone").is_empty(), "A* rejects unknown region IDs")
+	_expect(manager.call("get_next_exploration_route", "harvest_farm") == ["harvest_farm", "bluebell_village"], "exploration guidance points to the next undiscovered frontier")
 
 	# Leave the farm to the market square.
 	player.global_position = Vector2(872, 312)
@@ -91,6 +96,16 @@ func _run() -> void:
 			_expect(npc_sprite.sprite_frames.has_animation("work"), npc_id + " includes a profession action animation")
 	_expect(unique_npc_regions.size() == 8, "all eight village residents use visually distinct sprite frames")
 	_expect(manager.call("get_discovered_zones").has("bluebell_village"), "village discovery is persisted")
+	var next_route: Array[String] = manager.call("get_next_exploration_route", "bluebell_village")
+	_expect(next_route == ["bluebell_village", "whispering_woods"], "A* routes through known regions to the nearest unexplored frontier")
+	var map_view := Control.new()
+	map_view.set_script(WorldMapViewScript)
+	map_view.size = Vector2(270, 160)
+	root.add_child(map_view)
+	map_view.call("set_map_data", ["harvest_farm", "bluebell_village"], "bluebell_village")
+	_expect(map_view.call("get_suggested_route") == next_route, "valley map highlights the same A* exploration route")
+	map_view.queue_free()
+	await process_frame
 	var village_resident := village.get_node_or_null("Props/VillageResident") as Node2D
 	_expect(village_resident != null and village_resident.get_script() != null and str(village_resident.get_script().resource_path).ends_with("npc_motion.gd"), "village resident has the NPC motion controller")
 	_expect(village_resident != null and village_resident.is_in_group("interactable_npc"), "village resident is registered for proximity dialogue")

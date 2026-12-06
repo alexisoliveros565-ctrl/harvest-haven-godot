@@ -13,6 +13,7 @@ const SaveServiceScript: Script = preload("res://scripts/core/save_service.gd")
 const AudioScript: Script = preload("res://scripts/audio/audio_manager.gd")
 const WorldManagerScript: Script = preload("res://scripts/core/world_manager.gd")
 const SettingsScript: Script = preload("res://scripts/core/settings_manager.gd")
+const DepthSort2D = preload("res://scripts/world/depth_sort_2d.gd")
 
 var passed: int = 0
 var failed: int = 0
@@ -131,9 +132,19 @@ func _run() -> void:
 	var mabel := game.get_node("HarvestFarmWorld/Props/Mabel") as Node2D
 	_expect("Mabel has the new idle motion controller", mabel != null and mabel.get_script() != null and str(mabel.get_script().resource_path).ends_with("npc_motion.gd"))
 	_expect("Mabel is registered as an interactable NPC", mabel != null and mabel.is_in_group("interactable_npc"))
+	if mabel != null:
+		var mabel_start_y: float = mabel.global_position.y
+		mabel.set("_walk_axis", Vector2.DOWN)
+		mabel.set("_walk_direction", 1.0)
+		mabel.set("_walk_remaining", 12.0)
+		mabel.set("_walking", true)
+		mabel.call("_process", 0.25)
+		_expect("NPC movement advances its world-space foot position", mabel.global_position.y > mabel_start_y)
+		_expect("NPC depth order updates as it walks vertically", mabel.z_index == DepthSort2D.calculate_z_index(mabel.global_position.y))
 	var player_sprite := player.get_node("AnimatedSprite2D") as AnimatedSprite2D
 	player.call("_physics_process", 0.35)
 	_expect("player idle animation has subtle breathing motion", absf(player_sprite.position.y) > 0.01)
+	_expect("player uses the shared world-space depth calculation", player.z_index == DepthSort2D.calculate_z_index(player.global_position.y, player.z_index_origin_offset))
 	var hud := game.get_node("GameHUD")
 	var dialogue := hud.get_node("HUDRoot/NPCDialoguePanel") as PanelContainer
 	var shop := hud.get_node("HUDRoot/ShopPanel") as PanelContainer

@@ -1,5 +1,7 @@
 extends Node2D
 
+const DepthSort2D = preload("res://scripts/world/depth_sort_2d.gd")
+
 ## Deterministic village routines: residents patrol short lanes and workers pause
 ## for compact profession loops. All movement is visual and stays mobile-light.
 
@@ -39,6 +41,7 @@ func _ready() -> void:
 		_set_idle_pose()
 	_idle_timer = _rng.randf_range(1.0, idle_interval)
 	_look_timer = _rng.randf_range(2.5, 5.0)
+	DepthSort2D.apply(self, global_position)
 
 
 func _process(delta: float) -> void:
@@ -50,6 +53,7 @@ func _process(delta: float) -> void:
 		_process_walk(delta)
 	else:
 		_process_idle(delta)
+	DepthSort2D.apply(self, global_position)
 
 
 func _process_idle(delta: float) -> void:

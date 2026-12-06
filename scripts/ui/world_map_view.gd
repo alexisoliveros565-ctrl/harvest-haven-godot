@@ -1,8 +1,11 @@
 extends Control
 
+const ZoneRoutePlanner = preload("res://scripts/core/zone_route_planner.gd")
+
 ## Discovered-area route map, styled as a hand-inked valley field map.
 var discovered_zones: Array[String] = ["harvest_farm"]
 var current_zone: String = "harvest_farm"
+var exploration_route: Array[String] = []
 
 const PAPER := Color("#e8d6ad")
 const INK := Color("#49392d")
@@ -19,7 +22,12 @@ func set_map_data(discovered: Array, active_zone: String) -> void:
 	if not discovered_zones.has("harvest_farm"):
 		discovered_zones.append("harvest_farm")
 	current_zone = active_zone
+	exploration_route = ZoneRoutePlanner.find_next_discovery_route(current_zone, discovered_zones)
 	queue_redraw()
+
+
+func get_suggested_route() -> Array[String]:
+	return exploration_route.duplicate()
 
 
 func _draw() -> void:
@@ -68,7 +76,7 @@ func _draw() -> void:
 	for connection in connections:
 		var from_id: String = connection[0]
 		var to_id: String = connection[1]
-		_draw_dotted_route(points[from_id], points[to_id])
+		_draw_dotted_route(points[from_id], points[to_id], _is_suggested_connection(from_id, to_id))
 
 	for zone_id in points:
 		var point: Vector2 = points[zone_id]
@@ -106,13 +114,25 @@ func _draw() -> void:
 	draw_string(ThemeDB.fallback_font, Vector2(81, map_size.y - 11), "UNDISCOVERED", HORIZONTAL_ALIGNMENT_LEFT, 85, 7, INK)
 
 
-func _draw_dotted_route(from_point: Vector2, to_point: Vector2) -> void:
+func _is_suggested_connection(from_zone: String, to_zone: String) -> bool:
+	for index in range(exploration_route.size() - 1):
+		var first_zone := exploration_route[index]
+		var second_zone := exploration_route[index + 1]
+		if (first_zone == from_zone and second_zone == to_zone) or (first_zone == to_zone and second_zone == from_zone):
+			return true
+	return false
+
+
+func _draw_dotted_route(from_point: Vector2, to_point: Vector2, highlighted: bool = false) -> void:
 	var distance := from_point.distance_to(to_point)
 	var steps := maxi(1, int(distance / 6.0))
+	var dot_color := GOLD if highlighted else Color("#8c704f")
+	var center_color := Color("#f2dfa9") if highlighted else Color("#dbc18e")
 	for step in range(steps + 1):
 		var point := from_point.lerp(to_point, float(step) / float(steps))
-		draw_rect(Rect2(round(point.x) - 1, round(point.y) - 1, 3, 3), Color("#8c704f"))
-		draw_rect(Rect2(round(point.x), round(point.y), 1, 1), Color("#dbc18e"))
+		var dot_size := 4.0 if highlighted else 3.0
+		draw_rect(Rect2(round(point.x) - dot_size * 0.5, round(point.y) - dot_size * 0.5, dot_size, dot_size), dot_color)
+		draw_rect(Rect2(round(point.x), round(point.y), 1, 1), center_color)
 
 
 func _short_name(zone_id: String) -> String:

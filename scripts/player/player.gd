@@ -1,6 +1,7 @@
 extends CharacterBody2D
 
 const GameRules = preload("res://scripts/core/game_rules.gd")
+const DepthSort2D = preload("res://scripts/world/depth_sort_2d.gd")
 
 ## Four-direction top-down character controller. Keyboard and touch joystick
 ## feed the same movement vector.
@@ -74,8 +75,8 @@ func _physics_process(delta: float) -> void:
 		_footstep_timer = 0.0
 
 	_update_camera_look_ahead(movement, delta)
-	z_index = clampi(int(global_position.y - z_index_origin_offset), -4096, 4096)
 	move_and_slide()
+	DepthSort2D.apply(self, global_position, z_index_origin_offset)
 
 
 func queue_interaction_request() -> void:
