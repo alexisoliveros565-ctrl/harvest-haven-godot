@@ -42,6 +42,9 @@ func _run() -> void:
 		_expect("primary button has pressed style", shared_theme.has_stylebox(&"pressed", &"PrimaryButton"))
 		_expect("primary button has disabled style", shared_theme.has_stylebox(&"disabled", &"PrimaryButton"))
 		_expect("primary button has distinct pressed feedback", _primary_pressed_style_is_distinct(shared_theme))
+		_expect("primary button retains pixel texture states", _button_uses_pixel_textures(shared_theme, &"PrimaryButton"))
+		_expect("secondary button retains pixel texture states", _button_uses_pixel_textures(shared_theme, &"SecondaryButton"))
+		_expect("danger button retains pixel texture states", _button_uses_pixel_textures(shared_theme, &"DangerButton"))
 		_expect("menu New World uses primary variant", _variation_is(menu, "MainMenuCard/MainButtons/NewWorldButton", &"PrimaryButton"))
 		_expect("menu Exit uses danger variant", _variation_is(menu, "MainMenuCard/MainButtons/ExitButton", &"DangerButton"))
 		_expect("title menu card uses wood panel", _variation_is(menu, "MainMenuCard", &"WoodPanel"))
@@ -64,9 +67,23 @@ func _variation_is(parent: Node, path: String, expected: StringName) -> bool:
 
 
 func _primary_pressed_style_is_distinct(theme_value: Theme) -> bool:
-	var normal := theme_value.get_stylebox(&"normal", &"PrimaryButton") as StyleBoxFlat
-	var pressed := theme_value.get_stylebox(&"pressed", &"PrimaryButton") as StyleBoxFlat
-	return normal != null and pressed != null and normal.bg_color != pressed.bg_color
+	var normal := theme_value.get_stylebox(&"normal", &"PrimaryButton") as StyleBoxTexture
+	var pressed := theme_value.get_stylebox(&"pressed", &"PrimaryButton") as StyleBoxTexture
+	return (
+		normal != null
+		and pressed != null
+		and normal.texture != null
+		and pressed.texture != null
+		and normal.modulate_color != pressed.modulate_color
+	)
+
+
+func _button_uses_pixel_textures(theme_value: Theme, variation: StringName) -> bool:
+	for state in [&"normal", &"hover", &"pressed", &"disabled"]:
+		var style := theme_value.get_stylebox(state, variation) as StyleBoxTexture
+		if style == null or style.texture == null:
+			return false
+	return true
 
 
 func _expect(label: String, condition: bool) -> void:
