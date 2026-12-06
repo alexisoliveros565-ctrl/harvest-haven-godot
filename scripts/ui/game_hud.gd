@@ -5,18 +5,17 @@ signal npc_shop_requested(npc_id: String)
 ## Landscape HUD with a compact status card, item hotbar and tactile pixel-style buttons.
 
 const ITEM_ICON_SCRIPT: Script = preload("res://scripts/ui/pixel_item_icon.gd")
-const WOOD_THEME: Theme = preload("res://pixemith_ui/pixemith_wood_theme.tres")
-const PARCHMENT_THEME: Theme = preload("res://pixemith_ui/pixemith_parchment_theme.tres")
+const UI_THEME_SCRIPT: Script = preload("res://scripts/ui/harvest_ui_theme.gd")
 const WORLD_MAP_SCRIPT: Script = preload("res://scripts/ui/world_map_view.gd")
 
 const SHOP_CENTER := Vector2(41 * 16 + 8, 10 * 16 + 8)
 const SHOP_INTERACTION_RADIUS: float = 80.0
-const PANEL_DARK := Color(0.09, 0.15, 0.11, 0.96)
-const PANEL_MID := Color(0.16, 0.25, 0.17, 0.98)
-const PANEL_BORDER := Color(0.76, 0.69, 0.48, 0.98)
-const TEXT_MAIN := Color(0.96, 0.92, 0.78)
-const TEXT_MUTED := Color(0.70, 0.79, 0.64)
-const TEXT_GOLD := Color(0.99, 0.82, 0.43)
+const PANEL_DARK: Color = UI_THEME_SCRIPT.DEEP_FOREST
+const PANEL_MID: Color = UI_THEME_SCRIPT.MOSS
+const PANEL_BORDER: Color = UI_THEME_SCRIPT.HONEY
+const TEXT_MAIN: Color = UI_THEME_SCRIPT.CREAM
+const TEXT_MUTED: Color = UI_THEME_SCRIPT.MUTED_TEXT
+const TEXT_GOLD: Color = UI_THEME_SCRIPT.HONEY
 
 var status_label: Label
 var inventory_label: Label
@@ -71,7 +70,7 @@ func _ready() -> void:
 	root.name = "HUDRoot"
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.theme = PARCHMENT_THEME
+	root.theme = UI_THEME_SCRIPT.get_shared_theme()
 	add_child(root)
 
 	_build_status_card(root)
@@ -109,7 +108,7 @@ func _build_status_card(root: Control) -> void:
 	status_panel.position = Vector2(12.0, 10.0)
 	status_panel.size = Vector2(236.0, 110.0)
 	status_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	status_panel.add_theme_stylebox_override("panel", _panel_style(PANEL_DARK, PANEL_BORDER))
+	status_panel.theme_type_variation = &"DarkPanel"
 	root.add_child(status_panel)
 
 	var stack := VBoxContainer.new()
@@ -152,12 +151,12 @@ func _build_status_card(root: Control) -> void:
 	energy_bar.size = Vector2(208.0, 9.0)
 	energy_bar.show_percentage = false
 	var energy_background := StyleBoxFlat.new()
-	energy_background.bg_color = Color(0.06, 0.09, 0.07, 1.0)
-	energy_background.border_color = Color(0.40, 0.48, 0.35, 1.0)
+	energy_background.bg_color = UI_THEME_SCRIPT.DEEP_FOREST
+	energy_background.border_color = UI_THEME_SCRIPT.SAGE
 	energy_background.set_border_width_all(1)
 	energy_bar.add_theme_stylebox_override("background", energy_background)
 	var energy_fill := StyleBoxFlat.new()
-	energy_fill.bg_color = Color(0.70, 0.79, 0.40, 1.0)
+	energy_fill.bg_color = UI_THEME_SCRIPT.MOSS
 	energy_fill.set_corner_radius_all(1)
 	energy_bar.add_theme_stylebox_override("fill", energy_fill)
 	stack.add_child(energy_bar)
@@ -169,7 +168,7 @@ func _build_location_tag(root: Control) -> void:
 	location_panel.position = Vector2(270.0, 12.0)
 	location_panel.size = Vector2(142.0, 27.0)
 	location_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	location_panel.add_theme_stylebox_override("panel", _panel_style(PANEL_MID, PANEL_BORDER))
+	location_panel.theme_type_variation = &"WoodPanel"
 	root.add_child(location_panel)
 
 	location_label = Label.new()
@@ -188,7 +187,7 @@ func _build_hotbar(root: Control) -> void:
 	hotbar.position = Vector2(178.0, 306.0)
 	hotbar.size = Vector2(284.0, 44.0)
 	hotbar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hotbar.add_theme_stylebox_override("panel", _panel_style(PANEL_DARK, PANEL_BORDER))
+	hotbar.theme_type_variation = &"DarkPanel"
 	root.add_child(hotbar)
 
 	var row := HBoxContainer.new()
@@ -211,12 +210,7 @@ func _build_hotbar(root: Control) -> void:
 		slot.custom_minimum_size = Vector2(41.0, 37.0)
 		slot.size = Vector2(41.0, 37.0)
 		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var slot_style := StyleBoxFlat.new()
-		slot_style.bg_color = Color(0.13, 0.19, 0.14, 1.0)
-		slot_style.border_color = Color(0.47, 0.53, 0.39, 0.92)
-		slot_style.set_border_width_all(1)
-		slot_style.set_corner_radius_all(2)
-		slot.add_theme_stylebox_override("panel", slot_style)
+		slot.theme_type_variation = &"SlotPanel"
 		row.add_child(slot)
 
 		var column := VBoxContainer.new()
@@ -285,7 +279,7 @@ func _build_inventory_panel(root: Control) -> void:
 	inventory_panel.size = Vector2(352.0, 260.0)
 	inventory_panel.z_index = 20
 	inventory_panel.visible = false
-	inventory_panel.theme = PARCHMENT_THEME
+	inventory_panel.theme_type_variation = &"ParchmentPanel"
 	root.add_child(inventory_panel)
 
 	var layout := VBoxContainer.new()
@@ -339,7 +333,7 @@ func _build_inventory_panel(root: Control) -> void:
 		slot.name = "BagSlot_" + (item_id if not item_id.is_empty() else "%02d" % slot_index)
 		slot.custom_minimum_size = Vector2(46.0, 45.0)
 		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		slot.theme = PARCHMENT_THEME
+		slot.theme_type_variation = &"SlotPanel"
 		grid.add_child(slot)
 		_inventory_slots.append(slot)
 		_inventory_slot_ids.append(item_id)
@@ -386,7 +380,7 @@ func _build_world_map_panel(root: Control) -> void:
 	map_panel.size = Vector2(400.0, 264.0)
 	map_panel.z_index = 20
 	map_panel.visible = false
-	map_panel.theme = PARCHMENT_THEME
+	map_panel.theme_type_variation = &"ParchmentPanel"
 	root.add_child(map_panel)
 
 	var layout := VBoxContainer.new()
@@ -480,7 +474,7 @@ func _build_npc_dialogue_panel(root: Control) -> void:
 	npc_dialogue_panel.position = Vector2(160.0, 166.0)
 	npc_dialogue_panel.size = Vector2(320.0, 88.0)
 	npc_dialogue_panel.visible = false
-	npc_dialogue_panel.theme = PARCHMENT_THEME
+	npc_dialogue_panel.theme_type_variation = &"ParchmentPanel"
 	root.add_child(npc_dialogue_panel)
 
 	var layout := VBoxContainer.new()
@@ -579,6 +573,7 @@ func _build_pause_button(root: Control) -> void:
 	pause_button = Button.new()
 	pause_button.name = "PauseButton"
 	pause_button.text = "II"
+	pause_button.theme_type_variation = &"UtilityButton"
 	pause_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	# Keep the three utility actions in one predictable, non-overlapping toolbar.
 	# At the 640px reference width these 48px controls have 4px gaps:
@@ -606,8 +601,8 @@ func _build_pause_panel(root: Control) -> void:
 	pause_panel.name = "PausePanel"
 	pause_panel.position = Vector2(195.0, 65.0)
 	pause_panel.size = Vector2(250.0, 230.0)
-	pause_panel.theme = PARCHMENT_THEME
-	pause_panel.add_theme_stylebox_override("panel", _panel_style(PANEL_DARK, PANEL_BORDER))
+	pause_panel.theme_type_variation = &"DarkPanel"
+	
 	pause_panel.z_index = 20
 	pause_panel.visible = false
 	root.add_child(pause_panel)
@@ -655,8 +650,8 @@ func _build_pause_settings_panel(root: Control) -> void:
 	pause_settings_panel.name = "PauseAudioSettingsPanel"
 	pause_settings_panel.position = Vector2(178.0, 48.0)
 	pause_settings_panel.size = Vector2(284.0, 264.0)
-	pause_settings_panel.theme = PARCHMENT_THEME
-	pause_settings_panel.add_theme_stylebox_override("panel", _panel_style(PANEL_DARK, PANEL_BORDER))
+	pause_settings_panel.theme_type_variation = &"DarkPanel"
+	
 	pause_settings_panel.z_index = 21
 	pause_settings_panel.visible = false
 	root.add_child(pause_settings_panel)
@@ -799,7 +794,7 @@ func _set_pause_status(message: String, success: bool) -> void:
 	if pause_status_label == null:
 		return
 	pause_status_label.text = message
-	pause_status_label.add_theme_color_override("font_color", TEXT_GOLD if success else Color("#d69b83"))
+	pause_status_label.add_theme_color_override("font_color", TEXT_GOLD if success else UI_THEME_SCRIPT.TERRACOTTA)
 
 
 func _on_pause_save_pressed() -> void:
@@ -922,8 +917,8 @@ func _build_commission_panel(root: Control) -> void:
 	commission_panel.size = Vector2(376.0, 236.0)
 	commission_panel.z_index = 22
 	commission_panel.visible = false
-	commission_panel.theme = PARCHMENT_THEME
-	commission_panel.add_theme_stylebox_override("panel", _panel_style(Color("#e5d3ad"), Color("#8e6846")))
+	commission_panel.theme_type_variation = &"ParchmentPanel"
+	
 	root.add_child(commission_panel)
 
 	var layout := VBoxContainer.new()
@@ -938,13 +933,13 @@ func _build_commission_panel(root: Control) -> void:
 	var title := Label.new()
 	title.text = "BLUEBELL REQUEST BOARD"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.add_theme_color_override("font_color", Color("#805536"))
+	title.add_theme_color_override("font_color", UI_THEME_SCRIPT.DARK_WOOD)
 	title.add_theme_font_size_override("font_size", 13)
 	header.add_child(title)
 	var close := _make_panel_button("X", header, "CommissionClose")
 	close.custom_minimum_size = Vector2(32, 32)
 	close.add_theme_font_size_override("font_size", 13)
-	_apply_circular_button_style(close, Color("#8b4a3b"), Color("#9b714c"), Color("#a95a45"), 32.0)
+	_apply_circular_button_style(close, UI_THEME_SCRIPT.TERRACOTTA, UI_THEME_SCRIPT.HONEY, UI_THEME_SCRIPT.TERRACOTTA, 32.0)
 	close.pressed.connect(func() -> void:
 		_close_modal(commission_panel)
 	)
@@ -952,7 +947,7 @@ func _build_commission_panel(root: Control) -> void:
 	commission_day_label = Label.new()
 	commission_day_label.name = "CommissionDay"
 	commission_day_label.text = "DAY 01  ·  TODAY'S REQUEST"
-	commission_day_label.add_theme_color_override("font_color", Color("#8a714f"))
+	commission_day_label.add_theme_color_override("font_color", UI_THEME_SCRIPT.MUTED_TEXT)
 	commission_day_label.add_theme_font_size_override("font_size", 8)
 	layout.add_child(commission_day_label)
 	var rule := ColorRect.new()
@@ -962,8 +957,9 @@ func _build_commission_panel(root: Control) -> void:
 
 	var order_card := PanelContainer.new()
 	order_card.name = "OrderCard"
+	order_card.theme_type_variation = &"ParchmentPanel"
 	order_card.custom_minimum_size = Vector2(0, 86)
-	order_card.add_theme_stylebox_override("panel", _panel_style(Color("#f1e4c6"), Color("#c3a77b")))
+	
 	layout.add_child(order_card)
 	var card_row := HBoxContainer.new()
 	card_row.name = "OrderRow"
@@ -990,14 +986,14 @@ func _build_commission_panel(root: Control) -> void:
 	commission_order_title = Label.new()
 	commission_order_title.name = "OrderTitle"
 	commission_order_title.text = "A Stack of Firewood"
-	commission_order_title.add_theme_color_override("font_color", Color("#68482f"))
+	commission_order_title.add_theme_color_override("font_color", UI_THEME_SCRIPT.DARK_WOOD)
 	commission_order_title.add_theme_font_size_override("font_size", 12)
 	copy.add_child(commission_order_title)
 	commission_description = Label.new()
 	commission_description.name = "OrderDescription"
 	commission_description.text = "The tavern needs dry timber before tonight's supper rush."
 	commission_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	commission_description.add_theme_color_override("font_color", Color("#725c43"))
+	commission_description.add_theme_color_override("font_color", UI_THEME_SCRIPT.WARM_WOOD)
 	commission_description.add_theme_font_size_override("font_size", 8)
 	copy.add_child(commission_description)
 
@@ -1009,20 +1005,20 @@ func _build_commission_panel(root: Control) -> void:
 	commission_progress_label.name = "CommissionProgress"
 	commission_progress_label.text = "IN YOUR BAG  0 / 4"
 	commission_progress_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	commission_progress_label.add_theme_color_override("font_color", Color("#66503a"))
+	commission_progress_label.add_theme_color_override("font_color", UI_THEME_SCRIPT.DARK_WOOD)
 	commission_progress_label.add_theme_font_size_override("font_size", 9)
 	info_row.add_child(commission_progress_label)
 	commission_reward_label = Label.new()
 	commission_reward_label.name = "CommissionReward"
 	commission_reward_label.text = "REWARD 40G"
-	commission_reward_label.add_theme_color_override("font_color", Color("#8c642d"))
+	commission_reward_label.add_theme_color_override("font_color", UI_THEME_SCRIPT.HONEY)
 	commission_reward_label.add_theme_font_size_override("font_size", 10)
 	info_row.add_child(commission_reward_label)
 
 	commission_status_label = Label.new()
 	commission_status_label.name = "CommissionStatus"
 	commission_status_label.text = "Bring the requested goods back to this board."
-	commission_status_label.add_theme_color_override("font_color", Color("#806b4e"))
+	commission_status_label.add_theme_color_override("font_color", UI_THEME_SCRIPT.MUTED_TEXT)
 	commission_status_label.add_theme_font_size_override("font_size", 8)
 	layout.add_child(commission_status_label)
 	var footer := HBoxContainer.new()
@@ -1032,7 +1028,7 @@ func _build_commission_panel(root: Control) -> void:
 	var note := Label.new()
 	note.text = "One request each day"
 	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	note.add_theme_color_override("font_color", Color("#897456"))
+	note.add_theme_color_override("font_color", UI_THEME_SCRIPT.MUTED_TEXT)
 	note.add_theme_font_size_override("font_size", 8)
 	footer.add_child(note)
 	commission_turn_in_button = _make_panel_button("DELIVER ORDER", footer, "CommissionTurnIn")
@@ -1115,7 +1111,7 @@ func _build_message_toast(root: Control) -> void:
 	message_panel.position = Vector2(172.0, 263.0)
 	message_panel.size = Vector2(208.0, 34.0)
 	message_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	message_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.09, 0.15, 0.11, 0.90), Color(0.64, 0.63, 0.45, 0.90)))
+	message_panel.theme_type_variation = &"DarkPanel"
 	root.add_child(message_panel)
 
 	message_label = Label.new()
@@ -1188,8 +1184,8 @@ func _build_shop_panel(root: Control) -> void:
 	shop_panel.size = Vector2(476.0, 276.0)
 	shop_panel.visible = false
 	shop_panel.z_index = 20
-	shop_panel.theme = WOOD_THEME
-	shop_panel.add_theme_stylebox_override("panel", _panel_style(Color("#38291f"), Color("#d0a45e")))
+	shop_panel.theme_type_variation = &"WoodPanel"
+	
 	root.add_child(shop_panel)
 
 	var layout := VBoxContainer.new()
@@ -1214,7 +1210,7 @@ func _build_shop_panel(root: Control) -> void:
 	shop_currency_label.name = "ShopCurrency"
 	shop_currency_label.text = "GOLD 000G"
 	shop_currency_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	shop_currency_label.add_theme_color_override("font_color", Color("#f5d78b"))
+	shop_currency_label.add_theme_color_override("font_color", UI_THEME_SCRIPT.HONEY)
 	shop_currency_label.add_theme_font_size_override("font_size", 10)
 	header.add_child(shop_currency_label)
 
@@ -1222,7 +1218,7 @@ func _build_shop_panel(root: Control) -> void:
 	shop_close_button.custom_minimum_size = Vector2(34, 34)
 	shop_close_button.tooltip_text = "Close shop"
 	shop_close_button.add_theme_font_size_override("font_size", 15)
-	_apply_circular_button_style(shop_close_button, Color("#8b4a3b"), Color("#e1b778"), Color("#a95a45"), 34.0)
+	_apply_circular_button_style(shop_close_button, UI_THEME_SCRIPT.TERRACOTTA, Color("#e1b778"), UI_THEME_SCRIPT.TERRACOTTA, 34.0)
 	shop_close_button.pressed.connect(func() -> void:
 		_close_modal(shop_panel)
 	)
@@ -1260,7 +1256,7 @@ func _build_shop_panel(root: Control) -> void:
 	var preview_card := PanelContainer.new()
 	preview_card.name = "SeedPreviewCard"
 	preview_card.custom_minimum_size = Vector2(0, 78)
-	preview_card.add_theme_stylebox_override("panel", _panel_style(Color("#49382b"), Color("#8f6a45")))
+	preview_card.theme_type_variation = &"DarkPanel"
 	supplies.add_child(preview_card)
 
 	var preview_row := HBoxContainer.new()
@@ -1293,7 +1289,7 @@ func _build_shop_panel(root: Control) -> void:
 	shop_preview_description.name = "PreviewDescription"
 	shop_preview_description.text = "A pale root with leafy greens. Grows from the seeds below."
 	shop_preview_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	shop_preview_description.add_theme_color_override("font_color", Color("#e6d2a9"))
+	shop_preview_description.add_theme_color_override("font_color", UI_THEME_SCRIPT.CREAM)
 	shop_preview_description.add_theme_font_size_override("font_size", 8)
 	preview_copy.add_child(shop_preview_description)
 
@@ -1402,33 +1398,27 @@ func _make_button(
 	return button
 
 
-func _make_circle_style(fill: Color, border: Color, diameter: float) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_color = border
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(int(diameter * 0.5))
-	style.shadow_color = Color(0.10, 0.13, 0.09, 0.65)
-	style.shadow_size = 2
-	style.shadow_offset = Vector2(0, 2)
-	style.content_margin_left = 2.0
-	style.content_margin_right = 2.0
-	style.content_margin_top = 2.0
-	style.content_margin_bottom = 2.0
-	return style
+func _make_circle_style(fill: Color, border: Color, diameter: float, pressed: bool = false) -> StyleBoxFlat:
+	return UI_THEME_SCRIPT.make_circle_style(fill, border, diameter, pressed)
 
 
-func _apply_circular_button_style(button: Button, fill: Color, border: Color, hover_fill: Color, diameter: float) -> void:
-	button.theme = WOOD_THEME
+func _apply_circular_button_style(
+	button: Button,
+	fill: Color,
+	border: Color,
+	hover_fill: Color,
+	diameter: float
+) -> void:
+	button.theme_type_variation = &"UtilityButton" if diameter >= 48.0 else &"DangerButton"
 	button.add_theme_stylebox_override("normal", _make_circle_style(fill, border, diameter))
-	button.add_theme_stylebox_override("hover", _make_circle_style(hover_fill, Color("#f0d59a"), diameter))
-	button.add_theme_stylebox_override("pressed", _make_circle_style(fill.darkened(0.22), Color("#f5d58d"), diameter))
-	button.add_theme_stylebox_override("disabled", _make_circle_style(Color("#4f5743"), Color("#80765d"), diameter))
+	button.add_theme_stylebox_override("hover", _make_circle_style(hover_fill, UI_THEME_SCRIPT.HONEY, diameter))
+	button.add_theme_stylebox_override("pressed", _make_circle_style(fill.darkened(0.22), UI_THEME_SCRIPT.HONEY, diameter, true))
+	button.add_theme_stylebox_override("disabled", _make_circle_style(Color("#5D6250"), Color("#77715E"), diameter, true))
 	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	button.add_theme_color_override("font_color", Color("#f5e8c7"))
-	button.add_theme_color_override("font_hover_color", Color("#fff4d8"))
-	button.add_theme_color_override("font_pressed_color", Color("#f1d49b"))
-	button.add_theme_color_override("font_disabled_color", Color("#aaa18a"))
+	button.add_theme_color_override("font_color", UI_THEME_SCRIPT.CREAM)
+	button.add_theme_color_override("font_hover_color", Color.WHITE)
+	button.add_theme_color_override("font_pressed_color", Color("#F2D8A6"))
+	button.add_theme_color_override("font_disabled_color", UI_THEME_SCRIPT.DISABLED_TEXT)
 	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	button.custom_minimum_size = Vector2(diameter, diameter)
 	button.focus_mode = Control.FOCUS_NONE
@@ -1440,23 +1430,16 @@ func _apply_button_style(button: Button, _fill: Color, _border: Color, _hover_fi
 		button.mouse_entered.connect(func() -> void:
 			_play_sound("ui_hover")
 		)
-	button.theme = WOOD_THEME
-	button.add_theme_color_override("font_color", Color("#f1e2bf"))
-	button.add_theme_color_override("font_hover_color", Color("#fff2d5"))
-	button.add_theme_color_override("font_pressed_color", Color("#e5c58e"))
-	button.add_theme_color_override("font_disabled_color", Color("#a89a7d"))
+	if button.name.contains("Close") or button.text == "X":
+		button.theme_type_variation = &"DangerButton"
+	elif button.text in ["DELIVER ORDER", "BUY SEED"]:
+		button.theme_type_variation = &"PrimaryButton"
+	else:
+		button.theme_type_variation = &"SecondaryButton"
+
 
 func _panel_style(fill: Color, border: Color) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_color = border
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(3)
-	style.content_margin_left = 7.0
-	style.content_margin_right = 7.0
-	style.content_margin_top = 5.0
-	style.content_margin_bottom = 5.0
-	return style
+	return UI_THEME_SCRIPT.make_panel_style(fill, border)
 
 
 func _on_action_pressed() -> void:
