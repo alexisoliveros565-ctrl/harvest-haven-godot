@@ -169,8 +169,10 @@ func _run() -> void:
 		var sleep_button := hud.get_node("HUDRoot/SleepButton") as Control
 		var action_circle := action_button.get_theme_stylebox("normal") as StyleBoxFlat
 		_expect(action_button.custom_minimum_size == Vector2(56, 56) and action_circle != null and action_circle.corner_radius_top_left == 28, "primary action uses a crisp 56px circular touch target")
+		_expect(action_button.get_theme_font_size("font_size") == 12, "primary action text keeps its 12px label size")
 		var rest_circle := sleep_button.get_theme_stylebox("normal") as StyleBoxFlat
 		_expect(sleep_button.custom_minimum_size == Vector2(56, 56) and rest_circle != null and rest_circle.corner_radius_top_left == 28, "rest control is circular and thumb-sized")
+		_expect(sleep_button.get_theme_font_size("font_size") == 10, "sleep control text keeps its 10px label size")
 		var bag_circle := hud.get_node("HUDRoot/BagButton").get_theme_stylebox("normal") as StyleBoxFlat
 		_expect(bag_circle != null and bag_circle.corner_radius_top_left == 24, "bag control uses a circular button skin")
 		var map_circle := hud.get_node("HUDRoot/MapButton").get_theme_stylebox("normal") as StyleBoxFlat
@@ -180,6 +182,10 @@ func _run() -> void:
 		_expect(shop_control.custom_minimum_size == Vector2(56, 56) and shop_circle != null and shop_circle.corner_radius_top_left == 28, "shop touch control uses a circular 56px target")
 		_expect(hud.get_node("HUDRoot/BagButton").custom_minimum_size == Vector2(48, 48), "bag touch target remains square at 48px")
 		_expect(hud.get_node("HUDRoot/MapButton").custom_minimum_size == Vector2(48, 48), "map touch target remains square at 48px")
+		var bag_utility := hud.get_node("HUDRoot/BagButton") as Button
+		var map_utility := hud.get_node("HUDRoot/MapButton") as Button
+		_expect(bag_utility.get_theme_font_size("font_size") == 10, "bag utility label remains readable at 10px")
+		_expect(map_utility.get_theme_font_size("font_size") == 10, "map utility label remains readable at 10px")
 		_expect(not action_button.get_global_rect().intersects(hotbar.get_global_rect()), "action button is clear of the hotbar")
 		_expect(not sleep_button.get_global_rect().intersects(hotbar.get_global_rect()), "sleep button is clear of the hotbar")
 		_expect(not hud.get_node("HUDRoot/BagButton").get_global_rect().intersects(hud.get_node("HUDRoot/MapButton").get_global_rect()), "bag and map buttons do not overlap")
@@ -236,7 +242,11 @@ func _run() -> void:
 			inventory.remove_item("wood", 2)
 
 			inventory.add_item("blueberry", 2)
-			var berry_hotbar_count := hud.get_node("HUDRoot/Hotbar/HotbarSlots/Slot_blueberry/SlotContent/Count") as Label
+			var hotbar_seed_count := hud.get_node("HUDRoot/Hotbar/HotbarSlots/Slot_turnip_seed/SlotContent/Count") as Label
+		_expect(hotbar_seed_count.get_theme_font_size("font_size") == 8, "hotbar item count uses the readable 8px minimum")
+		var bag_item_label := bag_grid.get_node("BagSlot_turnip_seed/SlotContent/ItemName") as Label
+		_expect(bag_item_label.get_theme_font_size("font_size") == 8, "inventory item names use the readable 8px minimum")
+		var berry_hotbar_count := hud.get_node("HUDRoot/Hotbar/HotbarSlots/Slot_blueberry/SlotContent/Count") as Label
 			_expect_equal("quick bar reads live blueberry count", berry_hotbar_count.text, "BERRY 02")
 			inventory.remove_item("blueberry", 2)
 
