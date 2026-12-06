@@ -36,6 +36,9 @@ jobs:
       - name: Run title menu and world registry tests
         run: godot --headless --path . --script res://tests/menu_smoke.gd
 
+      - name: Run Harvest Journal UI theme tests
+        run: godot --headless --path . --script res://tests/ui_theme_smoke.gd
+
       - name: Run gameplay integration smoke tests
         run: godot --headless --path . --script res://tests/gameplay_smoke.gd
 
