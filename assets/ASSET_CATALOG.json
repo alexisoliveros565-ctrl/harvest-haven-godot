@@ -292,6 +292,44 @@
         "The packed atlas was verified as 192×176 px with 12 columns × 11 rows of 16×16 cells and no inter-cell gap.",
         "A Godot TileSet resource with all 132 atlas cells and a standalone preview scene are staged; neither is assigned to the live gameplay map yet."
       ]
+    },
+    {
+      "id": "kenney_interface_sounds_1_0",
+      "title": "Interface Sounds (1.0)",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "source_urls": [
+        "https://kenney.nl/assets/interface-sounds"
+      ],
+      "mirror_source": "https://github.com/Calinou/kenney-interface-sounds",
+      "upstream_asset_count": 100,
+      "imported_asset_count": 8,
+      "status": "imported_and_licensed",
+      "categories": [
+        "audio_ui",
+        "audio_feedback"
+      ],
+      "audio_format": "PCM WAV, 44.1 kHz, 16-bit",
+      "repository_paths": [
+        "assets/third_party/kenney_interface_sounds/back_001.wav",
+        "assets/third_party/kenney_interface_sounds/click_001.wav",
+        "assets/third_party/kenney_interface_sounds/close_001.wav",
+        "assets/third_party/kenney_interface_sounds/confirmation_001.wav",
+        "assets/third_party/kenney_interface_sounds/error_001.wav",
+        "assets/third_party/kenney_interface_sounds/open_001.wav",
+        "assets/third_party/kenney_interface_sounds/select_007.wav",
+        "assets/third_party/kenney_interface_sounds/toggle_001.wav",
+        "assets/third_party/kenney_interface_sounds/LICENSE.txt",
+        "assets/third_party/kenney_interface_sounds/README.md",
+        "assets/third_party/kenney_interface_sounds/manifest.json"
+      ],
+      "integration_status": "curated_ui_sfx_integrated",
+      "notes": [
+        "Imported eight selected UI cues from the 100-sound CC0 pack; the other 92 sounds are not copied into the project.",
+        "The Godot-ready public mirror converted the original OGG sounds to WAV and documents the conversion as lossless.",
+        "The AudioManager uses imported click/open/back/select sounds for existing UI keys and exposes separate close/confirm/error/toggle cues.",
+        "Generated gameplay sounds and procedural music remain unchanged."
+      ]
     }
   ],
   "review_queue": [

@@ -38,6 +38,14 @@ func _run() -> void:
 	var state := root.get_node("GameState")
 	var audio := root.get_node("AudioManager")
 	_expect("distinct open, cancel and hover UI sounds are available", audio.has_sfx("ui_open") and audio.has_sfx("ui_cancel") and audio.has_sfx("ui_hover"))
+	var kenney_keys: Array[String] = ["ui", "ui_open", "ui_cancel", "ui_hover", "ui_close", "ui_confirm", "ui_error", "ui_toggle"]
+	var kenney_streams: Dictionary = audio.get("_streams")
+	var all_kenney_sounds_loaded := true
+	for sound_key in kenney_keys:
+		all_kenney_sounds_loaded = all_kenney_sounds_loaded and audio.has_sfx(sound_key)
+	_expect("curated Kenney CC0 interface sounds are loaded", all_kenney_sounds_loaded)
+	_expect("primary UI click uses an imported WAV stream", kenney_streams.get("ui") is AudioStreamWAV)
+	_expect("primary UI confirmation uses an imported WAV stream", kenney_streams.get("ui_confirm") is AudioStreamWAV)
 	state.reset_new_game()
 	state.call("set_clock_running", false)
 	_expect("new day begins at 6:00 AM", state.clock_minutes == 6 * 60)

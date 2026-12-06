@@ -97,3 +97,13 @@ These source pages and license statements have been checked. Their archives are 
 - Original license text is retained at `assets/third_party/kenney_tiny_farm/LICENSE.txt`.
 - Imported files: the two original tile atlas PNG variants and the original `Tilesheet.txt` layout note. The atlas contains 132 cells at 16×16 px; the spaced sheet uses 1 px gaps. The original pack page lists 130 assets.
 - Staging only: the new atlas files are not yet referenced by gameplay scenes or TileSet resources. Existing live artwork remains unchanged pending in-engine integration tests.
+
+
+## Kenney — Interface Sounds (1.0)
+- Author: Kenney (kenney.nl)
+- License: Creative Commons Zero 1.0 (CC0); attribution is optional.
+- Official source: https://kenney.nl/assets/interface-sounds
+- Godot-ready public mirror used for WAV exports: https://github.com/Calinou/kenney-interface-sounds
+- Original license text is retained at `assets/third_party/kenney_interface_sounds/LICENSE.txt`.
+- Imported subset: eight curated interface cues. The upstream pack contains 100 sounds; only these eight files are included here.
+- The mirror converted the original OGG files to WAV and describes the conversion as lossless. Imported files were checked as RIFF/WAVE, 44.1 kHz, 16-bit PCM.

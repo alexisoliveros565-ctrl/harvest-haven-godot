@@ -1,12 +1,24 @@
 extends Node
 
-## Small original sound palette generated as PCM at runtime.
-## No external audio files or copyrighted samples are required.
+## Generated gameplay sound palette plus a curated CC0 Kenney UI sound subset.
+## Procedural music and gameplay fallback sounds remain local to this project.
 
 const SAMPLE_RATE: int = 22050
 const MUSIC_SAMPLE_RATE: int = 11025
 const MUSIC_BPM: float = 80.0
 const PLAYER_COUNT: int = 4
+
+const KENNEY_UI_SFX: Dictionary = {
+	"ui": preload("res://assets/third_party/kenney_interface_sounds/click_001.wav"),
+	"ui_open": preload("res://assets/third_party/kenney_interface_sounds/open_001.wav"),
+	"ui_cancel": preload("res://assets/third_party/kenney_interface_sounds/back_001.wav"),
+	"ui_hover": preload("res://assets/third_party/kenney_interface_sounds/select_007.wav"),
+	"ui_close": preload("res://assets/third_party/kenney_interface_sounds/close_001.wav"),
+	"ui_confirm": preload("res://assets/third_party/kenney_interface_sounds/confirmation_001.wav"),
+	"ui_error": preload("res://assets/third_party/kenney_interface_sounds/error_001.wav"),
+	"ui_toggle": preload("res://assets/third_party/kenney_interface_sounds/toggle_001.wav")
+}
+
 
 var enabled: bool = true
 var master_volume_db: float = -8.0
@@ -54,6 +66,10 @@ func _ready() -> void:
 		"sleep": _make_tone(330.0, 520.0, 0.36, 0.18, 0.01),
 		"footstep": _make_tone(105.0, 72.0, 0.05, 0.075, 0.36)
 	}
+	for effect_name in KENNEY_UI_SFX:
+		var external_stream := KENNEY_UI_SFX[effect_name] as AudioStream
+		if external_stream != null:
+			_streams[effect_name] = external_stream
 
 
 
