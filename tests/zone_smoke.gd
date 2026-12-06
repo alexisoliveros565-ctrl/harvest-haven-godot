@@ -67,6 +67,24 @@ func _run() -> void:
 	var village := game.get_node("Zone_bluebell_village")
 	_expect(village.call("get_ground_cell_count") == 72 * 48, "village generates a full 72x48 tile map")
 	_expect(village.get_node_or_null("Willowbridge") != null, "Bluebell Village has a walkable wooden river bridge")
+	var cottage_sprite := village.get_node_or_null("Props/Cottage_West") as Sprite2D
+	_expect(cottage_sprite != null, "village cottage keeps its stable sprite node")
+	if cottage_sprite != null:
+		_expect(is_equal_approx(cottage_sprite.offset.y, -24.0), "cottage visual is bottom-anchored for Y sorting")
+		_expect(cottage_sprite.z_index == roundi(cottage_sprite.position.y), "cottage depth follows its ground contact")
+	var well_sprite := village.get_node_or_null("Props/VillageWell") as Sprite2D
+	_expect(well_sprite != null, "village well keeps its stable prop node")
+	if well_sprite != null:
+		_expect(is_equal_approx(well_sprite.offset.y, -16.0), "well visual is bottom-anchored for Y sorting")
+		_expect(well_sprite.z_index == roundi(well_sprite.position.y), "well depth follows its ground contact")
+	var baker_node := village.get_node_or_null("Props/Baker") as Node2D
+	var baker_sprite := village.get_node_or_null("Props/Baker/AnimatedSprite2D") as AnimatedSprite2D
+	_expect(baker_node != null and baker_sprite != null, "village NPC keeps its stable actor and sprite nodes")
+	if baker_node != null and baker_sprite != null:
+		_expect(is_equal_approx(baker_node.position.y, 516.0), "NPC root is anchored to the feet rather than the body center")
+		_expect(is_equal_approx(baker_sprite.offset.y, -12.0), "NPC sprite draws above its foot anchor")
+		var baker_name := village.get_node_or_null("Props/Baker/NameTag") as Label
+		_expect(baker_name != null and is_equal_approx(baker_name.position.y, -40.0), "NPC name tag retains its screen position after foot anchoring")
 	_expect(village.get_node_or_null("RiverCollision_304") != null and village.get_node_or_null("RiverCollision_856") != null, "river water blocks both banks but leaves the bridge crossing open")
 	var water_animator := village.get_node_or_null("ZoneWaterAnimation")
 	_expect(water_animator != null and int(water_animator.call("get_ripple_count")) >= 14, "village river has animated pixel ripples")

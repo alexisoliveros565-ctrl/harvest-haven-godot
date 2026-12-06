@@ -64,6 +64,30 @@ func _run() -> void:
 			_expect(decoration_count >= 80, "farm has a dense authored scenery layer (at least eighty decoration roots)")
 			_expect(props.get_node_or_null("Hen_Speckle") != null, "five roaming hens populate the fenced paddock")
 			_expect(world.get_node_or_null("FarmBenchCollision") != null and world.get_node_or_null("FarmMailboxCollision") != null, "yard furniture has real collision blockers")
+			var farmhouse_sprite := props.get_node_or_null("FarmhouseSprite") as Sprite2D
+			_expect(farmhouse_sprite != null, "farmhouse keeps its stable visual node")
+			if farmhouse_sprite != null:
+				_expect(
+					is_equal_approx(farmhouse_sprite.offset.y, -float(farmhouse_sprite.texture.get_height()) * 0.5),
+					"farmhouse sprite origin is anchored to its visible ground edge"
+				)
+				_expect(farmhouse_sprite.z_index == roundi(farmhouse_sprite.position.y), "farmhouse depth follows its ground anchor")
+			var farmhouse_collision := world.get_node_or_null("FarmhouseCollision") as StaticBody2D
+			_expect(farmhouse_collision != null, "farmhouse collision remains a separate world object")
+			if farmhouse_collision != null:
+				_expect(is_equal_approx(farmhouse_collision.position.y, 215.0), "farmhouse collision footprint stays on its authored door-side position")
+			var bench_sprite := props.get_node_or_null("FarmBench") as Sprite2D
+			_expect(bench_sprite != null, "farm bench keeps its stable visual node")
+			if bench_sprite != null:
+				_expect(is_equal_approx(bench_sprite.offset.y, -8.0), "bench visual uses its bottom edge as the depth origin")
+				_expect(bench_sprite.z_index == roundi(bench_sprite.position.y), "bench depth follows its ground anchor")
+			var tree_root := props.get_node_or_null("DecorativeTree_2_12") as Node2D
+			var tree_leaves := props.get_node_or_null("DecorativeTree_2_12/Leaves") as AnimatedSprite2D
+			_expect(tree_root != null and tree_leaves != null, "decorative tree retains its anchor and leaves nodes")
+			if tree_root != null and tree_leaves != null:
+				_expect(is_equal_approx(tree_root.position.y, 211.0), "tree root is positioned at the canopy sprite ground contact")
+				_expect(tree_leaves.position == Vector2.ZERO and is_equal_approx(tree_leaves.offset.y, -20.0), "tree canopy renders above its foot anchor")
+				_expect(tree_root.z_index == roundi(tree_root.position.y), "tree depth follows the trunk base")
 			var torch := props.get_node_or_null("Torch_FarmGateLeft/AnimatedSprite2D") as AnimatedSprite2D
 			var campfire := props.get_node_or_null("Campfire_Clearing/AnimatedSprite2D") as AnimatedSprite2D
 			_expect(torch != null, "animated CC0 farm-gate torch is placed")
