@@ -25,6 +25,17 @@ func _run() -> void:
 
 	var world := game.get_node_or_null("HarvestFarmWorld")
 	_expect(world != null, "farm world exists")
+	var world_lighting := game.get_node_or_null("WorldLighting") as CanvasModulate
+	_expect(world_lighting != null, "world-wide ambient lighting controller exists")
+	if world_lighting != null:
+		var light_count: int = int(world_lighting.call("get_light_count"))
+		_expect(light_count > 0, "farm torches and campfire receive real 2D point lights")
+		_expect(light_count <= 4, "local point lights are capped for mobile performance")
+	var foliage_nodes := get_nodes_in_group("reactive_foliage")
+	_expect(foliage_nodes.size() >= 10, "tree and grass sprites register as reactive foliage")
+	if not foliage_nodes.is_empty():
+		var foliage := foliage_nodes[0] as AnimatedSprite2D
+		_expect(foliage.get_script() != null and str(foliage.get_script().resource_path).ends_with("reactive_foliage.gd"), "reactive foliage uses the shared bend controller")
 	if world != null:
 		var ground := world.get_node("Ground") as TileMapLayer
 		_expect(ground.get_node_or_null("DirtPathDetails") != null, "winding farm path has a crisp pixel-detail overlay")

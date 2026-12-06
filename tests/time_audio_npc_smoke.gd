@@ -82,6 +82,14 @@ func _run() -> void:
 	state.call("set_clock_running", false)
 
 	var player := game.get_node("Player") as CharacterBody2D
+	var lighting := game.get_node_or_null("WorldLighting") as CanvasModulate
+	_expect("world lighting controller is part of the gameplay scene", lighting != null)
+	if lighting != null:
+		state.call("set_clock_minutes", 20 * 60)
+		_expect("warm pixel lights turn on at night", int(lighting.call("get_active_light_count")) > 0)
+		state.call("set_clock_minutes", 6 * 60)
+		_expect("warm pixel lights switch off at morning", int(lighting.call("get_active_light_count")) == 0)
+
 	# The action button and keyboard share one short input cooldown.
 	player.global_position = Vector2(160.0, 160.0)
 	var interaction_cells: Array[Vector2i] = []
@@ -93,9 +101,25 @@ func _run() -> void:
 	player.call("request_interaction")
 	_expect("rapid duplicate interactions are blocked by the cooldown", interaction_cells.size() == 1)
 	_expect("interaction targets the single tile in front of the player", interaction_cells.size() == 1 and interaction_cells[0] == expected_interaction_cell)
+	player.call("queue_interaction_request")
+	_expect("a recent interaction press is buffered during cooldown", bool(player.call("has_buffered_interaction")))
+	player.call("_process", 0.18)
+	_expect("buffered interaction fires once when its cooldown ends", interaction_cells.size() == 2 and not bool(player.call("has_buffered_interaction")))
 	player.call("_process", 0.18)
 	player.call("request_interaction")
-	_expect("interaction becomes available again after 0.18 seconds", interaction_cells.size() == 2)
+	_expect("interaction becomes available again after 0.18 seconds", interaction_cells.size() == 3)
+	var touch_hud := game.get_node("GameHUD")
+	player.call("request_interaction")
+	touch_hud.call("_on_action_pressed")
+	_expect("Android Action button queues an interaction during cooldown", bool(player.call("has_buffered_interaction")))
+	player.call("_process", 0.18)
+	_expect("Android Action button buffer is consumed exactly once", interaction_cells.size() == 4 and not bool(player.call("has_buffered_interaction")))
+
+	var player_camera := player.get_node("Camera2D") as Camera2D
+	player.call("_update_camera_look_ahead", Vector2.RIGHT, 1.0)
+	_expect("camera looks slightly ahead in the movement direction", player_camera.offset.x > 0.0 and is_zero_approx(player_camera.offset.y))
+	player.call("reset_camera_look_ahead")
+	_expect("camera look-ahead resets cleanly after a transition", player_camera.offset == Vector2.ZERO)
 	var mabel := game.get_node("HarvestFarmWorld/Props/Mabel") as Node2D
 	_expect("Mabel has the new idle motion controller", mabel != null and mabel.get_script() != null and str(mabel.get_script().resource_path).ends_with("npc_motion.gd"))
 	_expect("Mabel is registered as an interactable NPC", mabel != null and mabel.is_in_group("interactable_npc"))

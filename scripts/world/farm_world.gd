@@ -1,5 +1,7 @@
 extends Node2D
 
+const REACTIVE_FOLIAGE_SCRIPT: Script = preload("res://scripts/world/reactive_foliage.gd")
+
 ## First handcrafted playable area: Harvest Farm with a visible route toward
 ## Bluebell Village. Art uses the supplied CC0 16px Pixemith atlases.
 
@@ -292,6 +294,7 @@ func _add_oak_tree(world_position: Vector2) -> void:
 
 	var sprite := AnimatedSprite2D.new()
 	sprite.name = "Leaves"
+	sprite.set_script(REACTIVE_FOLIAGE_SCRIPT)
 	sprite.sprite_frames = _make_frames(OAK_SHEET, Vector2i(32, 40), "sway", 4.2)
 	sprite.animation = "sway"
 	sprite.frame = rng.randi_range(0, sprite.sprite_frames.get_frame_count("sway") - 1)
@@ -346,6 +349,7 @@ func _build_grass() -> void:
 	]
 	for cell in grass_cells:
 		var sprite := AnimatedSprite2D.new()
+		sprite.set_script(REACTIVE_FOLIAGE_SCRIPT)
 		sprite.sprite_frames = _make_frames(GRASS_SHEET, Vector2i(16, 16), "sway", 4.8)
 		sprite.animation = "sway"
 		sprite.frame = rng.randi_range(0, sprite.sprite_frames.get_frame_count("sway") - 1)

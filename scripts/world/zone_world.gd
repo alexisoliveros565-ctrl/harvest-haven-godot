@@ -1,5 +1,7 @@
 extends Node2D
 
+const REACTIVE_FOLIAGE_SCRIPT: Script = preload("res://scripts/world/reactive_foliage.gd")
+
 ## Seeded 72x48 connected destinations using the existing 16px Pixemith atlas.
 ## These are exploration spaces: each has landmarks, a route and a return gate.
 ## Resource gathering/fishing/mining are added as separate tested systems later.
@@ -704,6 +706,7 @@ func _npc_style_index(node_name: String) -> int:
 func _add_tree(cell: Vector2i) -> void:
 	var tree := AnimatedSprite2D.new()
 	tree.name = "Oak_%d_%d" % [cell.x, cell.y]
+	tree.set_script(REACTIVE_FOLIAGE_SCRIPT)
 	tree.sprite_frames = _make_frames(OAK_SHEET, Vector2i(32, 40), "sway", 4.2)
 	tree.animation = "sway"
 	tree.frame = _rng.randi_range(0, tree.sprite_frames.get_frame_count("sway") - 1)
@@ -717,6 +720,7 @@ func _add_tree(cell: Vector2i) -> void:
 func _add_grass(cell: Vector2i) -> void:
 	var grass := AnimatedSprite2D.new()
 	grass.name = "Grass_%d_%d" % [cell.x, cell.y]
+	grass.set_script(REACTIVE_FOLIAGE_SCRIPT)
 	grass.sprite_frames = _make_frames(GRASS_SHEET, Vector2i(16, 16), "sway", 4.5)
 	grass.animation = "sway"
 	grass.frame = _rng.randi_range(0, grass.sprite_frames.get_frame_count("sway") - 1)

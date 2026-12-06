@@ -1200,7 +1200,9 @@ func _panel_style(fill: Color, border: Color) -> StyleBoxFlat:
 func _on_action_pressed() -> void:
 	_play_sound("ui")
 	var player := get_parent().get_node_or_null("Player")
-	if player != null and player.has_method("request_interaction"):
+	if player != null and player.has_method("queue_interaction_request"):
+		player.queue_interaction_request()
+	elif player != null and player.has_method("request_interaction"):
 		player.request_interaction()
 
 

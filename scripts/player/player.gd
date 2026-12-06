@@ -10,16 +10,22 @@ signal interaction_requested(cell: Vector2i)
 @export var move_speed: float = GameRules.PLAYER_MOVE_SPEED
 const TILE_SIZE: float = GameRules.TILE_SIZE
 const FOOTSTEP_INTERVAL: float = 0.36
+const INTERACTION_BUFFER_SECONDS: float = 0.24
+const CAMERA_LOOK_AHEAD_DISTANCE: float = 8.0
+const CAMERA_LOOK_AHEAD_SMOOTHING: float = 7.0
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
+@onready var _camera: Camera2D = $Camera2D
 var facing: String = "walk_down"
 var _footstep_timer: float = 0.0
 var _interaction_cooldown_remaining: float = 0.0
+var _interaction_buffer_remaining: float = 0.0
 var _idle_clock: float = 0.0
 var z_index_origin_offset: float = 0.0
 
 
 func _ready() -> void:
+	add_to_group("player")
 	animated_sprite.play(facing)
 	animated_sprite.stop()
 	animated_sprite.frame = 0
@@ -28,7 +34,10 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_interaction_cooldown_remaining = maxf(0.0, _interaction_cooldown_remaining - delta)
 	if Input.is_action_just_pressed("interact"):
-		request_interaction()
+		queue_interaction_request()
+	elif _interaction_buffer_remaining > 0.0:
+		_interaction_buffer_remaining = maxf(0.0, _interaction_buffer_remaining - delta)
+		_try_consume_interaction_buffer()
 
 
 func _physics_process(delta: float) -> void:
@@ -64,8 +73,25 @@ func _physics_process(delta: float) -> void:
 		animated_sprite.position = Vector2(0.0, sin(_idle_clock * 3.4) * 0.65)
 		_footstep_timer = 0.0
 
+	_update_camera_look_ahead(movement, delta)
 	z_index = clampi(int(global_position.y - z_index_origin_offset), -4096, 4096)
 	move_and_slide()
+
+
+func queue_interaction_request() -> void:
+	_interaction_buffer_remaining = INTERACTION_BUFFER_SECONDS
+	_try_consume_interaction_buffer()
+
+
+func _try_consume_interaction_buffer() -> void:
+	if _interaction_buffer_remaining <= 0.0 or _interaction_cooldown_remaining > 0.0:
+		return
+	_interaction_buffer_remaining = 0.0
+	request_interaction()
+
+
+func has_buffered_interaction() -> bool:
+	return _interaction_buffer_remaining > 0.0
 
 
 func request_interaction() -> void:
@@ -73,6 +99,21 @@ func request_interaction() -> void:
 		return
 	_interaction_cooldown_remaining = GameRules.INTERACTION_COOLDOWN_SECONDS
 	interaction_requested.emit(get_interaction_cell())
+
+
+func _update_camera_look_ahead(movement: Vector2, delta: float) -> void:
+	if _camera == null:
+		return
+	var target_offset := Vector2.ZERO
+	if movement.length_squared() > 0.001:
+		target_offset = movement.normalized() * CAMERA_LOOK_AHEAD_DISTANCE
+	var blend := clampf(delta * CAMERA_LOOK_AHEAD_SMOOTHING, 0.0, 1.0)
+	_camera.offset = _camera.offset.lerp(target_offset, blend)
+
+
+func reset_camera_look_ahead() -> void:
+	if _camera != null:
+		_camera.offset = Vector2.ZERO
 
 
 func get_interaction_cell() -> Vector2i:

@@ -8,6 +8,7 @@ const JOYSTICK_SCRIPT: Script = preload("res://scripts/ui/virtual_joystick.gd")
 const HUD_SCRIPT: Script = preload("res://scripts/ui/game_hud.gd")
 const INTERIOR_SCRIPT: Script = preload("res://scripts/world/farmhouse_interior.gd")
 const ZONE_WORLD_SCRIPT: Script = preload("res://scripts/world/zone_world.gd")
+const WORLD_LIGHTING_SCRIPT: Script = preload("res://scripts/world/world_lighting.gd")
 
 const HOUSE_DOOR_POSITION := Vector2(160.0, 234.0)
 const HOUSE_EXIT_POSITION := Vector2(160.0, 268.0)
@@ -20,6 +21,7 @@ var _world: Node2D
 var _player: CharacterBody2D
 var _hud: CanvasLayer
 var _touch_controls: CanvasLayer
+var _world_lighting: CanvasModulate
 var _interior: Node2D
 var _inside_house: bool = false
 var _house_entry_cooldown: float = 0.0
@@ -46,9 +48,15 @@ func _ready() -> void:
 			push_error("Harvest Haven startup error: missing service %s" % service_path)
 			return
 
+	_world_lighting = CanvasModulate.new()
+	_world_lighting.name = "WorldLighting"
+	_world_lighting.set_script(WORLD_LIGHTING_SCRIPT)
+	add_child(_world_lighting)
+
 	_world = WORLD_SCENE.instantiate() as Node2D
 	_world.name = "HarvestFarmWorld"
 	add_child(_world)
+	_world_lighting.call("set_world", _world)
 
 	_player = PLAYER_SCENE.instantiate() as CharacterBody2D
 	_player.name = "Player"
@@ -171,6 +179,8 @@ func _travel_to_zone(target_zone: String, arrival_position: Vector2) -> void:
 		_world.set("zone_id", target_zone)
 		_world.set("world_seed", int(manager.current_world_seed))
 	add_child(_world)
+	if _world_lighting != null:
+		_world_lighting.call("set_world", _world)
 
 	_current_zone_id = target_zone
 	_nearby_npc_id = ""
@@ -203,12 +213,15 @@ func apply_daylight_tint() -> void:
 	if state == null:
 		return
 	var tint: Color = state.call("get_daylight_tint")
-	if _world != null:
-		_world.modulate = tint
-	if _player != null:
-		_player.modulate = tint
-	if _interior != null:
-		_interior.modulate = tint
+	if _world_lighting != null:
+		_world_lighting.call("set_ambient_tint", tint)
+	else:
+		if _world != null:
+			_world.modulate = tint
+		if _player != null:
+			_player.modulate = tint
+		if _interior != null:
+			_interior.modulate = tint
 
 
 func try_sleep() -> Dictionary:
@@ -349,6 +362,8 @@ func _snap_player_camera() -> void:
 	var camera := _player.get_node_or_null("Camera2D") as Camera2D
 	if camera == null:
 		return
+	if _player.has_method("reset_camera_look_ahead"):
+		_player.call("reset_camera_look_ahead")
 	camera.position_smoothing_enabled = false
 	camera.reset_smoothing()
 	camera.position_smoothing_enabled = true
