@@ -7,6 +7,8 @@ var passed: int = 0
 var failed: int = 0
 
 const PNG_CASES := [
+	{"path": "res://assets/third_party/kenney_tiny_farm/Tilemap/tilemap_packed.png", "width": 192, "height": 176},
+	{"path": "res://assets/third_party/kenney_tiny_farm/Tilemap/tilemap.png", "width": 203, "height": 186},
 	{"path": "res://assets/tilesets/nature_tileset.png", "width": 128, "height": 80},
 	{"path": "res://assets/tilesets/village_tileset.png", "width": 128, "height": 64},
 	{"path": "res://assets/characters/farmer_sheet.png", "width": 64, "height": 96},
@@ -86,6 +88,30 @@ func _run() -> void:
 		_expect(campfire_frames.has_animation("campfire") and campfire_frames.get_frame_count("campfire") == 6, "campfire has six animation frames")
 	_expect(load("res://assets/tilesets/nature_tileset.tres") is TileSet, "nature TileSet resource loads")
 	_expect(load("res://assets/tilesets/village_tileset.tres") is TileSet, "village TileSet resource loads")
+
+	_expect(FileAccess.file_exists("res://assets/third_party/kenney_tiny_farm/LICENSE.txt"), "Kenney Tiny Farm CC0 license is preserved")
+	_expect(FileAccess.file_exists("res://assets/third_party/kenney_tiny_farm/Tilesheet.txt"), "Kenney Tiny Farm original tile layout note is preserved")
+	_expect(FileAccess.file_exists("res://assets/third_party/kenney_tiny_farm/README.md"), "Kenney Tiny Farm source README is preserved")
+	var tiny_farm_tileset := load("res://assets/third_party/kenney_tiny_farm/tiny_farm_tileset.tres") as TileSet
+	_expect(tiny_farm_tileset != null, "Kenney Tiny Farm TileSet resource loads")
+	if tiny_farm_tileset != null:
+		_expect(tiny_farm_tileset.tile_size == Vector2i(16, 16), "Kenney Tiny Farm TileSet uses 16px cells")
+		var tiny_farm_source := tiny_farm_tileset.get_source(0) as TileSetAtlasSource
+		_expect(tiny_farm_source != null, "Kenney Tiny Farm atlas source loads")
+		if tiny_farm_source != null:
+			_expect(tiny_farm_source.get_texture_region_size() == Vector2i(16, 16), "Kenney Tiny Farm atlas uses 16px regions")
+			_expect(tiny_farm_source.get_tiles_count() == 132, "Kenney Tiny Farm atlas exposes all 132 cells")
+			_expect(tiny_farm_source.has_tile(Vector2i(0, 0)) and tiny_farm_source.has_tile(Vector2i(11, 10)), "Kenney Tiny Farm atlas includes opposite corner tiles")
+	_expect(FileAccess.file_exists("res://scenes/previews/tiny_farm_atlas_preview.tscn"), "Kenney Tiny Farm standalone preview scene exists")
+	var tiny_farm_preview := load("res://scenes/previews/tiny_farm_atlas_preview.tscn") as PackedScene
+	_expect(tiny_farm_preview != null, "Kenney Tiny Farm preview scene loads")
+	if tiny_farm_preview != null:
+		var preview_instance := tiny_farm_preview.instantiate()
+		var preview_atlas := preview_instance.get_node_or_null("Atlas") as Sprite2D
+		_expect(preview_atlas != null and preview_atlas.texture != null, "Kenney Tiny Farm preview displays its atlas texture")
+		if preview_atlas != null and preview_atlas.texture != null:
+			_expect(preview_atlas.texture.get_width() == 192 and preview_atlas.texture.get_height() == 176, "Kenney Tiny Farm preview uses the packed 12x11 atlas")
+		preview_instance.free()
 
 	print("Harvest Haven asset checks: %d passed, %d failed." % [passed, failed])
 	quit(0 if failed == 0 else 1)

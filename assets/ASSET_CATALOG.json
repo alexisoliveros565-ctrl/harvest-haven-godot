@@ -262,7 +262,9 @@
         "assets/third_party/kenney_tiny_farm/Tilemap/tilemap_packed.png",
         "assets/third_party/kenney_tiny_farm/Tilesheet.txt",
         "assets/third_party/kenney_tiny_farm/LICENSE.txt",
-        "assets/third_party/kenney_tiny_farm/README.md"
+        "assets/third_party/kenney_tiny_farm/README.md",
+        "assets/third_party/kenney_tiny_farm/tiny_farm_tileset.tres",
+        "scenes/previews/tiny_farm_atlas_preview.tscn"
       ],
       "mirror_source": "https://github.com/TianyaSKY/SKYCity/tree/main/kenney_tiny-farm",
       "tile_layout": {
@@ -282,11 +284,13 @@
           "tilemap_packed.png"
         ]
       },
-      "integration_status": "staged_not_integrated",
+      "integration_status": "atlas_resource_and_preview_ready",
       "notes": [
         "Only the original atlas exports and source license/layout documents are included; individual per-tile PNG duplicates are omitted because the atlases contain the same 132 cells.",
         "The official Kenney page lists 130 assets; the supplied Tilesheet.txt describes a 12 by 11 atlas (132 cells).",
-        "Existing game scenes and assets are unchanged. Verify tile IDs and palette in Godot before using the atlas in a live map."
+        "Existing game scenes and assets are unchanged. Verify tile IDs and palette in Godot before using the atlas in a live map.",
+        "The packed atlas was verified as 192×176 px with 12 columns × 11 rows of 16×16 cells and no inter-cell gap.",
+        "A Godot TileSet resource with all 132 atlas cells and a standalone preview scene are staged; neither is assigned to the live gameplay map yet."
       ]
     }
   ],

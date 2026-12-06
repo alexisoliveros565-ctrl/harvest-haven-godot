@@ -17,3 +17,10 @@ The official Kenney page lists 130 assets; the supplied tilesheet note describes
 ## Integration status
 
 These files are staged as third-party sources only. No live scene, TileSet, gameplay rule, or existing asset was replaced. Before integration, verify atlas cell IDs and palette in Godot, keep nearest-neighbor filtering, and run the project regression tests.
+
+
+## Godot atlas resource and preview
+
+The packed atlas is also exposed as `tiny_farm_tileset.tres`, a Godot 4 TileSet with 132 registered atlas cells at 16×16 pixels. It uses the packed 192×176 texture so no inter-cell gap is included in tile coordinates.
+
+Open `scenes/previews/tiny_farm_atlas_preview.tscn` to inspect the source atlas at native pixel scale. This is a standalone preview and is not the game's main scene. The TileSet is staged for integration; existing live world maps and gameplay assets are unchanged.
