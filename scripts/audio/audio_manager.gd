@@ -101,8 +101,8 @@ func _ready() -> void:
 		"sleep": _make_tone(330.0, 520.0, 0.36, 0.18, 0.01),
 		"footstep": _make_tone(105.0, 72.0, 0.05, 0.075, 0.36)
 	}
-	for effect_name in KENNEY_UI_SFX:
-		var external_stream := KENNEY_UI_SFX[effect_name] as AudioStream
+	for effect_name in _kenney_ui_sfx:
+		var external_stream := _kenney_ui_sfx[effect_name] as AudioStream
 		if external_stream != null:
 			_streams[effect_name] = external_stream
 
