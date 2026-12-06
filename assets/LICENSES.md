@@ -1,5 +1,7 @@
 # Third-party asset licenses
 
+This file records the sources and licenses for imported and approved third-party assets. The machine-readable queue lives in `assets/ASSET_CATALOG.json`.
+
 ## Pixemith — top-down RPG characters, village map pack, and nature tileset
 - Author: Arslan Eren (Pixemith)
 - License: CC0 1.0 Universal (public-domain dedication)
@@ -7,32 +9,81 @@
   - https://arslaneren-dev.itch.io/free-top-down-rpg-characters
   - https://arslaneren-dev.itch.io/free-pixel-art-village-map-pack-16x16
   - https://arslaneren-dev.itch.io/free-pixel-art-nature-tileset-16x16
-- Attribution is not required by CC0; attribution is retained here as courtesy.
+- Attribution is not required by CC0; creator credit is retained here as a courtesy.
 
-Imported PNGs are sourced from the user's supplied Pixemith archives.
+Imported PNGs are sourced from the project's supplied Pixemith archives.
+
 ## Pixemith — free animated pixel art props 16×16
 - Author: Arslan Eren (Pixemith)
 - License: CC0 1.0 Universal
 - Source: https://arslaneren-dev.itch.io/free-animated-pixel-art-props-16x16
 - Imported into Harvest Haven: torch and campfire 16×16 sprite sheets and Godot 4 SpriteFrames resources.
-- Attribution is optional under CC0; creator credit is retained here as courtesy.
-
+- Attribution is optional under CC0; creator credit is retained here as a courtesy.
 
 ## Pixemith — Free Pixel UI Pack
 - Author: Arslan Eren (Pixemith)
 - License: CC0 1.0 Universal
 - Source: https://arslaneren-dev.itch.io/free-pixel-ui-pack
 - Imported subset: Godot 4 wood and parchment Theme resources, referenced PNG textures, and the regular bitmap font.
-- Full source license is included in pixemith_ui/LICENSE.txt.
+- Full source license is included in `pixemith_ui/LICENSE.txt`.
 
-## Pixemith - Free Pixel Art Village Map Pack 16x16
+## Pixemith — Free Pixel Art Village Map Pack 16x16
 - Author: Arslan Eren (Pixemith)
 - License: CC0 1.0 (public-domain dedication)
 - Source: https://arslaneren-dev.itch.io/free-pixel-art-village-map-pack-16x16
 - Imported subset: alternate houses, barn, blacksmith, tavern, village props, lamp-post and chimney-smoke animation sheets.
-- Original pack README retained at assets/licenses/pixemith-village-map-pack-README.txt.
-- Credit is optional under CC0; creator attribution is retained here as courtesy.
+- Original pack README is retained at `assets/licenses/pixemith-village-map-pack-README.txt`.
+- Credit is optional under CC0; creator attribution is retained here as a courtesy.
+
+## Approved CC0 sources queued for import (not yet in the game)
+These source pages and license statements have been checked. Their archives are **not yet imported**, so they must not be described as active game assets until the binary files are committed and their in-engine integration is tested.
+
+### VeniceMenaceBakingCo — Farm Friends Top-Down Pack, Free Sampler
+- License: CC0; free sampler only.
+- Source: https://venicemenacebakingco.itch.io/farm-friends-topdown-pack-free-sampler
+- Verified sampler contents: 14 pasture/path/yard tiles, sheep, goat, wheat in four growth stages, and a two-frame idle fox farmhand.
+- The full pack is paid; none of its extra content is included in the free sampler.
+- The listing describes white-background PNG props and a loose tile arrangement; inspect and slice the actual archive before importing.
+
+### VeniceMenaceBakingCo — Cozy Farm Top-Down Pack, Free Sampler
+- License: CC0; free sampler only.
+- Source: https://venicemenacebakingco.itch.io/cozy-farm-topdown-pack-free-sampler
+- Verified sampler contents: 16 farm tiles, static chicken/pig/cow sprites, and a fox farmer NPC.
+- The complete pack is paid. The free sampler does not include the complete crop and prop sheets.
+
+### VeniceMenaceBakingCo — Bakery Cozy Interior Top-Down Pack, Free Sampler
+- License: CC0; free sampler only.
+- Source: https://venicemenacebakingco.itch.io/bakery-cozy-interior-topdown-pack-free-sampler
+- Verified sampler contents: selected bakery interior tiles, a fox baker NPC, and a selection of bakery props.
+- The complete interior tileset, all props and wide scene are paid.
+
+### VeniceMenaceBakingCo — Forest Grove Top-Down Pack, Free Sampler
+- License: CC0; free sampler only.
+- Source: https://venicemenacebakingco.itch.io/forest-grove-topdown-pack-free-sampler
+- Verified sampler contents: selected large top-down forest ground tiles, fox ranger NPC and nature props.
+- The complete six-tile ground set, all nature props and wide scene are paid.
+
+### sheetwise — Soft Rooms BGM Loops
+- License: CC0 1.0 (public-domain dedication).
+- Source: https://sheetwise.itch.io/soft-rooms-bgm-loops
+- Verified contents: eight seamless 8-bar loops in OGG Vorbis and WAV, 44.1 kHz stereo.
+- Intended use includes title/menu, exploration, night, shop, village and cave scenes.
+- Archive not yet imported. Courtesy credit: “Music: Soft Rooms BGM Loops by Sheetwise Studio”.
+
+### sheetwise — Pocket Blips SFX
+- License: CC0 1.0 (public-domain dedication).
+- Source: https://sheetwise.itch.io/pocket-blips-sfx
+- Verified contents: 100 short effects in OGG Vorbis and WAV, including UI, notification, pickup and transition groups.
+- Import only the small subset useful to Harvest Haven; unrelated sound categories are not part of the game's active design.
+- Archive not yet imported. Courtesy credit: “Sound effects: Pocket Blips by Sheetwise Studio”.
 
 ## Harvest Haven original pixel artwork
-- Village resident sprites (eight roles, four directional walk cycles and one profession/work row each) and four 48×48 cottage variants are generated by the project world script specifically for Harvest Haven.
+- Village resident sprites (eight roles, four directional walk cycles and one profession/work row each) and cottage variants are generated by the project world script specifically for Harvest Haven.
 - License: original project artwork; no third-party asset license applies.
+- These are legacy assets scheduled for gradual replacement where compatible third-party packs are available. Keep a working fallback until each replacement passes tests.
+
+## Licensing rule
+- Prefer CC0 1.0 or an explicitly stated public-domain dedication.
+- Never label a pack “open source” when the page only grants personal/commercial game use without an identified open license.
+- Keep the source URL, author, exact license, downloaded archive name and original README/license in the repository for every imported pack.
+- A free sampler does not grant access to the full paid pack; only use files present in the sampler download.
