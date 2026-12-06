@@ -56,7 +56,7 @@ const TINY_FARM_HENS := [
 	{"name": "Hen_East", "start": Vector2(21 * TILE_SIZE + 8, 11 * TILE_SIZE + 8), "bounds": Rect2(Vector2(16 * TILE_SIZE, 9 * TILE_SIZE), Vector2(8 * TILE_SIZE, 4 * TILE_SIZE))},
 	{"name": "Hen_Garden", "start": Vector2(17 * TILE_SIZE + 8, 12 * TILE_SIZE + 8), "bounds": Rect2(Vector2(16 * TILE_SIZE, 9 * TILE_SIZE), Vector2(8 * TILE_SIZE, 4 * TILE_SIZE))},
 	{"name": "Hen_Roamer", "start": Vector2(22 * TILE_SIZE + 8, 10 * TILE_SIZE + 8), "bounds": Rect2(Vector2(16 * TILE_SIZE, 9 * TILE_SIZE), Vector2(8 * TILE_SIZE, 4 * TILE_SIZE))},
-	{"name": "Hen_Speckle", "start": Vector2(20 * TILE_SIZE + 8, 13 * TILE_SIZE + 8), "bounds": Rect2(Vector2(16 * TILE_SIZE, 9 * TILE_SIZE), Vector2(8 * TILE_SIZE, 4 * TILE_SIZE))}
+	{"name": "Hen_Speckle", "start": Vector2(20 * TILE_SIZE + 8, 12 * TILE_SIZE + 8), "bounds": Rect2(Vector2(16 * TILE_SIZE, 9 * TILE_SIZE), Vector2(8 * TILE_SIZE, 4 * TILE_SIZE))}
 ]
 
 @onready var ground: TileMapLayer = $Ground

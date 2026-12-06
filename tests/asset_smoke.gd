@@ -136,7 +136,7 @@ func _run() -> void:
 				decoration_cells_valid = false
 		_expect(decoration_cells_valid, "live farm decoration atlas and world coordinates stay in bounds")
 		var hen_configs: Array = farm_world_constants.get("TINY_FARM_HENS", [])
-		_expect(hen_configs.size() == 2, "live farm declares two bounded Kenney hens")
+		_expect(hen_configs.size() == 5, "live farm declares five bounded Kenney hens in its fenced paddock")
 		var hen_definition := load("res://data/animals/hen.tres") as Resource
 		_expect(hen_definition != null, "hen species definition resource loads")
 		if hen_definition != null:
@@ -160,7 +160,7 @@ func _run() -> void:
 					if str(property_info.get("name", "")) == behavior_property:
 						property_exists = true
 			_expect(property_exists, "farm animal exposes " + behavior_property)
-		var hen_config_valid := hen_configs.size() == 2
+		var hen_config_valid := hen_configs.size() == 5
 		for hen_data in hen_configs:
 			if not hen_data is Dictionary:
 				hen_config_valid = false
