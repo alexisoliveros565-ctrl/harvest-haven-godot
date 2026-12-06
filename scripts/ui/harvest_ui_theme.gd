@@ -27,16 +27,20 @@ static func get_shared_theme() -> Theme:
 		return _shared_theme
 
 	var shared: Theme = WOOD_THEME.duplicate(true) as Theme
-	_define_button_variation(shared, &"PrimaryButton", MOSS, Color("#637C4C"), Color("#3F5836"), HONEY)
-	_define_button_variation(shared, &"SecondaryButton", WARM_WOOD, Color("#A0734D"), DARK_WOOD, HONEY)
-	_define_button_variation(shared, &"DangerButton", TERRACOTTA, Color("#BA7155"), Color("#7F4234"), Color("#D9A16D"))
-	_define_button_variation(shared, &"UtilityButton", MOSS, Color("#637C4C"), Color("#3F5836"), HONEY)
+	_define_button_variation(shared, &"PrimaryButton", Color("#D2E0B7"), Color("#E2EBCB"), Color("#A9C18D"), HONEY)
+	_define_button_variation(shared, &"SecondaryButton", Color("#F3E2C9"), Color("#FFF0D8"), Color("#D7BE9A"), HONEY)
+	_define_button_variation(shared, &"DangerButton", Color("#F1C9B8"), Color("#F8D8C8"), Color("#DDA18C"), Color("#D9A16D"))
+	_define_button_variation(shared, &"UtilityButton", Color("#D2E0B7"), Color("#E2EBCB"), Color("#A9C18D"), HONEY)
 
 	shared.set_type_variation(&"WoodPanel", &"PanelContainer")
-	shared.set_stylebox(&"panel", &"WoodPanel", WOOD_THEME.get_stylebox(&"panel", &"PanelContainer").duplicate(true))
+	var wood_panel := WOOD_THEME.get_stylebox(&"panel", &"PanelContainer")
+	if wood_panel != null:
+		shared.set_stylebox(&"panel", &"WoodPanel", wood_panel.duplicate(true))
 
 	shared.set_type_variation(&"ParchmentPanel", &"PanelContainer")
-	shared.set_stylebox(&"panel", &"ParchmentPanel", PARCHMENT_THEME.get_stylebox(&"panel", &"PanelContainer").duplicate(true))
+	var parchment_panel := PARCHMENT_THEME.get_stylebox(&"panel", &"PanelContainer")
+	if parchment_panel != null:
+		shared.set_stylebox(&"panel", &"ParchmentPanel", parchment_panel.duplicate(true))
 
 	shared.set_type_variation(&"DarkPanel", &"PanelContainer")
 	shared.set_stylebox(&"panel", &"DarkPanel", make_panel_style(DEEP_FOREST, HONEY, 9.0))
@@ -66,16 +70,16 @@ static func get_shared_theme() -> Theme:
 static func _define_button_variation(
 	theme_value: Theme,
 	variation: StringName,
-	normal_color: Color,
-	hover_color: Color,
-	pressed_color: Color,
+	normal_tint: Color,
+	hover_tint: Color,
+	pressed_tint: Color,
 	border_color: Color
 ) -> void:
 	theme_value.set_type_variation(variation, &"Button")
-	theme_value.set_stylebox(&"normal", variation, make_button_style(normal_color, border_color, false))
-	theme_value.set_stylebox(&"hover", variation, make_button_style(hover_color, Color("#E5C68A"), false))
-	theme_value.set_stylebox(&"pressed", variation, make_button_style(pressed_color, border_color, true))
-	theme_value.set_stylebox(&"disabled", variation, make_button_style(Color("#5D6250"), Color("#77715E"), true))
+	theme_value.set_stylebox(&"normal", variation, make_textured_button_style(&"normal", normal_tint))
+	theme_value.set_stylebox(&"hover", variation, make_textured_button_style(&"hover", hover_tint))
+	theme_value.set_stylebox(&"pressed", variation, make_textured_button_style(&"pressed", pressed_tint))
+	theme_value.set_stylebox(&"disabled", variation, make_textured_button_style(&"disabled", Color("#B0A58D")))
 	theme_value.set_stylebox(&"focus", variation, StyleBoxEmpty.new())
 	theme_value.set_color(&"font_color", variation, CREAM)
 	theme_value.set_color(&"font_hover_color", variation, Color.WHITE)
@@ -83,6 +87,16 @@ static func _define_button_variation(
 	theme_value.set_color(&"font_focus_color", variation, CREAM)
 	theme_value.set_color(&"font_disabled_color", variation, DISABLED_TEXT)
 	theme_value.set_font_size(&"font_size", variation, 9)
+
+
+static func make_textured_button_style(state: StringName, tint: Color) -> StyleBoxTexture:
+	var source := WOOD_THEME.get_stylebox(state, &"Button") as StyleBoxTexture
+	if source == null:
+		push_error("HarvestUITheme: missing Pixemith button texture state: %s" % state)
+		return StyleBoxTexture.new()
+	var style := source.duplicate(true) as StyleBoxTexture
+	style.set_modulate(tint)
+	return style
 
 
 static func _define_label_variation(
