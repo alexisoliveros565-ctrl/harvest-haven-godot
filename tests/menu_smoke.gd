@@ -16,6 +16,23 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	_expect(
+		"logical pixel-art viewport remains 640x360",
+		int(ProjectSettings.get_setting("display/window/size/viewport_width")) == 640
+		and int(ProjectSettings.get_setting("display/window/size/viewport_height")) == 360
+	)
+	_expect(
+		"pixel art uses viewport stretch instead of non-uniform canvas stretching",
+		str(ProjectSettings.get_setting("display/window/stretch/mode")) == "viewport"
+	)
+	_expect(
+		"pixel-art viewport expands for wider phone aspect ratios",
+		str(ProjectSettings.get_setting("display/window/stretch/aspect")) == "expand"
+	)
+	_expect(
+		"pixel-art viewport uses integer scaling",
+		str(ProjectSettings.get_setting("display/window/stretch/scale_mode")) == "integer"
+	)
 	_ensure_autoload("SaveService", SaveServiceScript)
 	_ensure_autoload("WorldManager", WorldManagerScript)
 	_ensure_autoload("SettingsManager", SettingsManagerScript)
