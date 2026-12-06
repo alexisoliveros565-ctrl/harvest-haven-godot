@@ -48,6 +48,12 @@ The previous Godot 4.7 baseline run is [run 47624102431](https://github.com/alex
 
 The previous Android export run is [run 47624199515](https://github.com/alexisoliveros565-ctrl/harvest-haven-godot/actions/runs/47624199515). It successfully exported an ARM64 **debug** APK from the gameplay baseline.
 
+## Pixel-art pipeline verification — 2026-12-06
+
+- [x] Godot 4.7 core workflow passed after the water shader integration: [run 47639796863](https://github.com/alexisoliveros565-ctrl/harvest-haven-godot/actions/runs/47639796863).
+- [x] ARM64 Android debug APK exported, archive/package verification passed, and artifact uploaded: [run 47639880003](https://github.com/alexisoliveros565-ctrl/harvest-haven-godot/actions/runs/47639880003). Artifact: Harvest-Haven-Android-Debug-APK (27.2 MiB; expires 2026-12-20).
+- [ ] Physical HONOR X9a visual, touch, frame-pacing and thermal QA remains pending. Successful CI/export is not an install or device-performance test.
+
 ## Partial or not yet implemented
 
 - [ ] Fishing gameplay and collection progression.

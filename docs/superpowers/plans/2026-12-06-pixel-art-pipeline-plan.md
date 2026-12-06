@@ -16,7 +16,7 @@
 - [x] Add a CanvasItem shader using local VERTEX coordinates quantized to 4px blocks.
 - [x] Modulate brightness by at most 3.5%; preserve alpha and geometry.
 - [x] Assign the ShaderMaterial in ZoneWaterAnimation._ready() without changing the existing ripple draw code or 20Hz update cadence.
-- [ ] Run the green core workflow and inspect all steps.
+- [x] Run the green core workflow and inspect all steps.
 
 ## Task 3 — Document the production art pipeline
 
@@ -28,7 +28,7 @@
 
 ## Task 4 — Review and verify
 
-- [ ] Review the full feature-branch commit and re-read changed files.
-- [ ] Run the complete Godot 4.7 core workflow after the shader implementation.
-- [ ] Check Android debug export for resource/shader import compatibility.
-- [ ] Keep real-device camera, color, touch and performance checks marked pending until tested on the HONOR X9a.
+- [x] Review the full feature-branch commit and re-read changed files.
+- [x] Run the complete Godot 4.7 core workflow after the shader implementation: [run 47639796863](https://github.com/alexisoliveros565-ctrl/harvest-haven-godot/actions/runs/47639796863).
+- [x] Check Android debug export for resource/shader import compatibility: [run 47639880003](https://github.com/alexisoliveros565-ctrl/harvest-haven-godot/actions/runs/47639880003); artifact ID 15983149040 uploaded and verified.
+- [x] Leave real-device camera, color, touch and performance checks explicitly pending; no device validation is claimed.
