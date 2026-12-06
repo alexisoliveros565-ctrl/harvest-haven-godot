@@ -12,15 +12,15 @@ const AMBIENCE_LOOP_SECONDS: float = 4.0
 const AMBIENCE_FADE_DB: float = -44.0
 const VALID_WORLD_ZONES: Array[String] = ["harvest_farm", "bluebell_village", "whispering_woods", "bluebell_lake", "stonefall_mine"]
 
-const KENNEY_UI_SFX: Dictionary = {
-	"ui": preload("res://assets/third_party/kenney_interface_sounds/click_001.wav"),
-	"ui_open": preload("res://assets/third_party/kenney_interface_sounds/open_001.wav"),
-	"ui_cancel": preload("res://assets/third_party/kenney_interface_sounds/back_001.wav"),
-	"ui_hover": preload("res://assets/third_party/kenney_interface_sounds/select_007.wav"),
-	"ui_close": preload("res://assets/third_party/kenney_interface_sounds/close_001.wav"),
-	"ui_confirm": preload("res://assets/third_party/kenney_interface_sounds/confirmation_001.wav"),
-	"ui_error": preload("res://assets/third_party/kenney_interface_sounds/error_001.wav"),
-	"ui_toggle": preload("res://assets/third_party/kenney_interface_sounds/toggle_001.wav")
+const KENNEY_UI_SFX_PATHS: Dictionary = {
+	"ui": "res://assets/third_party/kenney_interface_sounds/click_001.wav",
+	"ui_open": "res://assets/third_party/kenney_interface_sounds/open_001.wav",
+	"ui_cancel": "res://assets/third_party/kenney_interface_sounds/back_001.wav",
+	"ui_hover": "res://assets/third_party/kenney_interface_sounds/select_007.wav",
+	"ui_close": "res://assets/third_party/kenney_interface_sounds/close_001.wav",
+	"ui_confirm": "res://assets/third_party/kenney_interface_sounds/confirmation_001.wav",
+	"ui_error": "res://assets/third_party/kenney_interface_sounds/error_001.wav",
+	"ui_toggle": "res://assets/third_party/kenney_interface_sounds/toggle_001.wav"
 }
 
 
@@ -28,6 +28,7 @@ var enabled: bool = true
 var master_volume_db: float = -8.0
 var _players: Array[AudioStreamPlayer] = []
 var _streams: Dictionary = {}
+var _kenney_ui_sfx: Dictionary = {}
 var _next_player: int = 0
 var _rng := RandomNumberGenerator.new()
 var music_enabled: bool = true
@@ -47,8 +48,17 @@ var _current_weather_name: String = "clear"
 var _current_night: bool = false
 
 
+func _load_kenney_ui_sfx() -> void:
+	_kenney_ui_sfx.clear()
+	for sound_name in KENNEY_UI_SFX_PATHS:
+		var stream := load(str(KENNEY_UI_SFX_PATHS[sound_name])) as AudioStream
+		if stream != null:
+			_kenney_ui_sfx[str(sound_name)] = stream
+
+
 func _ready() -> void:
 	_rng.seed = 20261205
+	_load_kenney_ui_sfx()
 	for index in range(PLAYER_COUNT):
 		var player := AudioStreamPlayer.new()
 		player.name = "SFXPlayer%d" % index

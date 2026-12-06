@@ -156,6 +156,15 @@ func _run() -> void:
 			_expect(not toolbar_pause.get_global_rect().intersects(toolbar_bag.get_global_rect()), "pause and bag controls do not overlap")
 			_expect(not toolbar_map.get_global_rect().intersects(toolbar_bag.get_global_rect()), "map and bag controls do not overlap")
 		var hotbar := hud.get_node("HUDRoot/Hotbar") as Control
+		var hud_root := hud.get_node("HUDRoot") as Control
+		_expect(is_equal_approx(hotbar.anchor_left, 0.5) and is_equal_approx(hotbar.anchor_right, 0.5), "hotbar is horizontally centered for expanded aspect ratios")
+		_expect(is_equal_approx(hotbar.anchor_top, 1.0) and is_equal_approx(hotbar.anchor_bottom, 1.0), "hotbar is anchored to the bottom safe area")
+		var old_hud_size := hud_root.size
+		hud_root.size = Vector2(800.0, 360.0)
+		await process_frame
+		_expect(is_equal_approx(hotbar.get_global_rect().position.x, 258.0), "hotbar remains centered in an 800x360 expanded viewport")
+		hud_root.size = old_hud_size
+		await process_frame
 		var action_button := hud.get_node("HUDRoot/ActionButton") as Control
 		var sleep_button := hud.get_node("HUDRoot/SleepButton") as Control
 		var action_circle := action_button.get_theme_stylebox("normal") as StyleBoxFlat
@@ -183,6 +192,8 @@ func _run() -> void:
 		_expect(not modal_bag_panel.visible and not modal_scrim.visible, "closing inventory restores the game view")
 		_expect(action_button.visible and sleep_button.visible, "closing inventory restores action controls")
 		_expect(hud.get_node_or_null("HUDRoot/WorldMapPanel") != null, "world map panel exists")
+		var world_map_layout := hud.get_node("HUDRoot/WorldMapPanel") as Control
+		_expect(is_equal_approx(world_map_layout.anchor_left, 0.5) and is_equal_approx(world_map_layout.anchor_right, 0.5), "world map panel is centered within the current viewport")
 		hud.call("_on_map_pressed")
 		var world_map_panel := hud.get_node_or_null("HUDRoot/WorldMapPanel") as PanelContainer
 		var scrim := modal_scrim

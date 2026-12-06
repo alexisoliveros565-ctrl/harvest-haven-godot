@@ -31,7 +31,7 @@ func _run() -> void:
 	)
 	_expect(
 		"pixel-art viewport uses integer scaling",
-		str(ProjectSettings.get_setting("display/window/stretch/scale_mode")) == "integer"
+		int(ProjectSettings.get_setting("display/window/stretch/scale_mode")) == 1
 	)
 	_ensure_autoload("SaveService", SaveServiceScript)
 	_ensure_autoload("WorldManager", WorldManagerScript)

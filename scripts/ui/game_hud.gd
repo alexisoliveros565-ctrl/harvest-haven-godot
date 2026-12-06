@@ -63,6 +63,39 @@ var pause_settings_panel: PanelContainer
 var pause_status_label: Label
 
 
+func _set_centered_rect(control: Control, rect_size: Vector2, vertical_offset: float = 0.0) -> void:
+	control.anchor_left = 0.5
+	control.anchor_right = 0.5
+	control.anchor_top = 0.5
+	control.anchor_bottom = 0.5
+	control.offset_left = -rect_size.x * 0.5
+	control.offset_right = rect_size.x * 0.5
+	control.offset_top = -rect_size.y * 0.5 + vertical_offset
+	control.offset_bottom = rect_size.y * 0.5 + vertical_offset
+
+
+func _set_top_centered_rect(control: Control, rect_size: Vector2, top_margin: float) -> void:
+	control.anchor_left = 0.5
+	control.anchor_right = 0.5
+	control.anchor_top = 0.0
+	control.anchor_bottom = 0.0
+	control.offset_left = -rect_size.x * 0.5
+	control.offset_right = rect_size.x * 0.5
+	control.offset_top = top_margin
+	control.offset_bottom = top_margin + rect_size.y
+
+
+func _set_bottom_centered_rect(control: Control, rect_size: Vector2, bottom_margin: float) -> void:
+	control.anchor_left = 0.5
+	control.anchor_right = 0.5
+	control.anchor_top = 1.0
+	control.anchor_bottom = 1.0
+	control.offset_left = -rect_size.x * 0.5
+	control.offset_right = rect_size.x * 0.5
+	control.offset_top = -bottom_margin - rect_size.y
+	control.offset_bottom = -bottom_margin
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 10
@@ -167,6 +200,7 @@ func _build_location_tag(root: Control) -> void:
 	location_panel.name = "LocationTag"
 	location_panel.position = Vector2(270.0, 12.0)
 	location_panel.size = Vector2(142.0, 27.0)
+	_set_top_centered_rect(location_panel, location_panel.size, 12.0)
 	location_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	location_panel.theme_type_variation = &"WoodPanel"
 	root.add_child(location_panel)
@@ -186,6 +220,7 @@ func _build_hotbar(root: Control) -> void:
 	hotbar.name = "Hotbar"
 	hotbar.position = Vector2(178.0, 306.0)
 	hotbar.size = Vector2(284.0, 44.0)
+	_set_bottom_centered_rect(hotbar, hotbar.size, 10.0)
 	hotbar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hotbar.theme_type_variation = &"DarkPanel"
 	root.add_child(hotbar)
@@ -277,6 +312,7 @@ func _build_inventory_panel(root: Control) -> void:
 	inventory_panel.name = "InventoryPanel"
 	inventory_panel.position = Vector2(144.0, 50.0)
 	inventory_panel.size = Vector2(352.0, 260.0)
+	_set_centered_rect(inventory_panel, inventory_panel.size)
 	inventory_panel.z_index = 20
 	inventory_panel.visible = false
 	inventory_panel.theme_type_variation = &"ParchmentPanel"
@@ -378,6 +414,7 @@ func _build_world_map_panel(root: Control) -> void:
 	map_panel.name = "WorldMapPanel"
 	map_panel.position = Vector2(120.0, 48.0)
 	map_panel.size = Vector2(400.0, 264.0)
+	_set_centered_rect(map_panel, map_panel.size)
 	map_panel.z_index = 20
 	map_panel.visible = false
 	map_panel.theme_type_variation = &"ParchmentPanel"
@@ -473,6 +510,7 @@ func _build_npc_dialogue_panel(root: Control) -> void:
 	npc_dialogue_panel.name = "NPCDialoguePanel"
 	npc_dialogue_panel.position = Vector2(160.0, 166.0)
 	npc_dialogue_panel.size = Vector2(320.0, 88.0)
+	_set_centered_rect(npc_dialogue_panel, npc_dialogue_panel.size, 30.0)
 	npc_dialogue_panel.visible = false
 	npc_dialogue_panel.theme_type_variation = &"ParchmentPanel"
 	root.add_child(npc_dialogue_panel)
@@ -601,6 +639,7 @@ func _build_pause_panel(root: Control) -> void:
 	pause_panel.name = "PausePanel"
 	pause_panel.position = Vector2(195.0, 65.0)
 	pause_panel.size = Vector2(250.0, 230.0)
+	_set_centered_rect(pause_panel, pause_panel.size)
 	pause_panel.theme_type_variation = &"DarkPanel"
 	
 	pause_panel.z_index = 20
@@ -650,6 +689,7 @@ func _build_pause_settings_panel(root: Control) -> void:
 	pause_settings_panel.name = "PauseAudioSettingsPanel"
 	pause_settings_panel.position = Vector2(178.0, 48.0)
 	pause_settings_panel.size = Vector2(284.0, 264.0)
+	_set_centered_rect(pause_settings_panel, pause_settings_panel.size)
 	pause_settings_panel.theme_type_variation = &"DarkPanel"
 	
 	pause_settings_panel.z_index = 21
@@ -915,6 +955,7 @@ func _build_commission_panel(root: Control) -> void:
 	commission_panel.name = "CommissionPanel"
 	commission_panel.position = Vector2(132.0, 62.0)
 	commission_panel.size = Vector2(376.0, 236.0)
+	_set_centered_rect(commission_panel, commission_panel.size)
 	commission_panel.z_index = 22
 	commission_panel.visible = false
 	commission_panel.theme_type_variation = &"ParchmentPanel"
@@ -1110,6 +1151,7 @@ func _build_message_toast(root: Control) -> void:
 	message_panel.name = "MessageToast"
 	message_panel.position = Vector2(172.0, 263.0)
 	message_panel.size = Vector2(208.0, 34.0)
+	_set_bottom_centered_rect(message_panel, message_panel.size, 63.0)
 	message_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	message_panel.theme_type_variation = &"DarkPanel"
 	root.add_child(message_panel)
@@ -1182,6 +1224,7 @@ func _build_shop_panel(root: Control) -> void:
 	shop_panel.name = "ShopPanel"
 	shop_panel.position = Vector2(82.0, 42.0)
 	shop_panel.size = Vector2(476.0, 276.0)
+	_set_centered_rect(shop_panel, shop_panel.size)
 	shop_panel.visible = false
 	shop_panel.z_index = 20
 	shop_panel.theme_type_variation = &"WoodPanel"

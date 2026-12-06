@@ -55,11 +55,12 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	# 640x360 original pixel-art valley. All details snap to whole pixels.
-	draw_rect(Rect2(0, 0, 640, 360), Color("#b8b58f"))
+	# Preserve the 640x360 artwork scale while filling the wider expanded viewport.
+	var view_width: int = maxi(640, roundi(size.x))
+	draw_rect(Rect2(0, 0, view_width, 360), Color("#b8b58f"))
 	for band in range(15):
 		var tint := Color("#e8d6ad").lerp(Color("#82916f"), float(band) / 15.0)
-		draw_rect(Rect2(0, band * 8, 640, 8), tint)
+		draw_rect(Rect2(0, band * 8, view_width, 8), tint)
 
 	# Square sunset and drifting block clouds.
 	var sun_y := 74 + int(round(sin(_background_clock * 0.22) * 2.0))
@@ -68,7 +69,7 @@ func _draw() -> void:
 	draw_rect(Rect2(446, sun_y - 4, 40, 24), Color("#e9c47f"))
 	draw_rect(Rect2(458, sun_y - 4, 16, 24), Color("#f4dfa6"))
 	for cloud_index in range(3):
-		var cloud_x := int(fposmod(float(cloud_index * 205) + _background_clock * (3.0 + float(cloud_index)), 760.0)) - 70
+		var cloud_x := int(fposmod(float(cloud_index * 205) + _background_clock * (3.0 + float(cloud_index)), float(view_width + 120))) - 70
 		var cloud_y := 43 + cloud_index * 29
 		var cloud_tint := Color("#e7d8b5", 0.84)
 		draw_rect(Rect2(cloud_x + 9, cloud_y, 28, 6), cloud_tint)
@@ -76,20 +77,20 @@ func _draw() -> void:
 		draw_rect(Rect2(cloud_x + 6, cloud_y + 11, 33, 4), Color("#c7c4a4", 0.9))
 
 	# Distant ridges are built as stepped blocks, not smooth polygons.
-	for hill_x in range(0, 640, 16):
+	for hill_x in range(0, view_width, 16):
 		var ridge := 144 + int(12.0 * sin(float(hill_x) * 0.021)) + int(5.0 * sin(float(hill_x) * 0.047))
 		draw_rect(Rect2(hill_x, ridge, 16, 220), Color("#839071"))
 		draw_rect(Rect2(hill_x, ridge + 16, 16, 204), Color("#738664"))
 		draw_rect(Rect2(hill_x, ridge + 7, 16, 3), Color("#9aa17b"))
 
-	draw_rect(Rect2(0, 218, 640, 142), Color("#557247"))
-	draw_rect(Rect2(0, 238, 640, 122), Color("#4c693f"))
-	for x in range(0, 640, 32):
+	draw_rect(Rect2(0, 218, view_width, 142), Color("#557247"))
+	draw_rect(Rect2(0, 238, view_width, 122), Color("#4c693f"))
+	for x in range(0, view_width, 32):
 		var height := 5 + int(3.0 * (0.5 + 0.5 * sin(float(x) * 0.07)))
 		draw_rect(Rect2(x, 232 - height, 16, height), Color("#718652"))
 
 	# Winding dirt path with lighter shoulder, darker earth and occasional pebbles.
-	for step in range(0, 640, 8):
+	for step in range(0, view_width, 8):
 		var path_y := 283 + int(9.0 * sin(float(step) * 0.013)) + int(4.0 * sin(float(step) * 0.029))
 		draw_rect(Rect2(step, path_y, 8, 20), Color("#b69b6a"))
 		draw_rect(Rect2(step, path_y + 2, 8, 2), Color("#d4b987"))
@@ -128,25 +129,25 @@ func _draw() -> void:
 			draw_rect(Rect2(leaf_x + leaf_sway, leaf_y - 4, 18, 10), leaf_color)
 
 	# Animated pixel river across the foreground.
-	draw_rect(Rect2(0, 322, 640, 38), Color("#426b72"))
-	draw_rect(Rect2(0, 326, 640, 29), Color("#4e8790"))
-	draw_rect(Rect2(0, 333, 640, 14), Color("#5c99a0"))
+	draw_rect(Rect2(0, 322, view_width, 38), Color("#426b72"))
+	draw_rect(Rect2(0, 326, view_width, 29), Color("#4e8790"))
+	draw_rect(Rect2(0, 333, view_width, 14), Color("#5c99a0"))
 	for ripple_index in range(12):
-		var ripple_x := int(fposmod(float(ripple_index * 61) + _background_clock * (16.0 + float(ripple_index % 3) * 4.0), 660.0)) - 10
+		var ripple_x := int(fposmod(float(ripple_index * 61) + _background_clock * (16.0 + float(ripple_index % 3) * 4.0), float(view_width + 20))) - 10
 		var ripple_y := 328 + (ripple_index * 11) % 25
 		draw_rect(Rect2(ripple_x, ripple_y, 12, 2), Color("#b1d0b5", 0.70))
 		draw_rect(Rect2(ripple_x + 3, ripple_y - 2, 5, 1), Color("#e4e5c4", 0.68))
 
 	# Pixel grasses, flowers and fireflies finish the parallax-like motion.
 	for index in range(44):
-		var x := (index * 73 + 19) % 640
+		var x := (index * 73 + 19) % view_width
 		var y := 292 + (index * 31) % 28
 		var sway := int(round(sin(_background_clock * 2.0 + float(index)) * 1.0))
 		draw_rect(Rect2(x, y - 3 + sway, 2, 5), Color("#83935a"))
 		if index % 5 == 0:
 			draw_rect(Rect2(x - 1, y - 5 + sway, 4, 3), Color("#d7bd7c"))
 	for fly in range(6):
-		var fly_x := int(fposmod(float(fly * 113) + _background_clock * (5.0 + float(fly)), 632.0))
+		var fly_x := int(fposmod(float(fly * 113) + _background_clock * (5.0 + float(fly)), float(view_width - 8)))
 		var fly_y := 252 + (fly * 17) % 56 + int(sin(_background_clock + float(fly)) * 3.0)
 		if int(_background_clock * 3.0 + fly) % 4 != 0:
 			draw_rect(Rect2(fly_x, fly_y, 2, 2), Color("#f2df9b", 0.8))
@@ -299,6 +300,15 @@ func _make_card(node_name: String, position_value: Vector2, size_value: Vector2)
 	panel.name = node_name
 	panel.position = position_value
 	panel.size = size_value
+	if node_name != "MainMenuCard":
+		panel.anchor_left = 0.5
+		panel.anchor_right = 0.5
+		panel.anchor_top = 0.5
+		panel.anchor_bottom = 0.5
+		panel.offset_left = -size_value.x * 0.5
+		panel.offset_right = size_value.x * 0.5
+		panel.offset_top = position_value.y - 180.0
+		panel.offset_bottom = position_value.y + size_value.y - 180.0
 	panel.theme_type_variation = &"WoodPanel" if node_name == "MainMenuCard" else &"ParchmentPanel"
 	return panel
 
