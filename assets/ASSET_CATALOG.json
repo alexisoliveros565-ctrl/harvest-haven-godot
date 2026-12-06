@@ -405,6 +405,61 @@
         "The author disclosed AI assistance for text on the listing; source art itself has not been independently inspected yet."
       ],
       "ai_assisted_text_disclosed_by_author": true
+    },
+    {
+      "id": "pulsarcp_free_pixel_animals_birds_34",
+      "title": "Free Pixel Art Animals & Birds — 34 Animated Characters",
+      "author": "PulsarCP",
+      "license": "CC0-1.0",
+      "source_urls": [
+        "https://pulsarcp.itch.io/free-pixel-art-animals-birds"
+      ],
+      "updated_on": "2026-10-11",
+      "archive_files": [
+        {
+          "file": "pixel_animals_pack.zip",
+          "size": "67 kB",
+          "contents": "24x24 Animal Pack: 10 animals, 60 animation frames"
+        },
+        {
+          "file": "pixel_animals_2.zip",
+          "size": "238 kB",
+          "contents": "48x48 Woodland Animals: 8 animals, 80 animation frames"
+        },
+        {
+          "file": "pixel_animals_3.zip",
+          "size": "282 kB",
+          "contents": "64x64 Wild Animals: 8 animals, 80 animation frames"
+        },
+        {
+          "file": "pixel_birds.zip",
+          "size": "401 kB",
+          "contents": "96x96 Birds: 8 birds, 80 animation frames"
+        }
+      ],
+      "formats": [
+        "transparent PNG frames",
+        "sprite sheets",
+        "JSON animation data",
+        "color palettes",
+        "README"
+      ],
+      "categories": [
+        "animals",
+        "birds",
+        "wildlife",
+        "ambient_world_npcs"
+      ],
+      "status": "source_verified_pending_download",
+      "target_directory": "assets/third_party/pulsarcp_free_pixel_animals_birds/",
+      "ai_assisted_graphics_disclosed_by_author": true,
+      "integration_notes": [
+        "The source page explicitly labels the pack CC0 and free for personal and commercial use.",
+        "Archives are listed by the creator but have not been downloaded or inspected yet.",
+        "The pack uses four different base sprite sizes (24x24, 48x48, 64x64 and 96x96), not the project 16x16 grid. Do not shrink these sprites blindly; review native size, palette and silhouette against the project art direction first.",
+        "Species are not fully enumerated in the listing description; inspect each archive and README before assigning gameplay or region roles.",
+        "Possible use: larger forest/ambient wildlife, subject to visual approval and mobile performance tests."
+      ]
     }
   ],
   "review_queue": [
@@ -438,7 +493,8 @@
     "additional crop growth-stage sheets beyond the current crop system",
     "cohesive item/inventory icons and farm-product icons (Tnypixels food-assets archive identified; pending download/inspection)",
     "more furniture/interior variants",
-    "farm tools and tool-use animation frames"
+    "farm tools and tool-use animation frames",
+    "additional forest and ambient wildlife species (PulsarCP CC0 pack identified; pending download, palette and scale review)"
   ],
   "legacy_artwork_migration": {
     "note": "The project currently contains original/procedural placeholder artwork and PCM-generated sound effects. Keep them as fallbacks until external replacements are downloaded, inspected, integrated and regression-tested. Do not claim the entire game is already third-party-only.",
