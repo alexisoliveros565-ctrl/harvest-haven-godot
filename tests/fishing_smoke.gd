@@ -98,8 +98,8 @@ func _expect_true(label: String, condition: bool) -> void:
 
 
 func _expect_false(label: String, condition: bool) -> void:
-	_expect_true(not condition, label)
+	_expect_true(label, not condition)
 
 
 func _expect_equal(label: String, actual: Variant, expected: Variant) -> void:
-	_expect_true(actual == expected, label)
+	_expect_true(label, actual == expected)
