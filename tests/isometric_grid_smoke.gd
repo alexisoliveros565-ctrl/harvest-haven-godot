@@ -25,21 +25,21 @@ func _run() -> void:
         _finish()
         return
 
-    _expect_vector("logical tile size is a 2:1 32×16 diamond", grid.call("get_tile_size"), Vector2(32.0, 16.0))
+    _expect_vector("logical tile size is a 2:1 64×32 diamond", grid.call("get_tile_size"), Vector2(64.0, 32.0))
     _expect_vector("origin cell maps to the origin", grid.call("cell_to_local", Vector2i.ZERO), Vector2.ZERO)
-    _expect_vector("positive X cell advances down-right", grid.call("cell_to_local", Vector2i(1, 0)), Vector2(16.0, 8.0))
-    _expect_vector("positive Y cell advances down-left", grid.call("cell_to_local", Vector2i(0, 1)), Vector2(-16.0, 8.0))
-    _expect_vector("diagonal cell advances vertically", grid.call("cell_to_local", Vector2i(1, 1)), Vector2(0.0, 16.0))
-    _expect_vector("negative cell coordinates retain the same basis", grid.call("cell_to_local", Vector2i(-2, 3)), Vector2(-80.0, 8.0))
+    _expect_vector("positive X cell advances down-right", grid.call("cell_to_local", Vector2i(1, 0)), Vector2(32.0, 16.0))
+    _expect_vector("positive Y cell advances down-left", grid.call("cell_to_local", Vector2i(0, 1)), Vector2(-32.0, 16.0))
+    _expect_vector("diagonal cell advances vertically", grid.call("cell_to_local", Vector2i(1, 1)), Vector2(0.0, 32.0))
+    _expect_vector("negative cell coordinates retain the same basis", grid.call("cell_to_local", Vector2i(-2, 3)), Vector2(-160.0, 16.0))
 
     var cells: Array[Vector2i] = [Vector2i.ZERO, Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(-2, 3), Vector2i(7, -5)]
     for cell in cells:
         var local: Vector2 = grid.call("cell_to_local", cell)
         _expect("cell/local conversion round-trips %s" % [cell], grid.call("local_to_cell", local) == cell)
 
-    _expect_vector("grid east vector maps to screen down-right", grid.call("grid_vector_to_local", Vector2.RIGHT), Vector2(16.0, 8.0))
-    _expect_vector("grid south vector maps to screen down-left", grid.call("grid_vector_to_local", Vector2.DOWN), Vector2(-16.0, 8.0))
-    _expect_vector("screen vector transform is the inverse", grid.call("local_vector_to_grid", Vector2(16.0, 8.0)), Vector2.RIGHT)
+    _expect_vector("grid east vector maps to screen down-right", grid.call("grid_vector_to_local", Vector2.RIGHT), Vector2(32.0, 16.0))
+    _expect_vector("grid south vector maps to screen down-left", grid.call("grid_vector_to_local", Vector2.DOWN), Vector2(-32.0, 16.0))
+    _expect_vector("screen vector transform is the inverse", grid.call("local_vector_to_grid", Vector2(32.0, 16.0)), Vector2.RIGHT)
     _expect_vector("direction vector inverse works for diagonal movement", grid.call("local_vector_to_grid", grid.call("grid_vector_to_local", Vector2(1.0, -1.0))), Vector2(1.0, -1.0))
     _expect("screen-direction mapping helper exists", grid.has_method("screen_direction_to_cell_delta"))
     if grid.has_method("screen_direction_to_cell_delta"):
