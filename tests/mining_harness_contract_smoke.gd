@@ -13,6 +13,7 @@ func _initialize() -> void:
 func _run() -> void:
     var source := FileAccess.get_file_as_string("res://tests/mining_smoke.gd")
     _expect("mining smoke source is readable", not source.is_empty())
+    _expect("mining smoke reports a skip when service is absent", source.contains("print(\"SKIP: MiningSystem is not part of this build; integration test deferred.\")"))
     _expect("undefined legacy _expect helper is not called", not source.contains("_expect("))
     _expect("true assertions put label first", _calls_put_label_first(source, "_expect_true"))
     _expect("false assertions put label first", _calls_put_label_first(source, "_expect_false"))
