@@ -48,6 +48,9 @@ jobs:
       - name: Run isometric grid coordinate tests
         run: godot --headless --path . --script res://tests/isometric_grid_smoke.gd
 
+      - name: Run isolated isometric farm preview tests
+        run: godot --headless --path . --script res://tests/iso_farm_preview_smoke.gd
+
       - name: Run gameplay integration smoke tests
         run: godot --headless --path . --script res://tests/gameplay_smoke.gd
 
