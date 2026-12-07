@@ -161,19 +161,23 @@
       "creator": "SpritePilot",
       "source_url": "https://spritepilot.com/free-game-assets/weather",
       "license": "CC0-1.0",
-      "download_state": "candidate_not_downloaded",
+      "download_state": "downloaded_pending_review",
       "categories": [
-        "weather_animation",
-        "wind",
+        "weather_effects",
         "rain",
         "snow",
         "leaves",
-        "water_splash",
+        "clouds",
+        "wind",
         "fireflies"
       ],
       "inventory": "Nine animated 16px and 32px assets with PNG strips and previews.",
       "ai_assisted": false,
-      "review_notes": "Use at low density and only when an effect serves the weather/region. Keep precipitation and foliage overlays pixel-snapped."
+      "review_notes": "Original ZIP with license and README retained. Inspect palette, pixel density, pivots and frame timing before selecting runtime assets.",
+      "archive_path": "developer_asset_library/downloads/spritepilot_weather.zip",
+      "download_size_bytes": 91365,
+      "sha256": "8343e34cba206770210b8ad445dec47dda86840f71cd97bab13dd0c53138e8e5",
+      "license_embedded": true
     },
     {
       "id": "spritepilot_ambient_audio",
@@ -227,6 +231,57 @@
       "license_embedded": false,
       "download_state": "downloaded_pending_review",
       "source_url": "https://opengameart.org/content/1000-isometric-floor-tiles"
+    },
+    {
+      "id": "spritepilot_backgrounds",
+      "archive_path": "developer_asset_library/downloads/spritepilot_backgrounds.zip",
+      "download_size_bytes": 294928,
+      "sha256": "be233f6ef9a9b9e1757370698fce63e07f7242addaeb8bfc6b80a98da01ce7bd",
+      "license": "CC0-1.0",
+      "license_embedded": true,
+      "download_state": "downloaded_pending_review",
+      "source_url": "https://spritepilot.com/free-game-assets/backgrounds",
+      "categories": [
+        "parallax_backgrounds",
+        "forest",
+        "cave",
+        "desert",
+        "snow_mountains",
+        "sky"
+      ],
+      "review_notes": "Original ZIP with license and README retained. Inspect palette, pixel density, pivots and frame timing before selecting runtime assets."
+    },
+    {
+      "id": "spritepilot_ui",
+      "archive_path": "developer_asset_library/downloads/spritepilot_ui.zip",
+      "download_size_bytes": 88196,
+      "sha256": "558c72cf39dad6785701455612921807768f15bd7a171f7ddfeb1eb541237edb",
+      "license": "CC0-1.0",
+      "license_embedded": true,
+      "download_state": "downloaded_pending_review",
+      "source_url": "https://spritepilot.com/free-game-assets",
+      "categories": [
+        "pixel_ui",
+        "icons",
+        "animated_ui"
+      ],
+      "review_notes": "Original ZIP with license and README retained. Inspect palette, pixel density, pivots and frame timing before selecting runtime assets."
+    },
+    {
+      "id": "spritepilot_environment",
+      "archive_path": "developer_asset_library/downloads/spritepilot_environment.zip",
+      "download_size_bytes": 158564,
+      "sha256": "958c399126e750139d204cf2f436383a8524927474909c14cf309024a05641fb",
+      "license": "CC0-1.0",
+      "license_embedded": true,
+      "download_state": "downloaded_pending_review",
+      "source_url": "https://spritepilot.com/free-game-assets/environment",
+      "categories": [
+        "animated_water",
+        "waterfall",
+        "environment_fx"
+      ],
+      "review_notes": "Original ZIP with license and README retained. Inspect palette, pixel density, pivots and frame timing before selecting runtime assets."
     }
   ]
 }
