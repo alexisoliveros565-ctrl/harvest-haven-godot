@@ -7,7 +7,7 @@
 ## Global constraints
 
 - Godot 4.7, typed GDScript 2.0, GL Compatibility, nearest filtering, logical viewport 640×360.
-- True 2:1 isometric logical cell: 32×16. Keep the formula in one helper.
+- True 2:1 isometric logical cell: 64×32. Keep the formula in one helper.
 - Preserve game rules and existing scene node names/signals where practical. No unrelated gameplay additions.
 - Keep source archives in `developer_asset_library/`, marked `.gdignore`; raw packs must not be referenced by runtime scenes.
 - Never commit assets with unclear licenses. Keep source, author, license, and original archive metadata.
@@ -32,7 +32,7 @@ Files: `tests/isometric_grid_smoke.gd`, `scripts/world/iso_grid_2d.gd`, `.github
 
 - The smoke test must run before `iso_grid_2d.gd` exists and fail because the helper is missing, not because the test script has a parse error.
 - Verify origin, east/south diamond basis vectors, positive/negative cell positions, `cell_to_local`/`local_to_cell` round trips, vector transform inverses, and upward foot elevation.
-- Implement a small `RefCounted` helper with `TILE_SIZE = Vector2(32, 16)`, `cell_to_local`, `local_to_cell`, `grid_vector_to_local`, `local_vector_to_grid`, `cell_foot_anchor`, and `get_tile_size`.
+- Implement a small `RefCounted` helper with `TILE_SIZE = Vector2(64, 32)`, `cell_to_local`, `local_to_cell`, `grid_vector_to_local`, `local_vector_to_grid`, `cell_foot_anchor`, and `get_tile_size`.
 
 Expected: all transform cases pass within an approximate floating-point tolerance; no other systems are modified in this task.
 

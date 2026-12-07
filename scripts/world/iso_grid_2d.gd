@@ -2,11 +2,11 @@ class_name IsoGrid2D
 extends RefCounted
 
 ## Shared 2:1 isometric grid transform for world placement and touch targeting.
-## Logical tile: 32×16 pixels. Keep world movement and rendering on this contract.
+## Logical tile: 64×32 pixels. It is a 2× nearest-neighbour reduction of the selected 128×64 isometric source tiles.
 
-const TILE_SIZE: Vector2 = Vector2(32.0, 16.0)
-const HALF_TILE_WIDTH: float = 16.0
-const HALF_TILE_HEIGHT: float = 8.0
+const TILE_SIZE: Vector2 = Vector2(64.0, 32.0)
+const HALF_TILE_WIDTH: float = 32.0
+const HALF_TILE_HEIGHT: float = 16.0
 
 
 func get_tile_size() -> Vector2:

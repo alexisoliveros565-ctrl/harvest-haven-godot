@@ -6,7 +6,7 @@ Convert Harvest Haven from its current square-grid top-down presentation to a co
 
 ## Goals
 
-- Use a true diamond grid with a 2:1 projection. The initial logical cell is 32×16 pixels, selected to retain useful map coverage at the existing 640×360 logical viewport.
+- Use a true diamond grid with a 2:1 projection. The initial logical cell is 64×32 pixels, selected to retain useful map coverage at the existing 640×360 logical viewport.
 - Keep player feet, collision bodies, door triggers, NPC interaction cells, crops, and resource locations aligned to the same isometric grid.
 - Use a coherent terrain hierarchy: ground, elevation/cliff faces, water and shore transitions, path overlays, Y-sorted props/actors, and distant scenery.
 - Replace the rectangular river strip with connected irregular banks, shallow margins, a readable crossing, and restrained animated water.
@@ -27,9 +27,9 @@ Convert Harvest Haven from its current square-grid top-down presentation to a co
 
 **Native Godot isometric TileSet/TileMapLayer with a shared coordinate transform.** The other options were a custom diamond renderer, which duplicates native tilemap and collision behavior, and skewing existing square-grid art, which produces distorted sprites and incorrect collision footprints. The project already depends on TileMapLayer and scene-based props, so Godot's isometric tile shape with shared Y-sorted layers is the lowest-risk direction.
 
-The coordinate contract uses a 32×16 logical diamond:
+The coordinate contract uses a 64×32 logical diamond:
 
-- cell to local: `x = (cell.x - cell.y) * 16`, `y = (cell.x + cell.y) * 8`
+- cell to local: `x = (cell.x - cell.y) * 32`, `y = (cell.x + cell.y) * 16`
 - local to cell: invert that transform and round each grid axis to the nearest cell
 - grid vectors and screen vectors use the same pair of inverse transforms; movement and interaction must not invent their own formulas
 - positive elevation moves the visual anchor upward; the collision footprint remains attached to the ground cell
