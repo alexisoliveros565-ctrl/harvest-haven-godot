@@ -30,7 +30,10 @@ func _calls_put_label_first(source: String, helper_name: String) -> bool:
         if not line.begins_with(helper_name + "("):
             continue
         var arguments := line.substr(helper_name.length() + 1).split(",", false, 1)
-        if arguments.is_empty() or not str(arguments[0]).strip_edges().begins_with("\""):
+        if arguments.is_empty():
+            return false
+        var first_argument: String = str(arguments[0]).strip_edges()
+        if not first_argument.begins_with("\"") and first_argument != "label":
             return false
     return true
 
