@@ -177,7 +177,8 @@
       "archive_path": "developer_asset_library/downloads/spritepilot_weather.zip",
       "download_size_bytes": 91365,
       "sha256": "8343e34cba206770210b8ad445dec47dda86840f71cd97bab13dd0c53138e8e5",
-      "license_embedded": true
+      "license_embedded": true,
+      "preview_file": "developer_asset_library/previews/spritepilot_fx_ui.png"
     },
     {
       "id": "spritepilot_ambient_audio",
@@ -229,7 +230,8 @@
       "license": "CC0-1.0",
       "license_embedded": true,
       "download_state": "downloaded_pending_review",
-      "source_url": "https://opengameart.org/sites/default/files/sbs_-_isometric_overworld_pack_-_small.zip"
+      "source_url": "https://opengameart.org/sites/default/files/sbs_-_isometric_overworld_pack_-_small.zip",
+      "preview_file": "developer_asset_library/previews/isometric_overworld_floor.png"
     },
     {
       "id": "screaming_brain_floor_small",
@@ -239,7 +241,8 @@
       "license": "CC0-1.0",
       "license_embedded": false,
       "download_state": "downloaded_pending_review",
-      "source_url": "https://opengameart.org/content/1000-isometric-floor-tiles"
+      "source_url": "https://opengameart.org/content/1000-isometric-floor-tiles",
+      "preview_file": "developer_asset_library/previews/isometric_overworld_floor.png"
     },
     {
       "id": "spritepilot_backgrounds",
@@ -258,7 +261,8 @@
         "snow_mountains",
         "sky"
       ],
-      "review_notes": "Original ZIP with license and README retained. Inspect palette, pixel density, pivots and frame timing before selecting runtime assets."
+      "review_notes": "Original ZIP with license and README retained. Inspect palette, pixel density, pivots and frame timing before selecting runtime assets.",
+      "preview_file": "developer_asset_library/previews/spritepilot_parallax_backgrounds.png"
     },
     {
       "id": "spritepilot_ui",
@@ -274,7 +278,8 @@
         "icons",
         "animated_ui"
       ],
-      "review_notes": "Original ZIP with license and README retained. Inspect palette, pixel density, pivots and frame timing before selecting runtime assets."
+      "review_notes": "Original ZIP with license and README retained. Inspect palette, pixel density, pivots and frame timing before selecting runtime assets.",
+      "preview_file": "developer_asset_library/previews/spritepilot_fx_ui.png"
     },
     {
       "id": "spritepilot_environment",
@@ -290,7 +295,8 @@
         "waterfall",
         "environment_fx"
       ],
-      "review_notes": "Original ZIP with license and README retained. Inspect palette, pixel density, pivots and frame timing before selecting runtime assets."
+      "review_notes": "Original ZIP with license and README retained. Inspect palette, pixel density, pivots and frame timing before selecting runtime assets.",
+      "preview_file": "developer_asset_library/previews/spritepilot_fx_ui.png"
     },
     {
       "id": "screaming_brain_town",
@@ -311,7 +317,8 @@
         "village_layout"
       ],
       "ai_assisted": false,
-      "review_notes": "True 2:1 isometric town/building tiles. Source buildings are 64×96; roof pieces have a separate 143×92 footprint. Choose consistent lighting before use."
+      "review_notes": "True 2:1 isometric town/building tiles. Source buildings are 64×96; roof pieces have a separate 143×92 footprint. Choose consistent lighting before use.",
+      "preview_file": "developer_asset_library/previews/isometric_buildings_walls_props.png"
     },
     {
       "id": "screaming_brain_objects",
@@ -333,7 +340,8 @@
         "stone_copings"
       ],
       "ai_assisted": false,
-      "review_notes": "Cross-genre object pack. Select crates/stone edges/stairs only if they improve world navigation. Exclude temple pieces that do not fit the cozy setting."
+      "review_notes": "Cross-genre object pack. Select crates/stone edges/stairs only if they improve world navigation. Exclude temple pieces that do not fit the cozy setting.",
+      "preview_file": "developer_asset_library/previews/isometric_buildings_walls_props.png"
     },
     {
       "id": "screaming_brain_walls",
@@ -357,7 +365,14 @@
         "corners"
       ],
       "ai_assisted": false,
-      "review_notes": "True 2:1 wall set with small 64×96 and thick 72×100 variants plus two lighting directions. Select a consistent light direction and match wall height to floor grid."
+      "review_notes": "True 2:1 wall set with small 64×96 and thick 72×100 variants plus two lighting directions. Select a consistent light direction and match wall height to floor grid.",
+      "preview_file": "developer_asset_library/previews/isometric_buildings_walls_props.png"
     }
-  ]
+  ],
+  "preview_files": {
+    "isometric_overworld_floor": "developer_asset_library/previews/isometric_overworld_floor.png",
+    "isometric_buildings_walls_props": "developer_asset_library/previews/isometric_buildings_walls_props.png",
+    "spritepilot_fx_ui": "developer_asset_library/previews/spritepilot_fx_ui.png",
+    "spritepilot_parallax_backgrounds": "developer_asset_library/previews/spritepilot_parallax_backgrounds.png"
+  }
 }
