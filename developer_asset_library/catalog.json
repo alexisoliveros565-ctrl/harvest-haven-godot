@@ -207,6 +207,26 @@
       "inventory": "115 items: 88 tiles, 17 grass leaves, five tree types and five rocks.",
       "ai_assisted": false,
       "review_notes": "Do not archive or use until the CC0 listing and separate creator-page restriction are reconciled."
+    },
+    {
+      "id": "screaming_brain_overworld_small",
+      "archive_path": "developer_asset_library/downloads/overworld_small.zip",
+      "download_size_bytes": 1874131,
+      "sha256": "600aa2ff718bb9fbe75fac32816993a82a28a34c019c137a651ce9efbcf4f541",
+      "license": "CC0-1.0",
+      "license_embedded": true,
+      "download_state": "downloaded_pending_review",
+      "source_url": "https://opengameart.org/sites/default/files/sbs_-_isometric_overworld_pack_-_small.zip"
+    },
+    {
+      "id": "screaming_brain_floor_small",
+      "archive_path": "developer_asset_library/downloads/floor_small.zip",
+      "download_size_bytes": 880313,
+      "sha256": "d4d72f52ec543604c0d5a4bf3e4f0807e1000495c873646a3831b97afa7db5db",
+      "license": "CC0-1.0",
+      "license_embedded": false,
+      "download_state": "downloaded_pending_review",
+      "source_url": "https://opengameart.org/content/1000-isometric-floor-tiles"
     }
   ]
 }
