@@ -62,8 +62,11 @@ func _run() -> void:
             _expect("TileSet uses true isometric diamond cells", tile_set.tile_shape == TileSet.TILE_SHAPE_ISOMETRIC)
             _expect("TileSet uses the down-diamond layout", tile_set.tile_layout == TileSet.TILE_LAYOUT_DIAMOND_DOWN)
             _expect("TileSet logical cell is 64×32", tile_set.tile_size == Vector2i(64, 32))
-            _expect("TileMapLayer X basis matches the 2:1 isometric grid", ground.map_to_local(Vector2i(1, 0)).is_equal_approx(Vector2(32.0, 16.0)))
-            _expect("TileMapLayer Y basis matches the 2:1 isometric grid", ground.map_to_local(Vector2i(0, 1)).is_equal_approx(Vector2(-32.0, 16.0)))
+            var origin_cell_center: Vector2 = ground.map_to_local(Vector2i.ZERO)
+            var east_cell_center: Vector2 = ground.map_to_local(Vector2i(1, 0))
+            var south_cell_center: Vector2 = ground.map_to_local(Vector2i(0, 1))
+            _expect("TileMapLayer X basis matches the 2:1 isometric grid", (east_cell_center - origin_cell_center).is_equal_approx(Vector2(32.0, 16.0)))
+            _expect("TileMapLayer Y basis matches the 2:1 isometric grid", (south_cell_center - origin_cell_center).is_equal_approx(Vector2(-32.0, 16.0)))
             var atlas: TileSetAtlasSource = tile_set.get_source(0) as TileSetAtlasSource
             _expect("ground uses the reviewed 64×32 atlas source", atlas != null and atlas.texture_region_size == Vector2i(64, 32))
 
