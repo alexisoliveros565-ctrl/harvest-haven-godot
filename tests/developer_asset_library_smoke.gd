@@ -23,6 +23,9 @@ func _run() -> void:
     var exclude_filter: String = str(preset.get_value("preset.0", "exclude_filter", ""))
     var patterns: PackedStringArray = exclude_filter.split(",", false)
     _expect("Android preset excludes developer_asset_library recursively", patterns.has("developer_asset_library/*"))
+    _expect("Android preset excludes the isolated preview scene", patterns.has("scenes/dev/*"))
+    _expect("Android preset excludes isolated preview scripts", patterns.has("scripts/dev/*"))
+    _expect("Android preset excludes preview-only terrain atlas", patterns.has("assets/third_party/screaming_brain_isometric/*"))
     _expect("developer gallery has a Godot import ignore marker", FileAccess.file_exists("res://developer_asset_library/.gdignore"))
     _expect("developer gallery remains outside runtime assets", not DirAccess.dir_exists_absolute(ProjectSettings.globalize_path("res://assets/developer_asset_library")))
 
