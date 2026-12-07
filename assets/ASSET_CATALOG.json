@@ -522,6 +522,47 @@
         "Keep the full SIL Open Font License 1.1 text in the shipped project.",
         "Do not use this display font for dense long-form body content unless native-size readability is verified."
       ]
+    },
+    {
+      "id": "screaming_brain_isometric_overworld_preview",
+      "title": "Isometric Overworld Pack — flat terrain preview subset",
+      "author": "Screaming Brain Studios",
+      "license": "CC0-1.0",
+      "source_urls": [
+        "https://screamingbrainstudios.itch.io/iso-overworld-pack"
+      ],
+      "categories": [
+        "isometric_ground",
+        "terrain_preview"
+      ],
+      "status": "preview_only",
+      "repository_paths": [
+        "assets/third_party/screaming_brain_isometric/terrain1_flat_64x32.png",
+        "assets/licenses/ScreamingBrainStudios-Overworld-License.txt",
+        "scenes/dev/iso_farm_preview.tscn",
+        "scripts/dev/iso_farm_preview.gd"
+      ],
+      "source_image": "Overworld - Small/Flat/Overworld - Terrain 1 - Flat 128x64.png",
+      "source_image_dimensions_px": [
+        384,
+        384
+      ],
+      "runtime_atlas_dimensions_px": [
+        192,
+        192
+      ],
+      "tile_dimensions_px": [
+        64,
+        32
+      ],
+      "atlas_layout": {
+        "columns": 3,
+        "rows": 6,
+        "tile_count": 18
+      },
+      "resampling": "Nearest-neighbour 2x downscale from 128x64 cells to 64x32 logical cells.",
+      "integration_status": "Used only by the isolated developer preview; not referenced by live game scenes and excluded from Android export.",
+      "notes": "First small visual preview only. Do not replace the existing top-down world or gameplay until region-by-region integration is separately tested."
     }
   ],
   "review_queue": [

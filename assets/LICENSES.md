@@ -126,3 +126,11 @@ These source pages and license statements have been checked. Their archives are 
 - Imported file: assets/fonts/PixelifySans[wght].ttf (79,160 bytes).
 - Full license text is shipped at assets/licenses/PixelifySans-OFL.txt.
 - Use in Harvest Haven: shared default font for menu, HUD, dialogue and panels; title/section labels use a semibold weight variation. Verify actual device rendering before considering the typography pass final.
+
+
+## Screaming Brain Studios — Isometric Overworld preview subset
+- Author: Screaming Brain Studios
+- License: CC0 / Public Domain (original `License.txt` retained at `assets/licenses/ScreamingBrainStudios-Overworld-License.txt`).
+- Source: https://screamingbrainstudios.itch.io/iso-overworld-pack
+- Imported preview subset: `Overworld - Small/Flat/Overworld - Terrain 1 - Flat 128x64.png`, reduced 2× with nearest-neighbour filtering to a 192×192 atlas containing eighteen 64×32 tiles.
+- Used only in `scenes/dev/iso_farm_preview.tscn`; preview resources are excluded from Android exports and are not part of the live farm yet.
