@@ -48,7 +48,6 @@ func _run() -> void:
     _expect_vector("foot anchor starts at cell ground contact", base_anchor, grid.call("cell_to_local", cell))
     _expect_vector("elevation moves the art anchor upward without changing the cell", raised_anchor, base_anchor + Vector2(0.0, -12.0))
 
-    grid.free()
     _finish()
 
 

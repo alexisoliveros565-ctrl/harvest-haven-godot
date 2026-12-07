@@ -1,0 +1,55 @@
+class_name IsoGrid2D
+extends RefCounted
+
+## Shared 2:1 isometric grid transform for world placement and touch targeting.
+## Logical tile: 32×16 pixels. Keep world movement and rendering on this contract.
+
+const TILE_SIZE: Vector2 = Vector2(32.0, 16.0)
+const HALF_TILE_WIDTH: float = 16.0
+const HALF_TILE_HEIGHT: float = 8.0
+
+
+func get_tile_size() -> Vector2:
+    return TILE_SIZE
+
+
+func cell_to_local(cell: Vector2i) -> Vector2:
+    return Vector2(
+        float(cell.x - cell.y) * HALF_TILE_WIDTH,
+        float(cell.x + cell.y) * HALF_TILE_HEIGHT
+    )
+
+
+func local_to_cell(local_position: Vector2) -> Vector2i:
+    var grid_x: float = (
+        local_position.x / HALF_TILE_WIDTH
+        + local_position.y / HALF_TILE_HEIGHT
+    ) * 0.5
+    var grid_y: float = (
+        -local_position.x / HALF_TILE_WIDTH
+        + local_position.y / HALF_TILE_HEIGHT
+    ) * 0.5
+    return Vector2i(roundi(grid_x), roundi(grid_y))
+
+
+func grid_vector_to_local(grid_vector: Vector2) -> Vector2:
+    return Vector2(
+        (grid_vector.x - grid_vector.y) * HALF_TILE_WIDTH,
+        (grid_vector.x + grid_vector.y) * HALF_TILE_HEIGHT
+    )
+
+
+func local_vector_to_grid(local_vector: Vector2) -> Vector2:
+    var grid_x: float = (
+        local_vector.x / HALF_TILE_WIDTH
+        + local_vector.y / HALF_TILE_HEIGHT
+    ) * 0.5
+    var grid_y: float = (
+        -local_vector.x / HALF_TILE_WIDTH
+        + local_vector.y / HALF_TILE_HEIGHT
+    ) * 0.5
+    return Vector2(grid_x, grid_y)
+
+
+func cell_foot_anchor(cell: Vector2i, elevation_px: float = 0.0) -> Vector2:
+    return cell_to_local(cell) - Vector2(0.0, elevation_px)
