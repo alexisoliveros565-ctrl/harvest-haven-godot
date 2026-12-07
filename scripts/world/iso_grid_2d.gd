@@ -51,5 +51,16 @@ func local_vector_to_grid(local_vector: Vector2) -> Vector2:
     return Vector2(grid_x, grid_y)
 
 
+func screen_direction_to_cell_delta(screen_direction: Vector2, distance: int = 1) -> Vector2i:
+    if screen_direction.is_zero_approx() or distance <= 0:
+        return Vector2i.ZERO
+    var grid_direction: Vector2 = local_vector_to_grid(screen_direction.normalized())
+    var cell_direction := Vector2i(
+        int(signf(grid_direction.x)),
+        int(signf(grid_direction.y))
+    )
+    return cell_direction * distance
+
+
 func cell_foot_anchor(cell: Vector2i, elevation_px: float = 0.0) -> Vector2:
     return cell_to_local(cell) - Vector2(0.0, elevation_px)
