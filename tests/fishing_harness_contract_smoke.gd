@@ -14,6 +14,7 @@ func _run() -> void:
     var source := FileAccess.get_file_as_string("res://tests/fishing_smoke.gd")
     _expect("fishing smoke source is readable", not source.is_empty())
     _expect("legacy undefined _expect helper is not called", not source.contains("_expect("))
+    _expect("fishing smoke reports a skip when service is absent", source.contains("print(\"SKIP: FishingSystem is not part of this build; integration test deferred.\")"))
     _expect("true assertions put the label before the condition", _calls_put_label_first(source, "_expect_true"))
     _expect("false assertions put the label before the condition", _calls_put_label_first(source, "_expect_false"))
     _expect("true helper declares label before condition", source.contains("func _expect_true(label: String, condition: bool)"))
