@@ -26,7 +26,7 @@ func _run() -> void:
     _expect("developer gallery has a Godot import ignore marker", FileAccess.file_exists("res://developer_asset_library/.gdignore"))
     _expect("developer gallery remains outside runtime assets", not DirAccess.dir_exists_absolute(ProjectSettings.globalize_path("res://assets/developer_asset_library")))
 
-    var catalog := JSON.parse_string(FileAccess.get_file_as_string("res://developer_asset_library/catalog.json"))
+    var catalog: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://developer_asset_library/catalog.json"))
     _expect("developer gallery catalog parses", catalog is Dictionary)
     if catalog is Dictionary:
         _expect("developer gallery marks itself non-runtime", not bool(catalog.get("runtime_export", true)))
