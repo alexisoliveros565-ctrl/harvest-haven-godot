@@ -18,6 +18,9 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
+      - name: Reassemble and verify developer asset source archives
+        run: python3 developer_asset_library/tools/reassemble_archives.py --all
+
       - name: Install Godot 4.7
         uses: solarlabyrinth/action-setup-godot@v3
         with:
