@@ -18,6 +18,8 @@ func _run() -> void:
     _expect("false assertions put the label before the condition", _calls_put_label_first(source, "_expect_false"))
     _expect("true helper declares label before condition", source.contains("func _expect_true(label: String, condition: bool)"))
     _expect("false helper declares label before condition", source.contains("func _expect_false(label: String, condition: bool)"))
+    _expect("false helper delegates with label first", source.contains("\t_expect_true(label, not condition)"))
+    _expect("equality helper delegates with label first", source.contains("\t_expect_true(label, actual == expected)"))
     print("Fishing harness contract tests: %d passed, %d failed." % [passed, failed])
     quit(0 if failed == 0 else 1)
 
