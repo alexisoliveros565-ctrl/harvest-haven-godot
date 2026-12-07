@@ -57,6 +57,9 @@ jobs:
       - name: Run gathering and regrowth tests
         run: godot --headless --path . --script res://tests/gathering_smoke.gd
 
+      - name: Validate Bluebell Lake test helper conventions
+        run: godot --headless --path . --script res://tests/fishing_harness_contract_smoke.gd
+
       - name: Run Bluebell Lake fishing tests
         run: godot --headless --path . --script res://tests/fishing_smoke.gd
 
