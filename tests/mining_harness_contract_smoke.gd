@@ -18,14 +18,14 @@ func _run() -> void:
     _expect("false assertions put label first", _calls_put_label_first(source, "_expect_false"))
     _expect("true helper signature is label-first", source.contains("func _expect_true(label: String, condition: bool)"))
     _expect("false helper signature is label-first", source.contains("func _expect_false(label: String, condition: bool)"))
-    _expect("false helper delegation is label-first", source.contains("\\t_expect_true(label, not condition)"))
-    _expect("equality helper delegation is label-first", source.contains("\\t_expect_true(label, actual == expected)"))
+    _expect("false helper delegation is label-first", source.contains("_expect_true(label, not condition)"))
+    _expect("equality helper delegation is label-first", source.contains("_expect_true(label, actual == expected)"))
     print("Mining harness contract tests: %d passed, %d failed." % [passed, failed])
     quit(0 if failed == 0 else 1)
 
 
 func _calls_put_label_first(source: String, helper_name: String) -> bool:
-    for raw_line in source.split("\\n"):
+    for raw_line in source.split("\n"):
         var line: String = str(raw_line).strip_edges()
         if not line.begins_with(helper_name + "("):
             continue
@@ -33,7 +33,7 @@ func _calls_put_label_first(source: String, helper_name: String) -> bool:
         if arguments.is_empty():
             return false
         var first_argument: String = str(arguments[0]).strip_edges()
-        if not first_argument.begins_with("\\\"") and first_argument != "label":
+        if not first_argument.begins_with("\"") and first_argument != "label":
             return false
     return true
 
