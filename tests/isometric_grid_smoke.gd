@@ -41,6 +41,14 @@ func _run() -> void:
     _expect_vector("grid south vector maps to screen down-left", grid.call("grid_vector_to_local", Vector2.DOWN), Vector2(-16.0, 8.0))
     _expect_vector("screen vector transform is the inverse", grid.call("local_vector_to_grid", Vector2(16.0, 8.0)), Vector2.RIGHT)
     _expect_vector("direction vector inverse works for diagonal movement", grid.call("local_vector_to_grid", grid.call("grid_vector_to_local", Vector2(1.0, -1.0))), Vector2(1.0, -1.0))
+    _expect("screen-direction mapping helper exists", grid.has_method("screen_direction_to_cell_delta"))
+    if grid.has_method("screen_direction_to_cell_delta"):
+        _expect("screen right maps to the rising-right diamond edge", grid.call("screen_direction_to_cell_delta", Vector2.RIGHT, 1) == Vector2i(1, -1))
+        _expect("screen left maps to the rising-left diamond edge", grid.call("screen_direction_to_cell_delta", Vector2.LEFT, 1) == Vector2i(-1, 1))
+        _expect("screen up maps to the rear diamond corner", grid.call("screen_direction_to_cell_delta", Vector2.UP, 1) == Vector2i(-1, -1))
+        _expect("screen down maps to the front diamond corner", grid.call("screen_direction_to_cell_delta", Vector2.DOWN, 1) == Vector2i(1, 1))
+        _expect("interaction range scales in grid cells", grid.call("screen_direction_to_cell_delta", Vector2.RIGHT, 3) == Vector2i(3, -3))
+
 
     var cell := Vector2i(3, -1)
     var base_anchor: Vector2 = grid.call("cell_foot_anchor", cell, 0.0)
