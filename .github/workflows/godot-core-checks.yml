@@ -66,6 +66,9 @@ jobs:
       - name: Run Bluebell Lake fishing tests
         run: godot --headless --path . --script res://tests/fishing_smoke.gd
 
+      - name: Validate Stonefall Mine test helper conventions
+        run: godot --headless --path . --script res://tests/mining_harness_contract_smoke.gd
+
       - name: Run Stonefall Mine activity tests
         run: godot --headless --path . --script res://tests/mining_smoke.gd
 
