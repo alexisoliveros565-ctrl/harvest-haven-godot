@@ -1,5 +1,7 @@
 extends Node2D
 
+const WATER_SHIMMER_SHADER: Shader = preload("res://shaders/pixel_water_shimmer.gdshader")
+
 ## Low-cost pixel water highlights for lakes and rivers.
 ## Draws a small number of crisp, moving bands at 20 Hz.
 
@@ -12,7 +14,17 @@ var _ripple_count: int = 0
 
 func _ready() -> void:
 	_ripple_count = 14 if zone_id == "bluebell_village" else (10 if zone_id in ["whispering_woods", "bluebell_lake"] else 0)
+	_setup_shimmer_material()
 	queue_redraw()
+
+
+func _setup_shimmer_material() -> void:
+	var shimmer_material := ShaderMaterial.new()
+	shimmer_material.shader = WATER_SHIMMER_SHADER
+	shimmer_material.set_shader_parameter(&"shimmer_strength", 0.035)
+	shimmer_material.set_shader_parameter(&"shimmer_speed", 0.55)
+	shimmer_material.set_shader_parameter(&"pixel_block_size", 4.0)
+	material = shimmer_material
 
 
 func _process(delta: float) -> void:

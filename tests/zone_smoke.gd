@@ -14,6 +14,8 @@ const AudioScript: Script = preload("res://scripts/audio/audio_manager.gd")
 const WorldManagerScript: Script = preload("res://scripts/core/world_manager.gd")
 const CommissionScript: Script = preload("res://scripts/systems/commission_system.gd")
 const SettingsScript: Script = preload("res://scripts/core/settings_manager.gd")
+const ZoneRoutePlanner = preload("res://scripts/core/zone_route_planner.gd")
+const WorldMapViewScript: Script = preload("res://scripts/ui/world_map_view.gd")
 
 var passed: int = 0
 var failed: int = 0
@@ -51,6 +53,9 @@ func _run() -> void:
 	var player := game.get_node("Player") as CharacterBody2D
 	_expect(game.call("get_current_zone_id") == "harvest_farm", "new world begins at Harvest Farm")
 	_expect(manager.call("get_discovered_zones").has("harvest_farm"), "starting farm is discovered")
+	_expect(manager.call("get_zone_route", "harvest_farm", "stonefall_mine") == ["harvest_farm", "bluebell_village", "whispering_woods", "stonefall_mine"], "A* finds the connected route from the farm to Stonefall Mine")
+	_expect(manager.call("get_zone_route", "harvest_farm", "unknown_zone").is_empty(), "A* rejects unknown region IDs")
+	_expect(manager.call("get_next_exploration_route", "harvest_farm") == ["harvest_farm", "bluebell_village"], "exploration guidance points to the next undiscovered frontier")
 
 	# Leave the farm to the market square.
 	player.global_position = Vector2(872, 312)
@@ -62,9 +67,32 @@ func _run() -> void:
 	var village := game.get_node("Zone_bluebell_village")
 	_expect(village.call("get_ground_cell_count") == 72 * 48, "village generates a full 72x48 tile map")
 	_expect(village.get_node_or_null("Willowbridge") != null, "Bluebell Village has a walkable wooden river bridge")
+	var cottage_sprite := village.get_node_or_null("Props/Cottage_West") as Sprite2D
+	_expect(cottage_sprite != null, "village cottage keeps its stable sprite node")
+	if cottage_sprite != null:
+		_expect(is_equal_approx(cottage_sprite.offset.y, -24.0), "cottage visual is bottom-anchored for Y sorting")
+		_expect(cottage_sprite.z_index == roundi(cottage_sprite.position.y), "cottage depth follows its ground contact")
+	var well_sprite := village.get_node_or_null("Props/VillageWell") as Sprite2D
+	_expect(well_sprite != null, "village well keeps its stable prop node")
+	if well_sprite != null:
+		_expect(is_equal_approx(well_sprite.offset.y, -16.0), "well visual is bottom-anchored for Y sorting")
+		_expect(well_sprite.z_index == roundi(well_sprite.position.y), "well depth follows its ground contact")
+	var baker_node := village.get_node_or_null("Props/Baker") as Node2D
+	var baker_sprite := village.get_node_or_null("Props/Baker/AnimatedSprite2D") as AnimatedSprite2D
+	_expect(baker_node != null and baker_sprite != null, "village NPC keeps its stable actor and sprite nodes")
+	if baker_node != null and baker_sprite != null:
+		_expect(is_equal_approx(baker_node.position.y, 516.0), "NPC root is anchored to the feet rather than the body center")
+		_expect(is_equal_approx(baker_sprite.offset.y, -12.0), "NPC sprite draws above its foot anchor")
+		var baker_name := village.get_node_or_null("Props/Baker/NameTag") as Label
+		_expect(baker_name != null and is_equal_approx(baker_name.position.y, -40.0), "NPC name tag retains its screen position after foot anchoring")
 	_expect(village.get_node_or_null("RiverCollision_304") != null and village.get_node_or_null("RiverCollision_856") != null, "river water blocks both banks but leaves the bridge crossing open")
 	var water_animator := village.get_node_or_null("ZoneWaterAnimation")
 	_expect(water_animator != null and int(water_animator.call("get_ripple_count")) >= 14, "village river has animated pixel ripples")
+	var water_material := water_animator.get("material") as ShaderMaterial if water_animator != null else null
+	_expect(water_material != null, "zone water uses the dedicated pixel shimmer shader")
+	if water_material != null:
+		_expect(water_material.shader != null and water_material.shader.resource_path.ends_with("pixel_water_shimmer.gdshader"), "zone water loads the project pixel shimmer shader")
+		_expect(is_equal_approx(float(water_material.get_shader_parameter("shimmer_strength")), 0.035), "water shimmer remains within the subtle pixel-art intensity target")
 	for bystander_id in ["Baker", "Gardener", "Traveler"]:
 		var bystander := village.get_node_or_null("Props/" + bystander_id) as Node2D
 		_expect(bystander != null and bystander.is_in_group("interactable_npc"), bystander_id + " is a walking interactable bystander")
@@ -72,8 +100,35 @@ func _run() -> void:
 	_expect(village.get_node("Willowbridge").get_script() != null and str(village.get_node("Willowbridge").get_script().resource_path).ends_with("river_bridge.gd"), "Willowbridge uses its pixel-art bridge renderer")
 	var zone_ambience := village.get_node_or_null("ZoneAmbience")
 	_expect(zone_ambience != null, "generated village has a background ambience layer")
-	_expect(zone_ambience != null and int(zone_ambience.call("get_particle_count")) >= 30, "generated zones animate pixel motes, leaves and fireflies")
+	_expect(zone_ambience != null and int(zone_ambience.call("get_particle_count")) >= 34, "village ambience includes gentle motes, drifting leaves and a small firefly group")
+	for cottage_id in ["Cottage_NorthWest", "Cottage_NorthEast", "Cottage_SouthWest", "Cottage_SouthEast"]:
+		_expect(village.get_node_or_null("Props/" + cottage_id) != null, cottage_id + " is visible in the village outskirts")
+	var village_npc_ids := ["VillageResident", "MarketKeeper", "Baker", "Gardener", "Traveler", "Innkeeper", "Scholar", "Fisher"]
+	var unique_npc_regions: Dictionary = {}
+	for npc_id in village_npc_ids:
+		var npc_node := village.get_node_or_null("Props/" + npc_id) as Node2D
+		var npc_sprite: AnimatedSprite2D = null
+		if npc_node != null:
+			npc_sprite = npc_node.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+		_expect(npc_sprite != null, npc_id + " has its own animated character sprite")
+		if npc_sprite != null:
+			var first_frame := npc_sprite.sprite_frames.get_frame_texture("walk_down", 0) as AtlasTexture
+			_expect(first_frame != null, npc_id + " uses a pixel atlas frame")
+			if first_frame != null and first_frame.atlas != null:
+				unique_npc_regions[str(first_frame.atlas.get_instance_id())] = true
+			_expect(npc_sprite.sprite_frames.has_animation("work"), npc_id + " includes a profession action animation")
+	_expect(unique_npc_regions.size() == 8, "all eight village residents use visually distinct sprite frames")
 	_expect(manager.call("get_discovered_zones").has("bluebell_village"), "village discovery is persisted")
+	var next_route: Array[String] = manager.call("get_next_exploration_route", "bluebell_village")
+	_expect(next_route == ["bluebell_village", "whispering_woods"], "A* routes through known regions to the nearest unexplored frontier")
+	var route_preview := Control.new()
+	route_preview.set_script(WorldMapViewScript)
+	route_preview.size = Vector2(270, 160)
+	root.add_child(route_preview)
+	route_preview.call("set_map_data", ["harvest_farm", "bluebell_village"], "bluebell_village")
+	_expect(route_preview.call("get_suggested_route") == next_route, "valley map highlights the same A* exploration route")
+	route_preview.queue_free()
+	await process_frame
 	var village_resident := village.get_node_or_null("Props/VillageResident") as Node2D
 	_expect(village_resident != null and village_resident.get_script() != null and str(village_resident.get_script().resource_path).ends_with("npc_motion.gd"), "village resident has the NPC motion controller")
 	_expect(village_resident != null and village_resident.is_in_group("interactable_npc"), "village resident is registered for proximity dialogue")
@@ -151,6 +206,9 @@ func _run() -> void:
 	_expect(map_panel.visible, "map button opens valley map")
 	_expect(map_view.discovered_zones.size() == 5, "map reveals each visited destination")
 	_expect(map_view.current_zone == "stonefall_mine", "map highlights current destination")
+	var journey_progress: Dictionary = root.get_node("GameState").call("get_journey_progress")
+	_expect(int(journey_progress.get("regions", 0)) == 5, "all five discovered regions update the Valley Steward journey")
+	_expect(journey_progress.get("milestones", []).has("valley_explorer"), "visiting all five regions unlocks Valley Explorer")
 
 	# Exit the mine north, then walk back through the woods and village to the farm.
 	player.global_position = Vector2(568, 24)

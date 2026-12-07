@@ -16,14 +16,49 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	_expect(
+		"logical pixel-art viewport remains 640x360",
+		int(ProjectSettings.get_setting("display/window/size/viewport_width")) == 640
+		and int(ProjectSettings.get_setting("display/window/size/viewport_height")) == 360
+	)
+	_expect(
+		"pixel art uses viewport stretch instead of non-uniform canvas stretching",
+		str(ProjectSettings.get_setting("display/window/stretch/mode")) == "viewport"
+	)
+	_expect(
+		"pixel-art viewport expands for wider phone aspect ratios",
+		str(ProjectSettings.get_setting("display/window/stretch/aspect")) == "expand"
+	)
+	_expect(
+		"pixel-art viewport uses integer scaling",
+		int(ProjectSettings.get_setting("display/window/stretch/scale_mode")) == 1
+	)
 	_ensure_autoload("SaveService", SaveServiceScript)
 	_ensure_autoload("WorldManager", WorldManagerScript)
 	_ensure_autoload("SettingsManager", SettingsManagerScript)
 
+	var menu_viewport := Control.new()
+	menu_viewport.name = "MenuViewportTest"
+	menu_viewport.size = Vector2(640.0, 360.0)
+	root.add_child(menu_viewport)
 	var menu := MenuScene.instantiate()
-	root.add_child(menu)
+	menu_viewport.add_child(menu)
 	await process_frame
 	_expect("title menu main card exists", menu.get_node_or_null("MainMenuCard") != null)
+	var main_card := menu.get_node("MainMenuCard") as Control
+	_expect(
+		"title card preserves its intentional left-aligned composition",
+		is_equal_approx(main_card.anchor_left, 0.0) and is_equal_approx(main_card.anchor_right, 0.0)
+	)
+	var original_viewport_size: Vector2 = menu_viewport.size
+	menu_viewport.size = Vector2(800.0, 360.0)
+	await process_frame
+	_expect(
+		"title card preserves its authored 26px left inset at 800x360",
+		is_equal_approx(main_card.get_global_rect().position.x, 26.0)
+	)
+	menu_viewport.size = original_viewport_size
+	await process_frame
 	_expect("title screen displays Harvest Haven", menu.get_node_or_null("GameTitle") != null)
 	_expect("new world button exists", menu.get_node_or_null("MainMenuCard/MainButtons/NewWorldButton") != null)
 	_expect("continue button exists", menu.get_node_or_null("MainMenuCard/MainButtons/ContinueButton") != null)
@@ -51,7 +86,7 @@ func _run() -> void:
 	_expect("master volume setting updates", is_equal_approx(float(settings.master_volume), 0.65))
 	_expect("SFX volume setting updates", is_equal_approx(float(settings.sfx_volume), 0.55))
 
-	menu.queue_free()
+	menu_viewport.queue_free()
 	print("Harvest Haven menu tests: %d passed, %d failed." % [passed, failed])
 	quit(0 if failed == 0 else 1)
 

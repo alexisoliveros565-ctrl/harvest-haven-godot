@@ -72,4 +72,6 @@ func claim_order() -> bool:
 		state.call("spend_coins", reward)
 		inventory.call("add_item", item_id, quantity)
 		return false
+	if state.has_method("record_daily_order_completed"):
+		state.call("record_daily_order_completed", 1)
 	return true

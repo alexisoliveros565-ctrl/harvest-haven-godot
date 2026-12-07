@@ -1,0 +1,378 @@
+{
+  "schema_version": 1,
+  "project": "Harvest Haven",
+  "purpose": "Private developer-only source and review library; never runtime game content.",
+  "runtime_export": false,
+  "review_policy": {
+    "preferred_license": [
+      "CC0-1.0",
+      "Public Domain"
+    ],
+    "required_metadata": [
+      "title",
+      "creator",
+      "source_url",
+      "license",
+      "download_state",
+      "art_dimensions",
+      "grid_projection",
+      "ai_assisted",
+      "review_notes"
+    ],
+    "promotion_rule": "Keep original archives and license text in this folder. Promote only selected, inspected files into res://assets after scale, palette, pivot, animation and license checks.",
+    "reject_if": [
+      "license is unclear or conflicts with source terms",
+      "paid-only files are included in a free sampler",
+      "pixel density or projection cannot be normalized without visible damage",
+      "props obscure routes, entrances or interaction points"
+    ]
+  },
+  "collections": [
+    {
+      "id": "newc42_isometric_biome_tiles",
+      "title": "Pixel Art Isometric Map Tileset",
+      "creator": "Newc42",
+      "source_url": "https://newc-42.itch.io/pixel-art-isometric-map-tileset",
+      "license": "CC0-1.0",
+      "download_state": "candidate_not_downloaded",
+      "categories": [
+        "terrain",
+        "biomes",
+        "water",
+        "mountain_supplement"
+      ],
+      "inventory": "69 tiles: 38 temperate, 12 arctic, 12 desert, 3 water, 2 mountain, 2 lava; PNG and Aseprite sources.",
+      "ai_assisted": false,
+      "review_notes": "Small palette-consistent supplementary tileset. Mountain and water coverage is too small to be the primary river or mountain solution; exclude lava from the cozy world unless an actual region requires it."
+    },
+    {
+      "id": "ptdesigns_town_environments",
+      "title": "Town Environments: 196 Pixel Art Tiles",
+      "creator": "PtDesigns",
+      "source_url": "https://ptdesigns.itch.io/town-environments-pixel-art-tiles",
+      "license": "CC0-1.0",
+      "download_state": "candidate_not_downloaded",
+      "categories": [
+        "streets",
+        "house_exteriors",
+        "parks",
+        "courtyards",
+        "alleys",
+        "roofs"
+      ],
+      "inventory": "196 isometric tiles across four packs; shared 256×128 source grid with atlas, manifest and placement examples.",
+      "ai_assisted": true,
+      "review_notes": "Strong candidate for coherent streets, lawns, retaining walls, fences and gardens. Verify exact cell/atlas metadata and nearest-neighbour downscale before importing."
+    },
+    {
+      "id": "ptdesigns_seasonal_nature",
+      "title": "Seasonal Nature: 120 Props + 51 Isometric Tiles",
+      "creator": "PtDesigns",
+      "source_url": "https://ptdesigns.itch.io/seasonal-nature-pixel-art-props-tiles",
+      "license": "CC0-1.0",
+      "download_state": "candidate_not_downloaded",
+      "categories": [
+        "trees",
+        "foliage",
+        "ground_edges",
+        "flowers",
+        "forest_props",
+        "benches"
+      ],
+      "inventory": "Five 24-sprite nature collections plus 51 isometric floor/wall/door/window/fence/edge tiles; 128×64 source grid.",
+      "ai_assisted": true,
+      "review_notes": "Use only compatible tree/ground variants and sparse forest props. Keep seasonal palettes coherent within a region; do not randomly mix all seasons."
+    },
+    {
+      "id": "ptdesigns_household",
+      "title": "Household: 120 Pixel Art Home Props",
+      "creator": "PtDesigns",
+      "source_url": "https://ptdesigns.itch.io/household-pixel-art-props",
+      "license": "CC0-1.0",
+      "download_state": "candidate_not_downloaded",
+      "categories": [
+        "indoor_furniture",
+        "kitchen",
+        "bedroom",
+        "bathroom",
+        "shelves",
+        "lighting"
+      ],
+      "inventory": "Five collections of 24 household sprites each, PNG atlases, manifests and furnished-room examples; 256 px per floor tile.",
+      "ai_assisted": true,
+      "review_notes": "Use selected furniture only after checking in-game pixel scale. Do not scale full rooms as a single background if separate furniture gives better layout control."
+    },
+    {
+      "id": "ptdesigns_museum_after_closing",
+      "title": "Museum After Closing: 120 Props + 51 Isometric Tiles",
+      "creator": "PtDesigns",
+      "source_url": "https://ptdesigns.itch.io/museum-after-closing-pixel-art-props-tiles",
+      "license": "CC0-1.0",
+      "download_state": "candidate_not_downloaded",
+      "categories": [
+        "display_cabinets",
+        "shelves",
+        "frames",
+        "counters",
+        "lighting",
+        "decorative_furniture"
+      ],
+      "inventory": "120 props split across five packs plus 51 isometric foundations.",
+      "ai_assisted": true,
+      "review_notes": "Cross-genre source: harvest only neutral furniture/display pieces that fit the village, library or shops. Reject museum-specific clutter."
+    },
+    {
+      "id": "ptdesigns_midnight_lost_found",
+      "title": "Midnight Lost and Found: 120 Props + 51 Isometric Tiles",
+      "creator": "PtDesigns",
+      "source_url": "https://ptdesigns.itch.io/midnight-lost-and-found-pixel-art-props-tiles",
+      "license": "CC0-1.0",
+      "download_state": "candidate_not_downloaded",
+      "categories": [
+        "storage",
+        "cabinets",
+        "trolleys",
+        "benches",
+        "interior_props"
+      ],
+      "inventory": "120 props and 51 isometric floor/wall/door/window/edge/fence tiles.",
+      "ai_assisted": true,
+      "review_notes": "Cross-genre source: evaluate shelves, counters, cases and benches. Avoid importing unrelated lost-property signage as village decoration."
+    },
+    {
+      "id": "pixor_villager_idle",
+      "title": "Villager Free 3D Model and 8-Side Pixel Sprite",
+      "creator": "Pixor / selout",
+      "source_url": "https://pixor.art/library/creatures/villager/",
+      "license": "CC0-1.0",
+      "download_state": "candidate_not_downloaded",
+      "categories": [
+        "npc",
+        "eight_direction_idle",
+        "spriteframes_candidate"
+      ],
+      "inventory": "64×64 sprite size, eight views and idle animations; Godot 4 SpriteFrames resource included in the zip.",
+      "ai_assisted": false,
+      "review_notes": "Idle-only candidate; not a complete player replacement because a matching walk cycle is not listed. Check outline, palette and feet anchor against the final player set."
+    },
+    {
+      "id": "spritepilot_weather_ambient",
+      "title": "Free Pixel Art Weather and Ambient Effects",
+      "creator": "SpritePilot",
+      "source_url": "https://spritepilot.com/free-game-assets/weather",
+      "license": "CC0-1.0",
+      "download_state": "downloaded_pending_review",
+      "categories": [
+        "weather_effects",
+        "rain",
+        "snow",
+        "leaves",
+        "clouds",
+        "wind",
+        "fireflies"
+      ],
+      "inventory": "Nine animated 16px and 32px assets with PNG strips and previews.",
+      "ai_assisted": false,
+      "review_notes": "Original ZIP with license and README retained. Inspect palette, pixel density, pivots and frame timing before selecting runtime assets.",
+      "archive_path": "developer_asset_library/downloads/spritepilot_weather.zip",
+      "download_size_bytes": 91365,
+      "sha256": "8343e34cba206770210b8ad445dec47dda86840f71cd97bab13dd0c53138e8e5",
+      "license_embedded": true,
+      "preview_file": "developer_asset_library/previews/spritepilot_fx_ui.png"
+    },
+    {
+      "id": "spritepilot_ambient_audio",
+      "title": "Ambient Sound Effects — 12 Environment Loops",
+      "creator": "SpritePilot",
+      "source_url": "https://spritepilot.com/free-game-assets/sound-effects/ambient",
+      "license": "CC0-1.0",
+      "download_state": "downloaded_pending_review",
+      "categories": [
+        "ambient_audio",
+        "river",
+        "forest",
+        "rain",
+        "wind",
+        "night"
+      ],
+      "inventory": "150 sounds, 12 ambient loops; OGG-only collection reported as 4.6 MB.",
+      "ai_assisted": false,
+      "review_notes": "Original CC0 archive with README and LICENSE. Review loop points and loudness, then choose only river, forest, rain, wind and night ambience.",
+      "license_embedded": true,
+      "archive_original_filename": "spritepilot_ambient_audio.zip",
+      "archive_parts": "developer_asset_library/archive_parts.json",
+      "archive_part_count": 9,
+      "download_size_bytes": 18810031,
+      "sha256": "2864283f220da9e09afd6d4dd069330ddc13f0f3605461bec37c87814ede1f44"
+    },
+    {
+      "id": "kipperfalcon_forest_oga",
+      "title": "Forest Isometric Pixel Art",
+      "creator": "Kipperfalcon",
+      "source_url": "https://opengameart.org/content/free-forest-isometric-pixel-art",
+      "license": "CC0-1.0 per OpenGameArt listing; creator page also states no repackage/redistribution",
+      "download_state": "blocked_license_terms_review",
+      "categories": [
+        "forest_tiles",
+        "trees",
+        "grass",
+        "rocks"
+      ],
+      "inventory": "115 items: 88 tiles, 17 grass leaves, five tree types and five rocks.",
+      "ai_assisted": false,
+      "review_notes": "Do not archive or use until the CC0 listing and separate creator-page restriction are reconciled."
+    },
+    {
+      "id": "screaming_brain_overworld_small",
+      "archive_path": "developer_asset_library/downloads/overworld_small.zip",
+      "download_size_bytes": 1874131,
+      "sha256": "600aa2ff718bb9fbe75fac32816993a82a28a34c019c137a651ce9efbcf4f541",
+      "license": "CC0-1.0",
+      "license_embedded": true,
+      "download_state": "downloaded_pending_review",
+      "source_url": "https://opengameart.org/sites/default/files/sbs_-_isometric_overworld_pack_-_small.zip",
+      "preview_file": "developer_asset_library/previews/isometric_overworld_floor.png"
+    },
+    {
+      "id": "screaming_brain_floor_small",
+      "archive_path": "developer_asset_library/downloads/floor_small.zip",
+      "download_size_bytes": 880313,
+      "sha256": "d4d72f52ec543604c0d5a4bf3e4f0807e1000495c873646a3831b97afa7db5db",
+      "license": "CC0-1.0",
+      "license_embedded": false,
+      "download_state": "downloaded_pending_review",
+      "source_url": "https://opengameart.org/content/1000-isometric-floor-tiles",
+      "preview_file": "developer_asset_library/previews/isometric_overworld_floor.png"
+    },
+    {
+      "id": "spritepilot_backgrounds",
+      "archive_path": "developer_asset_library/downloads/spritepilot_backgrounds.zip",
+      "download_size_bytes": 294928,
+      "sha256": "be233f6ef9a9b9e1757370698fce63e07f7242addaeb8bfc6b80a98da01ce7bd",
+      "license": "CC0-1.0",
+      "license_embedded": true,
+      "download_state": "downloaded_pending_review",
+      "source_url": "https://spritepilot.com/free-game-assets/backgrounds",
+      "categories": [
+        "parallax_backgrounds",
+        "forest",
+        "cave",
+        "desert",
+        "snow_mountains",
+        "sky"
+      ],
+      "review_notes": "Original ZIP with license and README retained. Inspect palette, pixel density, pivots and frame timing before selecting runtime assets.",
+      "preview_file": "developer_asset_library/previews/spritepilot_parallax_backgrounds.png"
+    },
+    {
+      "id": "spritepilot_ui",
+      "archive_path": "developer_asset_library/downloads/spritepilot_ui.zip",
+      "download_size_bytes": 88196,
+      "sha256": "558c72cf39dad6785701455612921807768f15bd7a171f7ddfeb1eb541237edb",
+      "license": "CC0-1.0",
+      "license_embedded": true,
+      "download_state": "downloaded_pending_review",
+      "source_url": "https://spritepilot.com/free-game-assets",
+      "categories": [
+        "pixel_ui",
+        "icons",
+        "animated_ui"
+      ],
+      "review_notes": "Original ZIP with license and README retained. Inspect palette, pixel density, pivots and frame timing before selecting runtime assets.",
+      "preview_file": "developer_asset_library/previews/spritepilot_fx_ui.png"
+    },
+    {
+      "id": "spritepilot_environment",
+      "archive_path": "developer_asset_library/downloads/spritepilot_environment.zip",
+      "download_size_bytes": 158564,
+      "sha256": "958c399126e750139d204cf2f436383a8524927474909c14cf309024a05641fb",
+      "license": "CC0-1.0",
+      "license_embedded": true,
+      "download_state": "downloaded_pending_review",
+      "source_url": "https://spritepilot.com/free-game-assets/environment",
+      "categories": [
+        "animated_water",
+        "waterfall",
+        "environment_fx"
+      ],
+      "review_notes": "Original ZIP with license and README retained. Inspect palette, pixel density, pivots and frame timing before selecting runtime assets.",
+      "preview_file": "developer_asset_library/previews/spritepilot_fx_ui.png"
+    },
+    {
+      "id": "screaming_brain_town",
+      "title": "Isometric Town Pack — 443 Building and Roof Tiles",
+      "creator": "Screaming Brain Studios",
+      "source_url": "https://screamingbrainstudios.itch.io/iso-town-pack",
+      "license": "CC0-1.0",
+      "license_embedded": true,
+      "download_state": "downloaded_pending_review",
+      "archive_original_filename": "town.zip",
+      "archive_parts": "developer_asset_library/archive_parts.json",
+      "archive_part_count": 2,
+      "download_size_bytes": 4172236,
+      "sha256": "8a9aab9fb0622f6310351771a6c13af845b309437184c5bd47b0c3a51bd5d465",
+      "categories": [
+        "isometric_buildings",
+        "roofs",
+        "village_layout"
+      ],
+      "ai_assisted": false,
+      "review_notes": "True 2:1 isometric town/building tiles. Source buildings are 64×96; roof pieces have a separate 143×92 footprint. Choose consistent lighting before use.",
+      "preview_file": "developer_asset_library/previews/isometric_buildings_walls_props.png"
+    },
+    {
+      "id": "screaming_brain_objects",
+      "title": "Isometric Object Pack — 395 Objects",
+      "creator": "Screaming Brain Studios",
+      "source_url": "https://screamingbrainstudios.itch.io/isometric-object-pack",
+      "license": "CC0-1.0",
+      "license_embedded": false,
+      "download_state": "downloaded_pending_review",
+      "archive_original_filename": "object.zip",
+      "archive_parts": "developer_asset_library/archive_parts.json",
+      "archive_part_count": 2,
+      "download_size_bytes": 3950841,
+      "sha256": "04a0dcd3b412a54b45f97c40d8a71617883926136f8d2c65eaa7f79e265990f4",
+      "categories": [
+        "isometric_props",
+        "crates",
+        "stairs",
+        "stone_copings"
+      ],
+      "ai_assisted": false,
+      "review_notes": "Cross-genre object pack. Select crates/stone edges/stairs only if they improve world navigation. Exclude temple pieces that do not fit the cozy setting.",
+      "preview_file": "developer_asset_library/previews/isometric_buildings_walls_props.png"
+    },
+    {
+      "id": "screaming_brain_walls",
+      "title": "Isometric Wall Pack — 1,872 Wall Tiles",
+      "creator": "Screaming Brain Studios",
+      "source_url": "https://screamingbrainstudios.itch.io/isowallpack",
+      "license": "CC0-1.0",
+      "license_embedded": true,
+      "download_state": "downloaded_pending_review",
+      "archive_original_filename": "wall_small.zip",
+      "archive_parts": "developer_asset_library/archive_parts.json",
+      "archive_part_count": 4,
+      "download_size_bytes": 8241550,
+      "sha256": "5f7912d7e8258832b497264d991b0cc071dc24aed5865a8b51771eb899746b26",
+      "categories": [
+        "isometric_walls",
+        "brick",
+        "wood",
+        "stone",
+        "windows",
+        "corners"
+      ],
+      "ai_assisted": false,
+      "review_notes": "True 2:1 wall set with small 64×96 and thick 72×100 variants plus two lighting directions. Select a consistent light direction and match wall height to floor grid.",
+      "preview_file": "developer_asset_library/previews/isometric_buildings_walls_props.png"
+    }
+  ],
+  "preview_files": {
+    "isometric_overworld_floor": "developer_asset_library/previews/isometric_overworld_floor.png",
+    "isometric_buildings_walls_props": "developer_asset_library/previews/isometric_buildings_walls_props.png",
+    "spritepilot_fx_ui": "developer_asset_library/previews/spritepilot_fx_ui.png",
+    "spritepilot_parallax_backgrounds": "developer_asset_library/previews/spritepilot_parallax_backgrounds.png"
+  }
+}

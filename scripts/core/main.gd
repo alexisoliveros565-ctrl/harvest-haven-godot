@@ -8,6 +8,7 @@ const JOYSTICK_SCRIPT: Script = preload("res://scripts/ui/virtual_joystick.gd")
 const HUD_SCRIPT: Script = preload("res://scripts/ui/game_hud.gd")
 const INTERIOR_SCRIPT: Script = preload("res://scripts/world/farmhouse_interior.gd")
 const ZONE_WORLD_SCRIPT: Script = preload("res://scripts/world/zone_world.gd")
+const WORLD_LIGHTING_SCRIPT: Script = preload("res://scripts/world/world_lighting.gd")
 
 const HOUSE_DOOR_POSITION := Vector2(160.0, 234.0)
 const HOUSE_EXIT_POSITION := Vector2(160.0, 268.0)
@@ -20,11 +21,13 @@ var _world: Node2D
 var _player: CharacterBody2D
 var _hud: CanvasLayer
 var _touch_controls: CanvasLayer
+var _world_lighting: CanvasModulate
 var _interior: Node2D
 var _inside_house: bool = false
 var _house_entry_cooldown: float = 0.0
 var _zone_transition_cooldown: float = 0.0
 var _current_zone_id: String = "harvest_farm"
+var _current_weather_name: String = "clear"
 var _nearby_npc_id: String = ""
 
 
@@ -46,9 +49,15 @@ func _ready() -> void:
 			push_error("Harvest Haven startup error: missing service %s" % service_path)
 			return
 
+	_world_lighting = CanvasModulate.new()
+	_world_lighting.name = "WorldLighting"
+	_world_lighting.set_script(WORLD_LIGHTING_SCRIPT)
+	add_child(_world_lighting)
+
 	_world = WORLD_SCENE.instantiate() as Node2D
 	_world.name = "HarvestFarmWorld"
 	add_child(_world)
+	_world_lighting.call("set_world", _world)
 
 	_player = PLAYER_SCENE.instantiate() as CharacterBody2D
 	_player.name = "Player"
@@ -74,13 +83,23 @@ func _ready() -> void:
 			events.connect("day_changed", _on_day_changed)
 		if not events.is_connected("time_changed", _on_time_changed):
 			events.connect("time_changed", _on_time_changed)
+		if events.has_signal("weather_changed") and not events.is_connected("weather_changed", _on_weather_changed):
+			events.connect("weather_changed", _on_weather_changed)
+	var initial_world_ambience := _world.get_node_or_null("WorldAmbience") if _world != null else null
+	if initial_world_ambience != null and initial_world_ambience.has_method("get_weather_name"):
+		_current_weather_name = str(initial_world_ambience.call("get_weather_name"))
 	var state := get_node_or_null("/root/GameState")
 	if state != null:
 		state.call("set_clock_running", true)
+		if state.has_signal("milestone_unlocked") and not state.is_connected("milestone_unlocked", _on_milestone_unlocked):
+			state.connect("milestone_unlocked", _on_milestone_unlocked)
 	apply_daylight_tint()
 	var audio := get_node_or_null("/root/AudioManager")
 	if audio != null:
-		audio.call("play_music", "night" if state != null and state.call("is_night") else "day", 1.0)
+		var is_night: bool = bool(state.call("is_night")) if state != null else false
+		audio.call("play_music", "night" if is_night else "day", 1.0)
+		if audio.has_method("set_world_context"):
+			audio.call("set_world_context", _current_zone_id, is_night, _current_weather_name, 0.0)
 	if _hud != null and _hud.has_signal("npc_shop_requested"):
 		_hud.connect("npc_shop_requested", _on_npc_shop_requested)
 
@@ -169,8 +188,19 @@ func _travel_to_zone(target_zone: String, arrival_position: Vector2) -> void:
 		_world.set("zone_id", target_zone)
 		_world.set("world_seed", int(manager.current_world_seed))
 	add_child(_world)
+	if _world_lighting != null:
+		_world_lighting.call("set_world", _world)
 
 	_current_zone_id = target_zone
+	if target_zone == "harvest_farm":
+		var farm_ambience := _world.get_node_or_null("WorldAmbience") if _world != null else null
+		if farm_ambience != null and farm_ambience.has_method("get_weather_name"):
+			_current_weather_name = str(farm_ambience.call("get_weather_name"))
+	var state := get_node_or_null("/root/GameState")
+	var is_night: bool = bool(state.call("is_night")) if state != null else false
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null and audio.has_method("set_world_context"):
+		audio.call("set_world_context", _current_zone_id, is_night, _current_weather_name, 1.25)
 	_nearby_npc_id = ""
 	if _hud != null:
 		_hud.call("hide_npc_dialogue")
@@ -196,17 +226,29 @@ func _on_time_changed(_minutes: int, _clock_text: String, _night: bool) -> void:
 	apply_daylight_tint()
 
 
+func _on_weather_changed(weather_name: String) -> void:
+	if not ["clear", "cloudy", "rain"].has(weather_name):
+		return
+	_current_weather_name = weather_name
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null and audio.has_method("set_weather_context"):
+		audio.call("set_weather_context", _current_weather_name, 0.8)
+
+
 func apply_daylight_tint() -> void:
 	var state := get_node_or_null("/root/GameState")
 	if state == null:
 		return
 	var tint: Color = state.call("get_daylight_tint")
-	if _world != null:
-		_world.modulate = tint
-	if _player != null:
-		_player.modulate = tint
-	if _interior != null:
-		_interior.modulate = tint
+	if _world_lighting != null:
+		_world_lighting.call("set_ambient_tint", tint)
+	else:
+		if _world != null:
+			_world.modulate = tint
+		if _player != null:
+			_player.modulate = tint
+		if _interior != null:
+			_interior.modulate = tint
 
 
 func try_sleep() -> Dictionary:
@@ -287,7 +329,7 @@ func _notification(what: int) -> void:
 	elif what == NOTIFICATION_APPLICATION_RESUMED:
 		var state := get_node_or_null("/root/GameState")
 		if state != null:
-			state.call("set_clock_running", true)
+			state.call("set_clock_running", not get_tree().paused)
 
 
 func is_inside_house() -> bool:
@@ -347,9 +389,16 @@ func _snap_player_camera() -> void:
 	var camera := _player.get_node_or_null("Camera2D") as Camera2D
 	if camera == null:
 		return
+	if _player.has_method("reset_camera_look_ahead"):
+		_player.call("reset_camera_look_ahead")
 	camera.position_smoothing_enabled = false
 	camera.reset_smoothing()
 	camera.position_smoothing_enabled = true
+
+
+func _on_milestone_unlocked(_milestone_id: String, title: String) -> void:
+	_show_house_message("MILESTONE UNLOCKED: " + title)
+	_save_current_world()
 
 
 func _on_day_changed(_new_day: int, _previous_day: int) -> void:

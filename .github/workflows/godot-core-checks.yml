@@ -18,6 +18,9 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
+      - name: Reassemble and verify developer asset source archives
+        run: python3 developer_asset_library/tools/reassemble_archives.py --all
+
       - name: Install Godot 4.7
         uses: solarlabyrinth/action-setup-godot@v3
         with:
@@ -30,11 +33,23 @@ jobs:
       - name: Boot main scene
         run: godot --headless --path . --quit-after 2
 
+      - name: Validate developer asset gallery export exclusion
+        run: godot --headless --path . --script res://tests/developer_asset_library_smoke.gd
+
       - name: Run asset integrity tests
         run: godot --headless --path . --script res://tests/asset_smoke.gd
 
       - name: Run title menu and world registry tests
         run: godot --headless --path . --script res://tests/menu_smoke.gd
+
+      - name: Run Harvest Journal UI theme tests
+        run: godot --headless --path . --script res://tests/ui_theme_smoke.gd
+
+      - name: Run isometric grid coordinate tests
+        run: godot --headless --path . --script res://tests/isometric_grid_smoke.gd
+
+      - name: Run isolated isometric farm preview tests
+        run: godot --headless --path . --script res://tests/iso_farm_preview_smoke.gd
 
       - name: Run gameplay integration smoke tests
         run: godot --headless --path . --script res://tests/gameplay_smoke.gd
@@ -53,6 +68,18 @@ jobs:
 
       - name: Run gathering and regrowth tests
         run: godot --headless --path . --script res://tests/gathering_smoke.gd
+
+      - name: Validate Bluebell Lake test helper conventions
+        run: godot --headless --path . --script res://tests/fishing_harness_contract_smoke.gd
+
+      - name: Run Bluebell Lake fishing tests
+        run: godot --headless --path . --script res://tests/fishing_smoke.gd
+
+      - name: Validate Stonefall Mine test helper conventions
+        run: godot --headless --path . --script res://tests/mining_harness_contract_smoke.gd
+
+      - name: Run Stonefall Mine activity tests
+        run: godot --headless --path . --script res://tests/mining_smoke.gd
 
       - name: Run economy transaction tests
         run: godot --headless --path . --script res://tests/economy_smoke.gd

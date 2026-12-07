@@ -1,5 +1,7 @@
 extends Node
 
+const GameRules = preload("res://scripts/core/game_rules.gd")
+
 ## Harvestable world resources with resource-specific energy costs and regrowth.
 ## The save validator accepts the older tree-only v3 payload and seeds new forage
 ## nodes as available, so previous farm progress remains intact.
@@ -23,33 +25,10 @@ const HERB_CELLS: Array[Vector2i] = [
 	Vector2i(34, 18), Vector2i(42, 24), Vector2i(51, 20)
 ]
 
-const WOOD_PER_TREE: int = 2
-const ENERGY_PER_TREE: int = 4
-const REGROW_DAYS: int = 3
-
-const RESOURCE_PROFILES: Dictionary = {
-	"wood_tree": {
-		"item_id": "wood",
-		"amount": 2,
-		"energy": 4,
-		"regrow_days": 3,
-		"display": "wood"
-	},
-	"blueberry_bush": {
-		"item_id": "blueberry",
-		"amount": 2,
-		"energy": 1,
-		"regrow_days": 3,
-		"display": "blueberries"
-	},
-	"wild_herb_patch": {
-		"item_id": "wild_herb",
-		"amount": 1,
-		"energy": 1,
-		"regrow_days": 2,
-		"display": "wild herb"
-	}
-}
+const WOOD_PER_TREE: int = GameRules.WOOD_PER_TREE
+const ENERGY_PER_TREE: int = GameRules.COST_WOOD_TREE
+const REGROW_DAYS: int = GameRules.WOOD_REGROW_DAYS
+const RESOURCE_PROFILES: Dictionary = GameRules.RESOURCE_PROFILES
 
 var _nodes: Dictionary = {}
 

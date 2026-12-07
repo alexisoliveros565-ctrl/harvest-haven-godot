@@ -15,6 +15,14 @@ The project should feel handmade and calm. Avoid piling on random particles, rai
 - Keep collision shapes and interaction targets aligned to the tile grid.
 - Use small pixel clusters for decorative elements instead of smooth, high-resolution effects.
 
+## Tilemap and sprite-sheet workflow
+
+- Use separate TileMapLayer nodes for base terrain and gameplay-owned tile layers; keep large Y-sorted props in a dedicated Node2D layer.
+- Keep all live TileSet atlas regions on the 16×16 grid. Use named atlas coordinates in scripted world construction and do not move tiles in the source atlas without updating every reference and test.
+- Vary large ground fields with curated tile variants; keep routes, interaction cells and collision boundaries deterministic. Use Terrain Sets only when automatic edge/corner matching is required.
+- Slice sprite sheets into named SpriteFrames resources with explicit frame sizes, directional rows, frame counts and animation speeds.
+- Preserve nearest filtering and whole-pixel alignment for every sprite and TileMapLayer.
+
 ## Animation rules
 
 - Reuse AnimatedSprite2D and SpriteFrames for authored sprite sheets such as the trees, grass, player, and NPC.
@@ -37,6 +45,10 @@ The project should feel handmade and calm. Avoid piling on random particles, rai
 - Touch targets should remain large enough for thumbs; visual ornament must not reduce their hit area.
 - The shop panel must keep the same gameplay node paths so automated gameplay tests remain stable.
 
+## Original project art
+
+- Village residents and cottage textures are generated from pixel clusters in the world script, keeping the game self-contained and aligned to the 16px art scale.
+
 ## References consulted
 
 - Godot stable documentation: CanvasItem nearest texture filtering and pixel rendering.
@@ -45,3 +57,14 @@ The project should feel handmade and calm. Avoid piling on random particles, rai
 - Visual comparison notes from cozy pixel-art farming RPG screenshots: layered foliage, varied ground detail, compact status information, and an inventory row integrated into the scene.
 
 This document is an art-direction constraint, not a promise that every planned feature is already in the game.
+
+## Composition and interface hierarchy
+
+- Compose playable spaces around useful landmarks (farmhouse, village noticeboard/market, forest clearing, lake shoreline and mine entrance), not decoration alone. The landmark should help the player orient or find an activity.
+- Preserve open routes and sightlines to entrances and work areas. Use dense prop clusters around the edges and leave small negative-space clearings around interaction points.
+- Give each local camera view one primary anchor; keep secondary props smaller and lower contrast. Avoid making every object equally bright or detailed.
+- Keep player feet, collision blockers and interactive props readable through Y-sorting and deliberate prop placement. Never cover a route or interactable with foliage, particles or HUD panels.
+- Keep the central play area clear. Group persistent status together; align Pause, Map and Bag as one separated 48px toolbar; use a blocking modal scrim for inventory/map/shop/pause.
+- Prefer one reusable Theme and shared Control scenes over one-off styling. Pixel art must retain nearest filtering and integer-scale edges.
+
+See [Composition, UI systems and technical workflow](GAME_COMPOSITION_AND_ADVANCED_UI.md) for the region-by-region brief, advanced UI standards and tool decisions.

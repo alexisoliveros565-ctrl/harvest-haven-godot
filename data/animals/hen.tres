@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AnimalDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/animal_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+animal_id = "hen"
+display_name = "Hen"
+atlas_cell = Vector2i(2, 10)
+move_speed = 9.0
+idle_time_min = 1.2
+idle_time_max = 3.0
+peck_interval_min = 2.0
+peck_interval_max = 4.0
+peck_duration = 0.22

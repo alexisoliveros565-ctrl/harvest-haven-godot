@@ -1,0 +1,86 @@
+{
+  "pack": "Interface Sounds (1.0)",
+  "author": "Kenney",
+  "official_source": "https://kenney.nl/assets/interface-sounds",
+  "mirror_source": "https://github.com/Calinou/kenney-interface-sounds",
+  "license": "CC0-1.0",
+  "license_blob_sha": "1fc5acf8243a8ac899403e7297f8c5efdc4258f2",
+  "conversion": "Original OGG assets converted to WAV by the Godot-ready mirror; its README describes the conversion as lossless.",
+  "upstream_asset_count": 100,
+  "imported_asset_count": 8,
+  "total_imported_bytes": 118512,
+  "files": [
+    {
+      "name": "back_001.wav",
+      "source_blob_sha": "d1e3eea4b3636e741dc50a25ea6c26a959b8d43b",
+      "size_bytes": 6094,
+      "format": "PCM WAV",
+      "channels": 1,
+      "sample_rate": 44100,
+      "bits_per_sample": 16
+    },
+    {
+      "name": "click_001.wav",
+      "source_blob_sha": "f7378a24b790c2ee6340db66c849e617bd315966",
+      "size_bytes": 10190,
+      "format": "PCM WAV",
+      "channels": 1,
+      "sample_rate": 44100,
+      "bits_per_sample": 16
+    },
+    {
+      "name": "close_001.wav",
+      "source_blob_sha": "4d037d2148035cfa09d6639fed0bb98e1d282c51",
+      "size_bytes": 13134,
+      "format": "PCM WAV",
+      "channels": 1,
+      "sample_rate": 44100,
+      "bits_per_sample": 16
+    },
+    {
+      "name": "confirmation_001.wav",
+      "source_blob_sha": "57b0731148815280947db27a3015c483c3fa24e7",
+      "size_bytes": 26062,
+      "format": "PCM WAV",
+      "channels": 1,
+      "sample_rate": 44100,
+      "bits_per_sample": 16
+    },
+    {
+      "name": "error_001.wav",
+      "source_blob_sha": "edcf344ee212d13797f250eb5649ce55c655d825",
+      "size_bytes": 30542,
+      "format": "PCM WAV",
+      "channels": 2,
+      "sample_rate": 44100,
+      "bits_per_sample": 16
+    },
+    {
+      "name": "open_001.wav",
+      "source_blob_sha": "e313fc392bbbef001a0cd852e2c7cc5a53a2fcfc",
+      "size_bytes": 13134,
+      "format": "PCM WAV",
+      "channels": 1,
+      "sample_rate": 44100,
+      "bits_per_sample": 16
+    },
+    {
+      "name": "select_007.wav",
+      "source_blob_sha": "312b8d742a92c81b74bfa2557151298d0fd8edfd",
+      "size_bytes": 5326,
+      "format": "PCM WAV",
+      "channels": 1,
+      "sample_rate": 44100,
+      "bits_per_sample": 16
+    },
+    {
+      "name": "toggle_001.wav",
+      "source_blob_sha": "3fb67d9ab1242000856d986ce007acecb7174416",
+      "size_bytes": 14030,
+      "format": "PCM WAV",
+      "channels": 1,
+      "sample_rate": 44100,
+      "bits_per_sample": 16
+    }
+  ]
+}

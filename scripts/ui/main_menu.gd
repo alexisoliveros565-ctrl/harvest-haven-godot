@@ -4,19 +4,18 @@ extends Control
 ## remains crisp at the game's 640x360 pixel-art viewport.
 
 const GAME_SCENE: PackedScene = preload("res://scenes/main.tscn")
-const WOOD_THEME: Theme = preload("res://pixemith_ui/pixemith_wood_theme.tres")
-const PARCHMENT_THEME: Theme = preload("res://pixemith_ui/pixemith_parchment_theme.tres")
+const UI_THEME_SCRIPT: Script = preload("res://scripts/ui/harvest_ui_theme.gd")
 const HOUSE_TEXTURE: Texture2D = preload("res://assets/buildings/house_red.png")
 
-const INK := Color("#3d3028")
-const BARK := Color("#574033")
-const BARK_DARK := Color("#392c26")
-const PAPER := Color("#e8d6ad")
-const PAPER_LIGHT := Color("#f4e6c4")
-const EDGE := Color("#a57b4c")
-const MOSS := Color("#687b4b")
-const MOSS_DARK := Color("#465b3a")
-const MUTED := Color("#9e8969")
+const INK: Color = UI_THEME_SCRIPT.INK
+const BARK: Color = UI_THEME_SCRIPT.WARM_WOOD
+const BARK_DARK: Color = UI_THEME_SCRIPT.DARK_WOOD
+const PAPER: Color = UI_THEME_SCRIPT.PARCHMENT
+const PAPER_LIGHT: Color = UI_THEME_SCRIPT.CREAM
+const EDGE: Color = UI_THEME_SCRIPT.HONEY
+const MOSS: Color = UI_THEME_SCRIPT.MOSS
+const MOSS_DARK: Color = UI_THEME_SCRIPT.DEEP_FOREST
+const MUTED: Color = UI_THEME_SCRIPT.MUTED_TEXT
 
 var _main_card: PanelContainer
 var _create_card: PanelContainer
@@ -37,7 +36,7 @@ var _background_redraw_timer: float = 0.0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	theme = PARCHMENT_THEME
+	theme = UI_THEME_SCRIPT.get_shared_theme()
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_build_screen()
 	_refresh_world_state()
@@ -56,11 +55,12 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	# 640x360 original pixel-art valley. All details snap to whole pixels.
-	draw_rect(Rect2(0, 0, 640, 360), Color("#b8b58f"))
+	# Preserve the 640x360 artwork scale while filling the wider expanded viewport.
+	var view_width: int = maxi(640, roundi(size.x))
+	draw_rect(Rect2(0, 0, view_width, 360), Color("#b8b58f"))
 	for band in range(15):
 		var tint := Color("#e8d6ad").lerp(Color("#82916f"), float(band) / 15.0)
-		draw_rect(Rect2(0, band * 8, 640, 8), tint)
+		draw_rect(Rect2(0, band * 8, view_width, 8), tint)
 
 	# Square sunset and drifting block clouds.
 	var sun_y := 74 + int(round(sin(_background_clock * 0.22) * 2.0))
@@ -69,7 +69,7 @@ func _draw() -> void:
 	draw_rect(Rect2(446, sun_y - 4, 40, 24), Color("#e9c47f"))
 	draw_rect(Rect2(458, sun_y - 4, 16, 24), Color("#f4dfa6"))
 	for cloud_index in range(3):
-		var cloud_x := int(fposmod(float(cloud_index * 205) + _background_clock * (3.0 + float(cloud_index)), 760.0)) - 70
+		var cloud_x := int(fposmod(float(cloud_index * 205) + _background_clock * (3.0 + float(cloud_index)), float(view_width + 120))) - 70
 		var cloud_y := 43 + cloud_index * 29
 		var cloud_tint := Color("#e7d8b5", 0.84)
 		draw_rect(Rect2(cloud_x + 9, cloud_y, 28, 6), cloud_tint)
@@ -77,20 +77,20 @@ func _draw() -> void:
 		draw_rect(Rect2(cloud_x + 6, cloud_y + 11, 33, 4), Color("#c7c4a4", 0.9))
 
 	# Distant ridges are built as stepped blocks, not smooth polygons.
-	for hill_x in range(0, 640, 16):
+	for hill_x in range(0, view_width, 16):
 		var ridge := 144 + int(12.0 * sin(float(hill_x) * 0.021)) + int(5.0 * sin(float(hill_x) * 0.047))
 		draw_rect(Rect2(hill_x, ridge, 16, 220), Color("#839071"))
 		draw_rect(Rect2(hill_x, ridge + 16, 16, 204), Color("#738664"))
 		draw_rect(Rect2(hill_x, ridge + 7, 16, 3), Color("#9aa17b"))
 
-	draw_rect(Rect2(0, 218, 640, 142), Color("#557247"))
-	draw_rect(Rect2(0, 238, 640, 122), Color("#4c693f"))
-	for x in range(0, 640, 32):
+	draw_rect(Rect2(0, 218, view_width, 142), Color("#557247"))
+	draw_rect(Rect2(0, 238, view_width, 122), Color("#4c693f"))
+	for x in range(0, view_width, 32):
 		var height := 5 + int(3.0 * (0.5 + 0.5 * sin(float(x) * 0.07)))
 		draw_rect(Rect2(x, 232 - height, 16, height), Color("#718652"))
 
 	# Winding dirt path with lighter shoulder, darker earth and occasional pebbles.
-	for step in range(0, 640, 8):
+	for step in range(0, view_width, 8):
 		var path_y := 283 + int(9.0 * sin(float(step) * 0.013)) + int(4.0 * sin(float(step) * 0.029))
 		draw_rect(Rect2(step, path_y, 8, 20), Color("#b69b6a"))
 		draw_rect(Rect2(step, path_y + 2, 8, 2), Color("#d4b987"))
@@ -129,25 +129,25 @@ func _draw() -> void:
 			draw_rect(Rect2(leaf_x + leaf_sway, leaf_y - 4, 18, 10), leaf_color)
 
 	# Animated pixel river across the foreground.
-	draw_rect(Rect2(0, 322, 640, 38), Color("#426b72"))
-	draw_rect(Rect2(0, 326, 640, 29), Color("#4e8790"))
-	draw_rect(Rect2(0, 333, 640, 14), Color("#5c99a0"))
+	draw_rect(Rect2(0, 322, view_width, 38), Color("#426b72"))
+	draw_rect(Rect2(0, 326, view_width, 29), Color("#4e8790"))
+	draw_rect(Rect2(0, 333, view_width, 14), Color("#5c99a0"))
 	for ripple_index in range(12):
-		var ripple_x := int(fposmod(float(ripple_index * 61) + _background_clock * (16.0 + float(ripple_index % 3) * 4.0), 660.0)) - 10
+		var ripple_x := int(fposmod(float(ripple_index * 61) + _background_clock * (16.0 + float(ripple_index % 3) * 4.0), float(view_width + 20))) - 10
 		var ripple_y := 328 + (ripple_index * 11) % 25
 		draw_rect(Rect2(ripple_x, ripple_y, 12, 2), Color("#b1d0b5", 0.70))
 		draw_rect(Rect2(ripple_x + 3, ripple_y - 2, 5, 1), Color("#e4e5c4", 0.68))
 
 	# Pixel grasses, flowers and fireflies finish the parallax-like motion.
 	for index in range(44):
-		var x := (index * 73 + 19) % 640
+		var x := (index * 73 + 19) % view_width
 		var y := 292 + (index * 31) % 28
 		var sway := int(round(sin(_background_clock * 2.0 + float(index)) * 1.0))
 		draw_rect(Rect2(x, y - 3 + sway, 2, 5), Color("#83935a"))
 		if index % 5 == 0:
 			draw_rect(Rect2(x - 1, y - 5 + sway, 4, 3), Color("#d7bd7c"))
 	for fly in range(6):
-		var fly_x := int(fposmod(float(fly * 113) + _background_clock * (5.0 + float(fly)), 632.0))
+		var fly_x := int(fposmod(float(fly * 113) + _background_clock * (5.0 + float(fly)), float(view_width - 8)))
 		var fly_y := 252 + (fly * 17) % 56 + int(sin(_background_clock + float(fly)) * 3.0)
 		if int(_background_clock * 3.0 + fly) % 4 != 0:
 			draw_rect(Rect2(fly_x, fly_y, 2, 2), Color("#f2df9b", 0.8))
@@ -161,12 +161,21 @@ func _build_screen() -> void:
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shade)
 
+	var title_plaque := PanelContainer.new()
+	title_plaque.name = "TitlePlaque"
+	title_plaque.position = Vector2(19.0, 15.0)
+	title_plaque.size = Vector2(452.0, 82.0)
+	title_plaque.theme_type_variation = &"WoodPanel"
+	title_plaque.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(title_plaque)
+
 	var title := Label.new()
 	title.name = "GameTitle"
 	title.text = "HARVEST HAVEN"
-	title.position = Vector2(28, 22)
-	title.size = Vector2(455, 48)
-	title.add_theme_font_size_override("font_size", 30)
+	title.position = Vector2(31, 24)
+	title.size = Vector2(430, 42)
+	title.theme_type_variation = &"TitleLabel"
+	title.add_theme_font_size_override("font_size", 27)
 	title.add_theme_color_override("font_color", PAPER_LIGHT)
 	title.add_theme_color_override("font_outline_color", BARK_DARK)
 	title.add_theme_constant_override("outline_size", 4)
@@ -174,8 +183,8 @@ func _build_screen() -> void:
 
 	var subtitle := Label.new()
 	subtitle.text = "A LITTLE PLACE TO GROW ROOTS"
-	subtitle.position = Vector2(32, 68)
-	subtitle.size = Vector2(350, 18)
+	subtitle.position = Vector2(35, 69)
+	subtitle.size = Vector2(350, 16)
 	subtitle.add_theme_font_size_override("font_size", 9)
 	subtitle.add_theme_color_override("font_color", Color("#f1d8a4"))
 	add_child(subtitle)
@@ -291,13 +300,24 @@ func _make_card(node_name: String, position_value: Vector2, size_value: Vector2)
 	panel.name = node_name
 	panel.position = position_value
 	panel.size = size_value
-	panel.theme = PARCHMENT_THEME
+	# Main menu composition is intentionally asymmetric: the menu card stays left
+	# beneath the broad title plaque while the expanded viewport reveals more scenery.
+	if node_name != "MainMenuCard":
+		panel.anchor_left = 0.5
+		panel.anchor_right = 0.5
+		panel.anchor_top = 0.5
+		panel.anchor_bottom = 0.5
+		panel.offset_left = -size_value.x * 0.5
+		panel.offset_right = size_value.x * 0.5
+		panel.offset_top = position_value.y - 180.0
+		panel.offset_bottom = position_value.y + size_value.y - 180.0
+	panel.theme_type_variation = &"WoodPanel" if node_name == "MainMenuCard" else &"ParchmentPanel"
 	return panel
 
 
 func _make_column(panel: PanelContainer) -> VBoxContainer:
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 7)
+	column.add_theme_constant_override("separation", 8)
 	panel.add_child(column)
 	return column
 
@@ -319,13 +339,15 @@ func _make_button(
 	var button := Button.new()
 	button.name = node_name
 	button.text = text_value
-	button.custom_minimum_size = Vector2(0, 30 if primary else 27)
+	button.custom_minimum_size = Vector2(0, 34 if primary else 31)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.focus_mode = Control.FOCUS_NONE
-	button.add_theme_font_size_override("font_size", 10)
-	button.theme = WOOD_THEME
-	button.add_theme_color_override("font_color", PAPER_LIGHT)
-	button.add_theme_color_override("font_hover_color", Color.WHITE)
-	button.add_theme_color_override("font_pressed_color", PAPER_LIGHT)
+	button.theme_type_variation = (
+		&"PrimaryButton" if primary
+		else &"DangerButton" if node_name == "ExitButton"
+		else &"SecondaryButton"
+	)
+	button.add_theme_font_size_override("font_size", 10 if primary else 9)
 	button.pressed.connect(callback)
 	return button
 

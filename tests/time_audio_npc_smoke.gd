@@ -13,6 +13,7 @@ const SaveServiceScript: Script = preload("res://scripts/core/save_service.gd")
 const AudioScript: Script = preload("res://scripts/audio/audio_manager.gd")
 const WorldManagerScript: Script = preload("res://scripts/core/world_manager.gd")
 const SettingsScript: Script = preload("res://scripts/core/settings_manager.gd")
+const DepthSort2D = preload("res://scripts/world/depth_sort_2d.gd")
 
 var passed: int = 0
 var failed: int = 0
@@ -38,6 +39,31 @@ func _run() -> void:
 	var state := root.get_node("GameState")
 	var audio := root.get_node("AudioManager")
 	_expect("distinct open, cancel and hover UI sounds are available", audio.has_sfx("ui_open") and audio.has_sfx("ui_cancel") and audio.has_sfx("ui_hover"))
+	var kenney_keys: Array[String] = ["ui", "ui_open", "ui_cancel", "ui_hover", "ui_close", "ui_confirm", "ui_error", "ui_toggle"]
+	var kenney_streams: Dictionary = audio.get("_streams")
+	var all_kenney_sounds_loaded := true
+	for sound_key in kenney_keys:
+		all_kenney_sounds_loaded = all_kenney_sounds_loaded and audio.has_sfx(sound_key)
+	_expect("curated Kenney CC0 interface sounds are loaded", all_kenney_sounds_loaded)
+	_expect("primary UI click uses an imported WAV stream", kenney_streams.get("ui") is AudioStreamWAV)
+	_expect("primary UI confirmation uses an imported WAV stream", kenney_streams.get("ui_confirm") is AudioStreamWAV)
+	audio.call("set_world_context", "whispering_woods", true, "rain", 0.0)
+	var ambience_state: Dictionary = audio.call("get_ambience_state")
+	_expect("woods context starts a continuous wind layer", bool(ambience_state.get("wind_playing", false)))
+	_expect("woods context starts a zone-specific night layer", bool(ambience_state.get("detail_playing", false)))
+	_expect("rain weather adds a third ambience layer", bool(ambience_state.get("rain_playing", false)) and int(ambience_state.get("layer_count", 0)) == 3)
+	var detail_player := audio.get_node("AmbienceDetailPlayer") as AudioStreamPlayer
+	_expect("zone ambience is a loopable generated WAV", detail_player != null and detail_player.stream is AudioStreamWAV and (detail_player.stream as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_FORWARD)
+	audio.call("set_weather_context", "clear", 0.0)
+	ambience_state = audio.call("get_ambience_state")
+	_expect("clear weather removes only the rain layer", not bool(ambience_state.get("rain_playing", true)) and bool(ambience_state.get("wind_playing", false)) and bool(ambience_state.get("detail_playing", false)))
+	audio.call("set_ambience_enabled", false, 0.0)
+	ambience_state = audio.call("get_ambience_state")
+	_expect("ambient mute stops all three layers", int(ambience_state.get("layer_count", -1)) == 0)
+	audio.call("set_ambience_enabled", true, 0.0)
+	ambience_state = audio.call("get_ambience_state")
+	_expect("ambient unmute restores wind and zone detail", bool(ambience_state.get("wind_playing", false)) and bool(ambience_state.get("detail_playing", false)))
+	audio.call("set_world_context", "harvest_farm", false, "clear", 0.0)
 	state.reset_new_game()
 	state.call("set_clock_running", false)
 	_expect("new day begins at 6:00 AM", state.clock_minutes == 6 * 60)
@@ -82,12 +108,64 @@ func _run() -> void:
 	state.call("set_clock_running", false)
 
 	var player := game.get_node("Player") as CharacterBody2D
+	var initial_world_audio: Dictionary = audio.call("get_ambience_state")
+	_expect("gameplay starts with Harvest Farm ambience context", str(initial_world_audio.get("zone_id", "")) == "harvest_farm")
+	_expect("farm gameplay starts its two outdoor ambience layers", bool(initial_world_audio.get("wind_playing", false)) and bool(initial_world_audio.get("detail_playing", false)))
+	var farm_detail_stream: AudioStream = detail_player.stream if detail_player != null else null
+	var lighting := game.get_node_or_null("WorldLighting") as CanvasModulate
+	_expect("world lighting controller is part of the gameplay scene", lighting != null)
+	if lighting != null:
+		state.call("set_clock_minutes", 20 * 60)
+		_expect("warm pixel lights turn on at night", int(lighting.call("get_active_light_count")) > 0)
+		state.call("set_clock_minutes", 6 * 60)
+		_expect("warm pixel lights switch off at morning", int(lighting.call("get_active_light_count")) == 0)
+
+	# The action button and keyboard share one short input cooldown.
+	player.global_position = Vector2(160.0, 160.0)
+	var interaction_cells: Array[Vector2i] = []
+	player.interaction_requested.connect(func(cell: Vector2i) -> void:
+		interaction_cells.append(cell)
+	)
+	var expected_interaction_cell: Vector2i = player.call("get_interaction_cell")
+	player.call("request_interaction")
+	player.call("request_interaction")
+	_expect("rapid duplicate interactions are blocked by the cooldown", interaction_cells.size() == 1)
+	_expect("interaction targets the single tile in front of the player", interaction_cells.size() == 1 and interaction_cells[0] == expected_interaction_cell)
+	player.call("queue_interaction_request")
+	_expect("a recent interaction press is buffered during cooldown", bool(player.call("has_buffered_interaction")))
+	player.call("_process", 0.18)
+	_expect("buffered interaction fires once when its cooldown ends", interaction_cells.size() == 2 and not bool(player.call("has_buffered_interaction")))
+	player.call("_process", 0.18)
+	player.call("request_interaction")
+	_expect("interaction becomes available again after 0.18 seconds", interaction_cells.size() == 3)
+	var touch_hud := game.get_node("GameHUD")
+	player.call("request_interaction")
+	touch_hud.call("_on_action_pressed")
+	_expect("Android Action button queues an interaction during cooldown", bool(player.call("has_buffered_interaction")))
+	player.call("_process", 0.18)
+	_expect("Android Action button buffer is consumed exactly once", interaction_cells.size() == 4 and not bool(player.call("has_buffered_interaction")))
+
+	var player_camera := player.get_node("Camera2D") as Camera2D
+	player.call("_update_camera_look_ahead", Vector2.RIGHT, 1.0)
+	_expect("camera looks slightly ahead in the movement direction", player_camera.offset.x > 0.0 and is_zero_approx(player_camera.offset.y))
+	player.call("reset_camera_look_ahead")
+	_expect("camera look-ahead resets cleanly after a transition", player_camera.offset == Vector2.ZERO)
 	var mabel := game.get_node("HarvestFarmWorld/Props/Mabel") as Node2D
 	_expect("Mabel has the new idle motion controller", mabel != null and mabel.get_script() != null and str(mabel.get_script().resource_path).ends_with("npc_motion.gd"))
 	_expect("Mabel is registered as an interactable NPC", mabel != null and mabel.is_in_group("interactable_npc"))
+	if mabel != null:
+		var mabel_start_y: float = mabel.global_position.y
+		mabel.set("_walk_axis", Vector2.DOWN)
+		mabel.set("_walk_direction", 1.0)
+		mabel.set("_walk_remaining", 12.0)
+		mabel.set("_walking", true)
+		mabel.call("_process", 0.25)
+		_expect("NPC movement advances its world-space foot position", mabel.global_position.y > mabel_start_y)
+		_expect("NPC depth order updates as it walks vertically", mabel.z_index == DepthSort2D.calculate_z_index(mabel.global_position.y))
 	var player_sprite := player.get_node("AnimatedSprite2D") as AnimatedSprite2D
 	player.call("_physics_process", 0.35)
 	_expect("player idle animation has subtle breathing motion", absf(player_sprite.position.y) > 0.01)
+	_expect("player uses the shared world-space depth calculation", player.z_index == DepthSort2D.calculate_z_index(player.global_position.y, player.z_index_origin_offset))
 	var hud := game.get_node("GameHUD")
 	var dialogue := hud.get_node("HUDRoot/NPCDialoguePanel") as PanelContainer
 	var shop := hud.get_node("HUDRoot/ShopPanel") as PanelContainer
@@ -107,6 +185,17 @@ func _run() -> void:
 	_expect("shop includes the existing seed purchase", hud.get_node_or_null("HUDRoot/ShopPanel/ShopLayout/ShopColumns/ShopSupplies/BuySeed") != null)
 	_expect("shop includes existing forage and lake sale options", hud.get_node_or_null("HUDRoot/ShopPanel/ShopLayout/ShopColumns/ShopGoods/SellGoodsGrid/SellBlueberries") != null and hud.get_node_or_null("HUDRoot/ShopPanel/ShopLayout/ShopColumns/ShopGoods/SellGoodsGrid/SellLakeFish") != null)
 
+	game.call("_travel_to_zone", "bluebell_village", Vector2(56, 392))
+	await create_timer(0.7).timeout
+	var village_audio: Dictionary = audio.call("get_ambience_state")
+	var village_detail_stream: AudioStream = detail_player.stream if detail_player != null else null
+	_expect("zone transition selects the village ambience context", str(village_audio.get("zone_id", "")) == "bluebell_village")
+	_expect("village transition fades to its own cached audio stream", village_detail_stream != null and village_detail_stream != farm_detail_stream)
+	game.call("_travel_to_zone", "harvest_farm", Vector2(840, 312))
+	await create_timer(0.7).timeout
+	var farm_audio: Dictionary = audio.call("get_ambience_state")
+	_expect("returning home restores farm ambience context", str(farm_audio.get("zone_id", "")) == "harvest_farm")
+	_expect("return trip reuses the cached farm ambience stream", detail_player != null and detail_player.stream == farm_detail_stream)
 	game.queue_free()
 	await process_frame
 	print("Harvest Haven time/audio/NPC tests: %d passed, %d failed." % [passed, failed])

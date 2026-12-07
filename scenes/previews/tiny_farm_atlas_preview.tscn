@@ -1,0 +1,35 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney_tiny_farm/Tilemap/tilemap_packed.png" id="1_atlas"]
+
+[node name="TinyFarmAtlasPreview" type="Node2D"]
+
+[node name="Background" type="ColorRect" parent="."]
+offset_right = 640.0
+offset_bottom = 360.0
+color = Color(0.12, 0.18, 0.14, 1)
+
+[node name="Atlas" type="Sprite2D" parent="."]
+texture = ExtResource("1_atlas")
+position = Vector2(320, 190)
+texture_filter = 1
+
+[node name="Title" type="Label" parent="."]
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 624.0
+offset_bottom = 36.0
+theme_override_colors/font_color = Color(0.93, 0.87, 0.71, 1)
+theme_override_font_sizes/font_size = 16
+text = "KENNEY TINY FARM  |  16x16 TILE ATLAS"
+horizontal_alignment = 1
+
+[node name="Footer" type="Label" parent="."]
+offset_left = 16.0
+offset_top = 330.0
+offset_right = 624.0
+offset_bottom = 350.0
+theme_override_colors/font_color = Color(0.78, 0.82, 0.73, 1)
+theme_override_font_sizes/font_size = 10
+text = "132 ATLAS CELLS  |  CC0 1.0  |  KENNEY"
+horizontal_alignment = 1

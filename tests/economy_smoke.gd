@@ -9,6 +9,8 @@ const EventBusScript: Script = preload("res://scripts/core/event_bus.gd")
 
 var passed: int = 0
 var failed: int = 0
+var observed_shop_completed: Array[Dictionary] = []
+var observed_shop_failed: Array[String] = []
 
 
 func _initialize() -> void:
@@ -24,6 +26,9 @@ func _run() -> void:
 	var state := root.get_node("GameState")
 	var inventory := root.get_node("Inventory")
 	var economy := root.get_node("EconomySystem")
+	var events := root.get_node("EventBus")
+	events.connect("shop_transaction_completed", _on_shop_transaction_completed)
+	events.connect("shop_transaction_failed", _on_shop_transaction_failed)
 	state.reset_new_game(100)
 	inventory.reset_new_game()
 
@@ -32,11 +37,16 @@ func _run() -> void:
 	_expect_true("buying two seeds succeeds", economy.buy_item("turnip_seed", 2))
 	_expect_equal("buy subtracts exact total cost", state.coins, 90)
 	_expect_equal("buy adds exact item amount", inventory.get_count("turnip_seed"), 12)
+	_expect_equal("successful buy publishes one shop event", observed_shop_completed.size(), 1)
+	_expect_equal("shop event identifies a buy", observed_shop_completed.back().get("action"), "buy")
+	_expect_equal("shop event includes the final coin balance", observed_shop_completed.back().get("new_balance"), 90)
 
 	state.coins = 4
 	_expect_false("purchase rejects insufficient coins", economy.buy_item("turnip_seed", 1))
 	_expect_equal("failed purchase preserves coins", state.coins, 4)
 	_expect_equal("failed purchase preserves inventory", inventory.get_count("turnip_seed"), 12)
+	_expect_equal("failed purchase publishes failure but no success event", observed_shop_failed.size(), 1)
+	_expect_equal("failed purchase does not increment successful transaction events", observed_shop_completed.size(), 1)
 
 	_expect_false("unknown item cannot be purchased", economy.buy_item("wood", 1))
 	_expect_false("zero quantity is rejected", economy.buy_item("turnip_seed", 0))
@@ -47,6 +57,8 @@ func _run() -> void:
 	_expect_true("selling one wood succeeds", economy.sell_item("wood", 1))
 	_expect_equal("sale adds exact revenue", state.coins, 8)
 	_expect_equal("sale removes exact quantity", inventory.get_count("wood"), 1)
+	_expect_equal("successful sale publishes a second shop event", observed_shop_completed.size(), 2)
+	_expect_equal("shop event identifies a sale", observed_shop_completed.back().get("action"), "sell")
 	_expect_false("selling more than owned is rejected", economy.sell_item("wood", 2))
 	_expect_equal("failed sale preserves remaining wood", inventory.get_count("wood"), 1)
 	_expect_equal("failed sale preserves coin balance", state.coins, 8)
@@ -73,6 +85,14 @@ func _run() -> void:
 
 	print("Harvest Haven economy tests: %d passed, %d failed." % [passed, failed])
 	quit(0 if failed == 0 else 1)
+
+
+func _on_shop_transaction_completed(action: String, item_id: String, quantity: int, coin_amount: int, new_balance: int) -> void:
+	observed_shop_completed.append({"action": action, "item_id": item_id, "quantity": quantity, "coin_amount": coin_amount, "new_balance": new_balance})
+
+
+func _on_shop_transaction_failed(message: String) -> void:
+	observed_shop_failed.append(message)
 
 
 func _ensure_autoload(node_name: String, script: Script) -> void:

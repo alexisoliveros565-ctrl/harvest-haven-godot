@@ -1,0 +1,111 @@
+{
+  "town.zip": {
+    "size_bytes": 4172236,
+    "sha256": "8a9aab9fb0622f6310351771a6c13af845b309437184c5bd47b0c3a51bd5d465",
+    "parts": [
+      {
+        "filename": "town.zip.part001",
+        "size_bytes": 2250000,
+        "sha256": "ffd64b86ccaa2eb3be7f34b4a9e12de6d06468a5275561585883dc67453580c3"
+      },
+      {
+        "filename": "town.zip.part002",
+        "size_bytes": 1922236,
+        "sha256": "a94d946b3c16e2dd8905906c46a14733694c308853e47efe5471262ca8499df3"
+      }
+    ]
+  },
+  "object.zip": {
+    "size_bytes": 3950841,
+    "sha256": "04a0dcd3b412a54b45f97c40d8a71617883926136f8d2c65eaa7f79e265990f4",
+    "parts": [
+      {
+        "filename": "object.zip.part001",
+        "size_bytes": 2250000,
+        "sha256": "d0c9a8b4acabf7a191b68c278d5127c4c265c2feee88874788f71232b47e169a"
+      },
+      {
+        "filename": "object.zip.part002",
+        "size_bytes": 1700841,
+        "sha256": "03142dd7b01c3d2bd89bfcd3363d7a8045090ccf64241370bd1771446a4f67b0"
+      }
+    ]
+  },
+  "wall_small.zip": {
+    "size_bytes": 8241550,
+    "sha256": "5f7912d7e8258832b497264d991b0cc071dc24aed5865a8b51771eb899746b26",
+    "parts": [
+      {
+        "filename": "wall_small.zip.part001",
+        "size_bytes": 2250000,
+        "sha256": "b1c5c048373083192ed5b69b4de485ed75373af84987bd3191b3604f3c331ec5"
+      },
+      {
+        "filename": "wall_small.zip.part002",
+        "size_bytes": 2250000,
+        "sha256": "6cf4e828988896adc1c4a43ac80853642b691fde9bfe868d240b06dcc9eeb0aa"
+      },
+      {
+        "filename": "wall_small.zip.part003",
+        "size_bytes": 2250000,
+        "sha256": "7747519db6b5ccb429109210dfd202657839046ec2cfcde86671fc163ab21bfc"
+      },
+      {
+        "filename": "wall_small.zip.part004",
+        "size_bytes": 1491550,
+        "sha256": "1cddcc058574c682626986f75bcefca71f8add879e25aa7001a45ecf92f140b9"
+      }
+    ]
+  },
+  "spritepilot_ambient_audio.zip": {
+    "size_bytes": 18810031,
+    "sha256": "2864283f220da9e09afd6d4dd069330ddc13f0f3605461bec37c87814ede1f44",
+    "parts": [
+      {
+        "filename": "spritepilot_ambient_audio.zip.part001",
+        "size_bytes": 2250000,
+        "sha256": "0e112dd087f26b27c124e40d3352c2fd424ba4071a6c6581372e6282fcb76c53"
+      },
+      {
+        "filename": "spritepilot_ambient_audio.zip.part002",
+        "size_bytes": 2250000,
+        "sha256": "29f8bc55c3d50267b7a27cdae6e382d84a21579b401534c7bbe8528814fe8097"
+      },
+      {
+        "filename": "spritepilot_ambient_audio.zip.part003",
+        "size_bytes": 2250000,
+        "sha256": "42a57b3826c02ecbacaa29b0491d45c95ec6c1657aa26cb522bc96d84ca13784"
+      },
+      {
+        "filename": "spritepilot_ambient_audio.zip.part004",
+        "size_bytes": 2250000,
+        "sha256": "42e2a76da5a25f9422e54ff9aa205de0ade9a5576216ee27cb6c6660c330ca12"
+      },
+      {
+        "filename": "spritepilot_ambient_audio.zip.part005",
+        "size_bytes": 2250000,
+        "sha256": "ae9bce05c6be80a722097d50189f5289d45f43a9fe397753d034de0f584b4baa"
+      },
+      {
+        "filename": "spritepilot_ambient_audio.zip.part006",
+        "size_bytes": 2250000,
+        "sha256": "1a55116cc856d78397701a0f2547f153af4061b194f386984048052e31ba492b"
+      },
+      {
+        "filename": "spritepilot_ambient_audio.zip.part007",
+        "size_bytes": 2250000,
+        "sha256": "4c84d4ac39da84d3cca2e7c8b5f8721dcb2e2523b9daf6653ddecaeb1516b739"
+      },
+      {
+        "filename": "spritepilot_ambient_audio.zip.part008",
+        "size_bytes": 2250000,
+        "sha256": "739aebbea629ce9e198b3f185b8ebc2fced8014b45b37dfccac630a664f2dc7e"
+      },
+      {
+        "filename": "spritepilot_ambient_audio.zip.part009",
+        "size_bytes": 810031,
+        "sha256": "66e71393469d68a5a5e78609bae929e8ce1d66dc8861f5a57c920d0b01e8f0b3"
+      }
+    ]
+  }
+}
