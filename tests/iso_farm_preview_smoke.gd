@@ -27,7 +27,7 @@ func _run() -> void:
     await process_frame
 
     _expect("preview root is a Node2D", preview is Node2D)
-    _expect("preview has an isolated Ground layer", preview.get_node_or_null("Ground") is Node2D)
+    _expect("preview Ground is a native TileMapLayer", preview.get_node_or_null("Ground") is TileMapLayer)
     _expect("preview has a separate River layer", preview.get_node_or_null("River") is Node2D)
     _expect("preview has a separate Path layer", preview.get_node_or_null("Path") is Node2D)
     _expect("preview has a separate Props layer", preview.get_node_or_null("Props") is Node2D)
@@ -52,25 +52,26 @@ func _run() -> void:
     else:
         _expect("preview exposes its prop count", false)
 
-    var ground: Node2D = preview.get_node_or_null("Ground") as Node2D
+    var ground: TileMapLayer = preview.get_node_or_null("Ground") as TileMapLayer
+    _expect("preview ground TileMapLayer exists", ground != null)
     if ground != null:
-        _expect("ground tiles are actual textured Sprite2D nodes", ground.get_child_count() == 84 and _all_children_are_textured_sprites(ground))
+        _expect_equal("native TileMapLayer contains 84 authored cells", ground.get_used_cells().size(), 84)
+        var tile_set: TileSet = ground.tile_set
+        _expect("native ground has a TileSet", tile_set != null)
+        if tile_set != null:
+            _expect("TileSet uses true isometric diamond cells", tile_set.tile_shape == TileSet.TILE_SHAPE_ISOMETRIC)
+            _expect("TileSet uses the down-diamond layout", tile_set.tile_layout == TileSet.TILE_LAYOUT_DIAMOND_DOWN)
+            _expect("TileSet logical cell is 64×32", tile_set.tile_size == Vector2i(64, 32))
+            _expect("TileMapLayer X basis matches the 2:1 isometric grid", ground.map_to_local(Vector2i(1, 0)).is_equal_approx(Vector2(32.0, 16.0)))
+            _expect("TileMapLayer Y basis matches the 2:1 isometric grid", ground.map_to_local(Vector2i(0, 1)).is_equal_approx(Vector2(-32.0, 16.0)))
+            var atlas: TileSetAtlasSource = tile_set.get_source(0) as TileSetAtlasSource
+            _expect("ground uses the reviewed 64×32 atlas source", atlas != null and atlas.texture_region_size == Vector2i(64, 32))
 
     _expect("main scene remains unchanged while preview is instantiated", project_source.contains('run/main_scene="res://scenes/menu.tscn"'))
 
     preview.queue_free()
     await process_frame
     _finish()
-
-
-func _all_children_are_textured_sprites(parent: Node2D) -> bool:
-    for child in parent.get_children():
-        if not child is Sprite2D:
-            return false
-        var sprite: Sprite2D = child as Sprite2D
-        if sprite.texture == null:
-            return false
-    return true
 
 
 func _expect_equal(label: String, actual: int, expected: int) -> void:
