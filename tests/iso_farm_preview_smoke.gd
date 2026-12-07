@@ -52,6 +52,40 @@ func _run() -> void:
     else:
         _expect("preview exposes its prop count", false)
 
+    var sky_sprite: Sprite2D = preview.get_node_or_null("Backdrop/ForestSky") as Sprite2D
+    var far_sprite: Sprite2D = preview.get_node_or_null("Backdrop/ForestFar") as Sprite2D
+    var middle_sprite: Sprite2D = preview.get_node_or_null("Backdrop/ForestMiddle") as Sprite2D
+    _expect("preview uses a textured pixel-art sky layer", sky_sprite != null and sky_sprite.texture != null)
+    _expect("preview uses a separate distant mountain layer", far_sprite != null and far_sprite.texture != null)
+    _expect("preview uses a separate middle-ground forest layer", middle_sprite != null and middle_sprite.texture != null)
+
+    var farmhouse: Node2D = preview.get_node_or_null("Props/Farmhouse") as Node2D
+    _expect("preview has a sprite-built farmhouse", farmhouse != null)
+    if farmhouse != null:
+        var wall_names: Array[String] = ["WallNorthWest", "WallNorthEast", "WallSouthEast", "WallSouthWest"]
+        for wall_name in wall_names:
+            var wall_sprite: Sprite2D = farmhouse.get_node_or_null(wall_name) as Sprite2D
+            _expect("farmhouse %s wall has a texture" % wall_name, wall_sprite != null and wall_sprite.texture != null)
+            if wall_sprite != null:
+                _expect("farmhouse %s wall uses a foot-aligned 64x96 module" % wall_name, wall_sprite.texture.get_width() == 64 and wall_sprite.texture.get_height() == 96 and not wall_sprite.centered and wall_sprite.offset == Vector2(-32.0, -79.0))
+        var roof_sprite: Sprite2D = farmhouse.get_node_or_null("ThatchedRoof") as Sprite2D
+        _expect("farmhouse uses a textured thatched roof module", roof_sprite != null and roof_sprite.texture != null and roof_sprite.texture.get_width() == 144 and roof_sprite.texture.get_height() == 92)
+
+    var crate_sprite: Sprite2D = preview.get_node_or_null("Props/WoodCrate") as Sprite2D
+    _expect("farm preview contains a real 64x64 wooden crate prop", crate_sprite != null and crate_sprite.texture != null and crate_sprite.texture.get_width() == 64 and crate_sprite.texture.get_height() == 64)
+
+    var water_animation: AnimatedSprite2D = preview.get_node_or_null("River/WaterShimmer") as AnimatedSprite2D
+    _expect("river includes an animated water accent", water_animation != null and water_animation.sprite_frames != null and water_animation.is_playing())
+    if water_animation != null and water_animation.sprite_frames != null:
+        _expect_equal("water accent uses all eight authored frames", water_animation.sprite_frames.get_frame_count("loop"), 8)
+        _expect("water accent plays at the source 8 fps", is_equal_approx(water_animation.sprite_frames.get_animation_speed("loop"), 8.0))
+
+    var grass_animation: AnimatedSprite2D = preview.get_node_or_null("Props/TallGrass01") as AnimatedSprite2D
+    _expect("ground edge includes animated tall grass", grass_animation != null and grass_animation.sprite_frames != null and grass_animation.is_playing())
+    if grass_animation != null and grass_animation.sprite_frames != null:
+        _expect_equal("tall grass uses all twelve authored frames", grass_animation.sprite_frames.get_frame_count("loop"), 12)
+        _expect("tall grass plays at the source 10 fps", is_equal_approx(grass_animation.sprite_frames.get_animation_speed("loop"), 10.0))
+
     var ground: TileMapLayer = preview.get_node_or_null("Ground") as TileMapLayer
     _expect("preview ground TileMapLayer exists", ground != null)
     if ground != null:
