@@ -45,14 +45,18 @@ const SOFT_GRASS_CELLS: Array[Vector2i] = [
 var _grid: IsoGrid2D = IsoGrid2D.new()
 
 @onready var _backdrop: Node2D = $Backdrop
-@onready var _ground: Node2D = $Ground
+@onready var _ground: TileMapLayer = $Ground
 @onready var _river: Node2D = $River
 @onready var _path: Node2D = $Path
 @onready var _props: Node2D = $Props
 
 
 func _ready() -> void:
+    y_sort_enabled = true
+    _backdrop.y_sort_enabled = true
     _ground.y_sort_enabled = true
+    _river.y_sort_enabled = true
+    _path.y_sort_enabled = true
     _props.y_sort_enabled = true
     _build_backdrop()
     _build_ground()
@@ -62,7 +66,7 @@ func _ready() -> void:
 
 
 func get_ground_tile_count() -> int:
-    return _ground.get_child_count()
+    return _ground.get_used_cells().size()
 
 
 func get_stream_point_count() -> int:
@@ -115,27 +119,31 @@ func _build_backdrop() -> void:
 
 
 func _build_ground() -> void:
+    var tile_set: TileSet = TileSet.new()
+    tile_set.tile_shape = TileSet.TILE_SHAPE_ISOMETRIC
+    tile_set.tile_layout = TileSet.TILE_LAYOUT_DIAMOND_DOWN
+    tile_set.tile_size = Vector2i(64, 32)
+
+    var atlas_source: TileSetAtlasSource = TileSetAtlasSource.new()
+    atlas_source.texture = GROUND_ATLAS
+    atlas_source.texture_region_size = Vector2i(64, 32)
+    for atlas_y in range(6):
+        for atlas_x in range(3):
+            atlas_source.create_tile(Vector2i(atlas_x, atlas_y))
+
+    var source_id: int = tile_set.add_source(atlas_source, 0)
+    if source_id < 0:
+        push_error("Isometric preview could not register its ground atlas source.")
+        return
+
+    _ground.tile_set = tile_set
+    _ground.position = GRID_ORIGIN
     for y in range(MAP_ROWS):
         for x in range(MAP_COLUMNS):
             var cell: Vector2i = Vector2i(x, y)
             var tile_index: int = _ground_tile_index(cell)
-            var atlas_column: int = tile_index % 3
-            var atlas_row: int = int(tile_index / 3)
-
-            var tile: Sprite2D = Sprite2D.new()
-            tile.name = "Ground_%02d_%02d" % [x, y]
-            tile.texture = GROUND_ATLAS
-            tile.region_enabled = true
-            tile.region_rect = Rect2(
-                float(atlas_column * int(TILE_SIZE.x)),
-                float(atlas_row * int(TILE_SIZE.y)),
-                TILE_SIZE.x,
-                TILE_SIZE.y
-            )
-            tile.centered = true
-            tile.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-            tile.position = GRID_ORIGIN + _grid.cell_to_local(cell)
-            _ground.add_child(tile)
+            var atlas_coords: Vector2i = Vector2i(tile_index % 3, int(tile_index / 3))
+            _ground.set_cell(cell, source_id, atlas_coords)
 
 
 func _ground_tile_index(cell: Vector2i) -> int:
