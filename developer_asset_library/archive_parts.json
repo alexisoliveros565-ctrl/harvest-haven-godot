@@ -1,7 +1,3 @@
-# Developer archive reassembly manifest
-
-This file records the original size and SHA-256 for each split archive, plus checksums for every part. Do not rename or reorder parts. Run `python developer_asset_library/tools/reassemble_archives.py --all` from the repository root.
-
 {
   "town.zip": {
     "size_bytes": 4172236,
