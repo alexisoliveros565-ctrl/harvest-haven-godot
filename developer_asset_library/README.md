@@ -23,3 +23,13 @@ This folder is for the development team only. It is not a game feature and must 
 6. Move only the selected approved files into the runtime `res://assets/` tree and update `assets/ASSET_CATALOG.json` and `assets/LICENSES.md`.
 
 A pack appearing in `catalog.json` means it is a candidate, not downloaded or approved. The catalog's `download_state` must be updated only after the archive is actually retrieved and inspected.
+
+## Large source archives
+
+Archives larger than the repository upload limit are stored as numbered `.partNNN` files in `downloads/`. Their original size, full SHA-256 and per-part hashes are listed in `archive_parts.json`. Reconstruct and verify them from the repository root with:
+
+```bash
+python developer_asset_library/tools/reassemble_archives.py --all
+```
+
+The reconstructed ZIPs are written to `developer_asset_library/reassembled/`. The utility verifies every part hash, the full original hash, and ZIP CRC before declaring success.

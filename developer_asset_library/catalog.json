@@ -181,19 +181,28 @@
     },
     {
       "id": "spritepilot_ambient_audio",
-      "title": "Free Pixel Game Assets and Ambient Sound Effects",
+      "title": "Ambient Sound Effects — 12 Environment Loops",
       "creator": "SpritePilot",
-      "source_url": "https://spritepilot.com/free-game-assets",
+      "source_url": "https://spritepilot.com/free-game-assets/sound-effects/ambient",
       "license": "CC0-1.0",
-      "download_state": "candidate_not_downloaded",
+      "download_state": "downloaded_pending_review",
       "categories": [
         "ambient_audio",
-        "weather_audio",
-        "ui_sfx"
+        "river",
+        "forest",
+        "rain",
+        "wind",
+        "night"
       ],
       "inventory": "150 sounds, 12 ambient loops; OGG-only collection reported as 4.6 MB.",
       "ai_assisted": false,
-      "review_notes": "Select gentle river, rain, wind, birds and UI sounds only. Review loudness, loop points and compression before use."
+      "review_notes": "Original CC0 archive with README and LICENSE. Review loop points and loudness, then choose only river, forest, rain, wind and night ambience.",
+      "license_embedded": true,
+      "archive_original_filename": "spritepilot_ambient_audio.zip",
+      "archive_parts": "developer_asset_library/archive_parts.json",
+      "archive_part_count": 9,
+      "download_size_bytes": 18810031,
+      "sha256": "2864283f220da9e09afd6d4dd069330ddc13f0f3605461bec37c87814ede1f44"
     },
     {
       "id": "kipperfalcon_forest_oga",
@@ -282,6 +291,73 @@
         "environment_fx"
       ],
       "review_notes": "Original ZIP with license and README retained. Inspect palette, pixel density, pivots and frame timing before selecting runtime assets."
+    },
+    {
+      "id": "screaming_brain_town",
+      "title": "Isometric Town Pack — 443 Building and Roof Tiles",
+      "creator": "Screaming Brain Studios",
+      "source_url": "https://screamingbrainstudios.itch.io/iso-town-pack",
+      "license": "CC0-1.0",
+      "license_embedded": true,
+      "download_state": "downloaded_pending_review",
+      "archive_original_filename": "town.zip",
+      "archive_parts": "developer_asset_library/archive_parts.json",
+      "archive_part_count": 2,
+      "download_size_bytes": 4172236,
+      "sha256": "8a9aab9fb0622f6310351771a6c13af845b309437184c5bd47b0c3a51bd5d465",
+      "categories": [
+        "isometric_buildings",
+        "roofs",
+        "village_layout"
+      ],
+      "ai_assisted": false,
+      "review_notes": "True 2:1 isometric town/building tiles. Source buildings are 64×96; roof pieces have a separate 143×92 footprint. Choose consistent lighting before use."
+    },
+    {
+      "id": "screaming_brain_objects",
+      "title": "Isometric Object Pack — 395 Objects",
+      "creator": "Screaming Brain Studios",
+      "source_url": "https://screamingbrainstudios.itch.io/isometric-object-pack",
+      "license": "CC0-1.0",
+      "license_embedded": false,
+      "download_state": "downloaded_pending_review",
+      "archive_original_filename": "object.zip",
+      "archive_parts": "developer_asset_library/archive_parts.json",
+      "archive_part_count": 2,
+      "download_size_bytes": 3950841,
+      "sha256": "04a0dcd3b412a54b45f97c40d8a71617883926136f8d2c65eaa7f79e265990f4",
+      "categories": [
+        "isometric_props",
+        "crates",
+        "stairs",
+        "stone_copings"
+      ],
+      "ai_assisted": false,
+      "review_notes": "Cross-genre object pack. Select crates/stone edges/stairs only if they improve world navigation. Exclude temple pieces that do not fit the cozy setting."
+    },
+    {
+      "id": "screaming_brain_walls",
+      "title": "Isometric Wall Pack — 1,872 Wall Tiles",
+      "creator": "Screaming Brain Studios",
+      "source_url": "https://screamingbrainstudios.itch.io/isowallpack",
+      "license": "CC0-1.0",
+      "license_embedded": true,
+      "download_state": "downloaded_pending_review",
+      "archive_original_filename": "wall_small.zip",
+      "archive_parts": "developer_asset_library/archive_parts.json",
+      "archive_part_count": 4,
+      "download_size_bytes": 8241550,
+      "sha256": "5f7912d7e8258832b497264d991b0cc071dc24aed5865a8b51771eb899746b26",
+      "categories": [
+        "isometric_walls",
+        "brick",
+        "wood",
+        "stone",
+        "windows",
+        "corners"
+      ],
+      "ai_assisted": false,
+      "review_notes": "True 2:1 wall set with small 64×96 and thick 72×100 variants plus two lighting directions. Select a consistent light direction and match wall height to floor grid."
     }
   ]
 }
