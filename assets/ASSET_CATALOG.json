@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Harvest Haven",
-  "reviewed_on": "2026-12-06",
+  "reviewed_on": "2026-12-07",
   "visual_contract": {
     "camera": "top-down",
     "target_tile_size_px": 16,
@@ -560,9 +560,164 @@
         "rows": 6,
         "tile_count": 18
       },
-      "resampling": "Nearest-neighbour 2x downscale from 128x64 cells to 64x32 logical cells.",
+      "resampling": "Nearest-neighbour 2x downscale from 128x64 cells to 64x32 logical cells. The documented pure-black Tiled key is removed to alpha before import.",
       "integration_status": "Used only by the isolated developer preview; not referenced by live game scenes and excluded from Android export.",
-      "notes": "First small visual preview only. Do not replace the existing top-down world or gameplay until region-by-region integration is separately tested."
+      "notes": "First small visual preview only. Do not replace the existing top-down world or gameplay until region-by-region integration is separately tested.",
+      "transparency_key": "#000000 (black), explicitly declared as trans=\"000000\" by the bundled Overworld - Terrain 1 - Flat 128x64.tsx"
+    },
+    {
+      "id": "screaming_brain_isometric_wall_preview",
+      "title": "Isometric Wall Pack — farmhouse wall module subset",
+      "author": "Screaming Brain Studios",
+      "license": "CC0-1.0",
+      "source_urls": [
+        "https://screamingbrainstudios.itch.io/isowallpack"
+      ],
+      "categories": [
+        "isometric_building_walls",
+        "farmhouse_preview"
+      ],
+      "status": "preview_only",
+      "repository_paths": [
+        "assets/third_party/screaming_brain_isometric/wall_se_plain.png",
+        "assets/third_party/screaming_brain_isometric/wall_sw_plain.png",
+        "assets/third_party/screaming_brain_isometric/wall_se_window.png",
+        "assets/licenses/ScreamingBrainStudios-Wall-License.txt",
+        "scenes/dev/iso_farm_preview.tscn",
+        "scripts/dev/iso_farm_preview.gd"
+      ],
+      "tile_dimensions_px": [
+        64,
+        96
+      ],
+      "background_key": "#FF00FF (magenta; as stated by the source pack)",
+      "anchor": "bottom-edge center: Sprite2D offset (-32,-79), measured from the 64x96 tile art",
+      "integration_status": "Used only by the isolated developer preview; excluded from Android export and not referenced by the live world."
+    },
+    {
+      "id": "screaming_brain_isometric_town_roof_preview",
+      "title": "Isometric Town Pack — single roof tile subset",
+      "author": "Screaming Brain Studios",
+      "license": "CC0-1.0",
+      "source_urls": [
+        "https://screamingbrainstudios.itch.io/iso-town-pack"
+      ],
+      "categories": [
+        "isometric_roof",
+        "farmhouse_preview"
+      ],
+      "status": "preview_only",
+      "repository_paths": [
+        "assets/third_party/screaming_brain_isometric/thatched_roof_144x92.png",
+        "assets/licenses/ScreamingBrainStudios-Town-License.txt",
+        "scenes/dev/iso_farm_preview.tscn",
+        "scripts/dev/iso_farm_preview.gd"
+      ],
+      "tile_dimensions_px": [
+        144,
+        92
+      ],
+      "background_key": "#008080 (teal; documented by the source pack)",
+      "integration_status": "One roof sprite only; building atlas tiles were inspected but rejected for the first cottage preview."
+    },
+    {
+      "id": "screaming_brain_isometric_object_crate_preview",
+      "title": "Isometric Object Pack — wood crate tile subset",
+      "author": "Screaming Brain Studios",
+      "license": "CC0-1.0",
+      "source_urls": [
+        "https://screamingbrainstudios.itch.io/isometric-object-pack"
+      ],
+      "categories": [
+        "isometric_farm_props",
+        "storage_props"
+      ],
+      "status": "preview_only",
+      "repository_paths": [
+        "assets/third_party/screaming_brain_isometric/wood_crate_64x64.png",
+        "developer_asset_library/downloads/object.zip",
+        "scenes/dev/iso_farm_preview.tscn",
+        "scripts/dev/iso_farm_preview.gd"
+      ],
+      "tile_dimensions_px": [
+        64,
+        64
+      ],
+      "source_metadata": "Boxes/Tiled Tsx/Crates - Wood 64x64.tsx specifies trans=000000 for the source PNG; pure black was keyed to alpha using that exact Tiled value.",
+      "integration_status": "One small crate sprite only; remains in the isolated preview."
+    },
+    {
+      "id": "spritepilot_forest_background_preview",
+      "title": "SpritePilot Forest Parallax Background — sky, far and middle layers",
+      "author": "SpritePilot",
+      "license": "CC0-1.0",
+      "source_urls": [
+        "https://spritepilot.com/free-game-assets/backgrounds"
+      ],
+      "categories": [
+        "pixel_background",
+        "forest",
+        "mountains",
+        "sky"
+      ],
+      "status": "preview_only",
+      "repository_paths": [
+        "assets/third_party/spritepilot_backgrounds/forest_sky.png",
+        "assets/third_party/spritepilot_backgrounds/forest_far.png",
+        "assets/third_party/spritepilot_backgrounds/forest_middle.png",
+        "assets/licenses/SpritePilot-Backgrounds-CC0.txt",
+        "scenes/dev/iso_farm_preview.tscn",
+        "scripts/dev/iso_farm_preview.gd"
+      ],
+      "source_dimensions_px": [
+        384,
+        216
+      ],
+      "resampling": "Nearest-neighbour to 640x360 in the preview; preserves the 16:9 source ratio.",
+      "integration_status": "Static preview background layers; Android exports exclude these developer resources."
+    },
+    {
+      "id": "spritepilot_environment_animation_preview",
+      "title": "SpritePilot Environment Pack — water shimmer and tall grass strips",
+      "author": "SpritePilot",
+      "license": "CC0-1.0",
+      "source_urls": [
+        "https://spritepilot.com/free-game-assets/environment"
+      ],
+      "categories": [
+        "animated_water",
+        "grass_ambience",
+        "environment_fx"
+      ],
+      "status": "preview_only",
+      "repository_paths": [
+        "assets/third_party/spritepilot_environment/water_32px_strip8.png",
+        "assets/third_party/spritepilot_environment/tall_grass_32px_strip12.png",
+        "assets/licenses/SpritePilot-Environment-CC0.txt",
+        "scenes/dev/iso_farm_preview.tscn",
+        "scripts/dev/iso_farm_preview.gd"
+      ],
+      "animation_metadata": {
+        "water": {
+          "frame_size_px": [
+            32,
+            32
+          ],
+          "frames": 8,
+          "fps": 8,
+          "loop": true
+        },
+        "tall_grass": {
+          "frame_size_px": [
+            32,
+            32
+          ],
+          "frames": 12,
+          "fps": 10,
+          "loop": true
+        }
+      },
+      "integration_status": "Two small looping accents only; no combat, traps or unrelated sprites imported."
     }
   ],
   "review_queue": [

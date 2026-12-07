@@ -133,4 +133,39 @@ These source pages and license statements have been checked. Their archives are 
 - License: CC0 / Public Domain (original `License.txt` retained at `assets/licenses/ScreamingBrainStudios-Overworld-License.txt`).
 - Source: https://screamingbrainstudios.itch.io/iso-overworld-pack
 - Imported preview subset: `Overworld - Small/Flat/Overworld - Terrain 1 - Flat 128x64.png`, reduced 2× with nearest-neighbour filtering to a 192×192 atlas containing eighteen 64×32 tiles.
+- The bundled `Overworld - Terrain 1 - Flat 128x64.tsx` declares `trans="000000"`; the reduced runtime atlas removes only pure black to alpha.
 - Used only in `scenes/dev/iso_farm_preview.tscn`; preview resources are excluded from Android exports and are not part of the live farm yet.
+
+## Screaming Brain Studios — Isometric Wall Pack preview subset
+- Author: Screaming Brain Studios.
+- License: CC0 1.0 Universal (Public Domain dedication), as stated on the official source page; the source archive's `License.txt` is retained at `assets/licenses/ScreamingBrainStudios-Wall-License.txt`.
+- Source: https://screamingbrainstudios.itch.io/isowallpack
+- Imported preview subset: three flat wood-wall modules at 64×96 pixels. The pack states that its wall sheets use magenta backgrounds; only the exact #FF00FF color was keyed to alpha.
+- Used only by `scenes/dev/iso_farm_preview.tscn`; not part of the live world and excluded from Android export.
+
+## Screaming Brain Studios — Isometric Town Pack roof preview subset
+- Author: Screaming Brain Studios.
+- License: CC0 1.0 Universal; the source archive's `License.txt` is retained at `assets/licenses/ScreamingBrainStudios-Town-License.txt`.
+- Source: https://screamingbrainstudios.itch.io/iso-town-pack
+- Imported preview subset: one 144×92 roof tile. The pack states that its PNG sheets use teal backgrounds; only the exact #008080 color was keyed to alpha.
+- The building atlases were inspected but not promoted into this first cottage preview.
+
+## Screaming Brain Studios — Isometric Object Pack crate preview subset
+- Author: Screaming Brain Studios.
+- License: CC0 1.0 Universal, as stated on the official source page: https://screamingbrainstudios.itch.io/isometric-object-pack
+- Imported preview subset: one 64×64 wood crate from `Crates - Wood 64x64.png`. The bundled `Boxes/Tiled Tsx/Crates - Wood 64x64.tsx` declares `trans="000000"`; only pure black was keyed to alpha. The source archive remains in `developer_asset_library/downloads/object.zip`.
+- Used only by the isolated developer preview and excluded from Android export.
+
+## SpritePilot — Forest parallax background preview subset
+- Author: SpritePilot.
+- License: CC0 1.0; full source license retained at `assets/licenses/SpritePilot-Backgrounds-CC0.txt`.
+- Source: https://spritepilot.com/free-game-assets/backgrounds
+- Imported subset: forest sky, far and middle layers, each 384×216 pixels. They are scaled to the preview viewport with nearest-neighbour filtering.
+- Preview only; not used by any live game scene and excluded from Android export.
+
+## SpritePilot — Environment animation preview subset
+- Author: SpritePilot.
+- License: CC0 1.0; full source license retained at `assets/licenses/SpritePilot-Environment-CC0.txt`.
+- Source: https://spritepilot.com/free-game-assets/environment
+- Imported subset: 32×32 water strip (8 frames at 8 fps) and 32×32 tall-grass strip (12 frames at 10 fps). Source timing and looping are preserved.
+- Preview only; not used by any live game scene and excluded from Android export.

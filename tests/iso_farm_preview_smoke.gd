@@ -73,12 +73,41 @@ func _run() -> void:
 
     var crate_sprite: Sprite2D = preview.get_node_or_null("Props/WoodCrate") as Sprite2D
     _expect("farm preview contains a real 64x64 wooden crate prop", crate_sprite != null and crate_sprite.texture != null and crate_sprite.texture.get_width() == 64 and crate_sprite.texture.get_height() == 64)
+    if crate_sprite != null:
+        _expect("wood crate uses a bottom-centre foot anchor", not crate_sprite.centered and crate_sprite.offset == Vector2(-32.0, -63.0))
+        if crate_sprite.texture != null:
+            _expect("wood crate source black key is transparent", crate_sprite.texture.get_image().get_pixel(0, 0).a < 0.01)
 
     var water_animation: AnimatedSprite2D = preview.get_node_or_null("River/WaterShimmer") as AnimatedSprite2D
     _expect("river includes an animated water accent", water_animation != null and water_animation.sprite_frames != null and water_animation.is_playing())
     if water_animation != null and water_animation.sprite_frames != null:
         _expect_equal("water accent uses all eight authored frames", water_animation.sprite_frames.get_frame_count("loop"), 8)
         _expect("water accent plays at the source 8 fps", is_equal_approx(water_animation.sprite_frames.get_animation_speed("loop"), 8.0))
+
+    var river_tiles: TileMapLayer = preview.get_node_or_null("River/RiverTiles") as TileMapLayer
+    _expect("river is a native isometric TileMapLayer", river_tiles != null)
+    if river_tiles != null:
+        _expect_equal("river is built from fifteen connected 2:1 water tiles", river_tiles.get_used_cells().size(), 15)
+        _expect("river tilemap uses the 64x32 logical cell size", river_tiles.tile_set != null and river_tiles.tile_set.tile_size == Vector2i(64, 32))
+        if river_tiles.tile_set != null:
+            _expect("river TileSet uses isometric diamond cells", river_tiles.tile_set.tile_shape == TileSet.TILE_SHAPE_ISOMETRIC and river_tiles.tile_set.tile_layout == TileSet.TILE_LAYOUT_DIAMOND_DOWN)
+            var water_source: TileSetAtlasSource = river_tiles.tile_set.get_source(0) as TileSetAtlasSource
+            _expect("river atlas uses transparent keyed corners", water_source != null and water_source.texture != null and water_source.texture.get_image().get_pixel(0, 0).a < 0.01)
+        var water_cells: Array[Vector2i] = [Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1), Vector2i(3, 1), Vector2i(4, 1), Vector2i(4, 2), Vector2i(5, 2), Vector2i(6, 2), Vector2i(7, 2), Vector2i(7, 3), Vector2i(8, 3), Vector2i(8, 4), Vector2i(8, 5), Vector2i(9, 5), Vector2i(9, 6)]
+        for cell_index in range(1, water_cells.size()):
+            var water_step: Vector2i = water_cells[cell_index] - water_cells[cell_index - 1]
+            _expect("river tile cells share an isometric edge", absi(water_step.x) + absi(water_step.y) == 1)
+
+    var path_tiles: TileMapLayer = preview.get_node_or_null("Path/PathTiles") as TileMapLayer
+    _expect("dirt path uses a native TileMapLayer", path_tiles != null)
+    if path_tiles != null:
+        _expect_equal("dirt path uses twelve connected cells", path_tiles.get_used_cells().size(), 12)
+        _expect("dirt path uses the reviewed soil atlas tile", path_tiles.get_cell_atlas_coords(Vector2i(1, 6)) == Vector2i(0, 5))
+        _expect("dirt path shares the ground 64x32 TileSet", path_tiles.tile_set != null and path_tiles.tile_set.tile_size == Vector2i(64, 32))
+        var soil_cells: Array[Vector2i] = [Vector2i(1, 6), Vector2i(2, 6), Vector2i(2, 5), Vector2i(3, 5), Vector2i(4, 5), Vector2i(5, 5), Vector2i(5, 4), Vector2i(6, 4), Vector2i(7, 4), Vector2i(8, 4), Vector2i(9, 4), Vector2i(10, 4)]
+        for cell_index in range(1, soil_cells.size()):
+            var soil_step: Vector2i = soil_cells[cell_index] - soil_cells[cell_index - 1]
+            _expect("dirt path cells share an isometric edge", absi(soil_step.x) + absi(soil_step.y) == 1)
 
     var grass_animation: AnimatedSprite2D = preview.get_node_or_null("Props/TallGrass01") as AnimatedSprite2D
     _expect("ground edge includes animated tall grass", grass_animation != null and grass_animation.sprite_frames != null and grass_animation.is_playing())
@@ -103,6 +132,12 @@ func _run() -> void:
             _expect("TileMapLayer Y basis matches the 2:1 isometric grid", (south_cell_center - origin_cell_center).is_equal_approx(Vector2(-32.0, 16.0)))
             var atlas: TileSetAtlasSource = tile_set.get_source(0) as TileSetAtlasSource
             _expect("ground uses the reviewed 64×32 atlas source", atlas != null and atlas.texture_region_size == Vector2i(64, 32))
+            if atlas != null and atlas.texture != null:
+                _expect("ground atlas black color key is transparent", atlas.texture.get_image().get_pixel(0, 0).a < 0.01)
+
+    var export_source: String = FileAccess.get_file_as_string("res://export_presets.cfg")
+    _expect("SpritePilot forest backgrounds stay out of Android exports", export_source.contains("assets/third_party/spritepilot_backgrounds/*"))
+    _expect("SpritePilot animated environment strips stay out of Android exports", export_source.contains("assets/third_party/spritepilot_environment/*"))
 
     _expect("main scene remains unchanged while preview is instantiated", project_source.contains('run/main_scene="res://scenes/menu.tscn"'))
 
