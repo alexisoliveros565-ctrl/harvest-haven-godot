@@ -1,0 +1,212 @@
+{
+  "schema_version": 1,
+  "project": "Harvest Haven",
+  "purpose": "Private developer-only source and review library; never runtime game content.",
+  "runtime_export": false,
+  "review_policy": {
+    "preferred_license": [
+      "CC0-1.0",
+      "Public Domain"
+    ],
+    "required_metadata": [
+      "title",
+      "creator",
+      "source_url",
+      "license",
+      "download_state",
+      "art_dimensions",
+      "grid_projection",
+      "ai_assisted",
+      "review_notes"
+    ],
+    "promotion_rule": "Keep original archives and license text in this folder. Promote only selected, inspected files into res://assets after scale, palette, pivot, animation and license checks.",
+    "reject_if": [
+      "license is unclear or conflicts with source terms",
+      "paid-only files are included in a free sampler",
+      "pixel density or projection cannot be normalized without visible damage",
+      "props obscure routes, entrances or interaction points"
+    ]
+  },
+  "collections": [
+    {
+      "id": "newc42_isometric_biome_tiles",
+      "title": "Pixel Art Isometric Map Tileset",
+      "creator": "Newc42",
+      "source_url": "https://newc-42.itch.io/pixel-art-isometric-map-tileset",
+      "license": "CC0-1.0",
+      "download_state": "candidate_not_downloaded",
+      "categories": [
+        "terrain",
+        "biomes",
+        "water",
+        "mountain_supplement"
+      ],
+      "inventory": "69 tiles: 38 temperate, 12 arctic, 12 desert, 3 water, 2 mountain, 2 lava; PNG and Aseprite sources.",
+      "ai_assisted": false,
+      "review_notes": "Small palette-consistent supplementary tileset. Mountain and water coverage is too small to be the primary river or mountain solution; exclude lava from the cozy world unless an actual region requires it."
+    },
+    {
+      "id": "ptdesigns_town_environments",
+      "title": "Town Environments: 196 Pixel Art Tiles",
+      "creator": "PtDesigns",
+      "source_url": "https://ptdesigns.itch.io/town-environments-pixel-art-tiles",
+      "license": "CC0-1.0",
+      "download_state": "candidate_not_downloaded",
+      "categories": [
+        "streets",
+        "house_exteriors",
+        "parks",
+        "courtyards",
+        "alleys",
+        "roofs"
+      ],
+      "inventory": "196 isometric tiles across four packs; shared 256×128 source grid with atlas, manifest and placement examples.",
+      "ai_assisted": true,
+      "review_notes": "Strong candidate for coherent streets, lawns, retaining walls, fences and gardens. Verify exact cell/atlas metadata and nearest-neighbour downscale before importing."
+    },
+    {
+      "id": "ptdesigns_seasonal_nature",
+      "title": "Seasonal Nature: 120 Props + 51 Isometric Tiles",
+      "creator": "PtDesigns",
+      "source_url": "https://ptdesigns.itch.io/seasonal-nature-pixel-art-props-tiles",
+      "license": "CC0-1.0",
+      "download_state": "candidate_not_downloaded",
+      "categories": [
+        "trees",
+        "foliage",
+        "ground_edges",
+        "flowers",
+        "forest_props",
+        "benches"
+      ],
+      "inventory": "Five 24-sprite nature collections plus 51 isometric floor/wall/door/window/fence/edge tiles; 128×64 source grid.",
+      "ai_assisted": true,
+      "review_notes": "Use only compatible tree/ground variants and sparse forest props. Keep seasonal palettes coherent within a region; do not randomly mix all seasons."
+    },
+    {
+      "id": "ptdesigns_household",
+      "title": "Household: 120 Pixel Art Home Props",
+      "creator": "PtDesigns",
+      "source_url": "https://ptdesigns.itch.io/household-pixel-art-props",
+      "license": "CC0-1.0",
+      "download_state": "candidate_not_downloaded",
+      "categories": [
+        "indoor_furniture",
+        "kitchen",
+        "bedroom",
+        "bathroom",
+        "shelves",
+        "lighting"
+      ],
+      "inventory": "Five collections of 24 household sprites each, PNG atlases, manifests and furnished-room examples; 256 px per floor tile.",
+      "ai_assisted": true,
+      "review_notes": "Use selected furniture only after checking in-game pixel scale. Do not scale full rooms as a single background if separate furniture gives better layout control."
+    },
+    {
+      "id": "ptdesigns_museum_after_closing",
+      "title": "Museum After Closing: 120 Props + 51 Isometric Tiles",
+      "creator": "PtDesigns",
+      "source_url": "https://ptdesigns.itch.io/museum-after-closing-pixel-art-props-tiles",
+      "license": "CC0-1.0",
+      "download_state": "candidate_not_downloaded",
+      "categories": [
+        "display_cabinets",
+        "shelves",
+        "frames",
+        "counters",
+        "lighting",
+        "decorative_furniture"
+      ],
+      "inventory": "120 props split across five packs plus 51 isometric foundations.",
+      "ai_assisted": true,
+      "review_notes": "Cross-genre source: harvest only neutral furniture/display pieces that fit the village, library or shops. Reject museum-specific clutter."
+    },
+    {
+      "id": "ptdesigns_midnight_lost_found",
+      "title": "Midnight Lost and Found: 120 Props + 51 Isometric Tiles",
+      "creator": "PtDesigns",
+      "source_url": "https://ptdesigns.itch.io/midnight-lost-and-found-pixel-art-props-tiles",
+      "license": "CC0-1.0",
+      "download_state": "candidate_not_downloaded",
+      "categories": [
+        "storage",
+        "cabinets",
+        "trolleys",
+        "benches",
+        "interior_props"
+      ],
+      "inventory": "120 props and 51 isometric floor/wall/door/window/edge/fence tiles.",
+      "ai_assisted": true,
+      "review_notes": "Cross-genre source: evaluate shelves, counters, cases and benches. Avoid importing unrelated lost-property signage as village decoration."
+    },
+    {
+      "id": "pixor_villager_idle",
+      "title": "Villager Free 3D Model and 8-Side Pixel Sprite",
+      "creator": "Pixor / selout",
+      "source_url": "https://pixor.art/library/creatures/villager/",
+      "license": "CC0-1.0",
+      "download_state": "candidate_not_downloaded",
+      "categories": [
+        "npc",
+        "eight_direction_idle",
+        "spriteframes_candidate"
+      ],
+      "inventory": "64×64 sprite size, eight views and idle animations; Godot 4 SpriteFrames resource included in the zip.",
+      "ai_assisted": false,
+      "review_notes": "Idle-only candidate; not a complete player replacement because a matching walk cycle is not listed. Check outline, palette and feet anchor against the final player set."
+    },
+    {
+      "id": "spritepilot_weather_ambient",
+      "title": "Free Pixel Art Weather and Ambient Effects",
+      "creator": "SpritePilot",
+      "source_url": "https://spritepilot.com/free-game-assets/weather",
+      "license": "CC0-1.0",
+      "download_state": "candidate_not_downloaded",
+      "categories": [
+        "weather_animation",
+        "wind",
+        "rain",
+        "snow",
+        "leaves",
+        "water_splash",
+        "fireflies"
+      ],
+      "inventory": "Nine animated 16px and 32px assets with PNG strips and previews.",
+      "ai_assisted": false,
+      "review_notes": "Use at low density and only when an effect serves the weather/region. Keep precipitation and foliage overlays pixel-snapped."
+    },
+    {
+      "id": "spritepilot_ambient_audio",
+      "title": "Free Pixel Game Assets and Ambient Sound Effects",
+      "creator": "SpritePilot",
+      "source_url": "https://spritepilot.com/free-game-assets",
+      "license": "CC0-1.0",
+      "download_state": "candidate_not_downloaded",
+      "categories": [
+        "ambient_audio",
+        "weather_audio",
+        "ui_sfx"
+      ],
+      "inventory": "150 sounds, 12 ambient loops; OGG-only collection reported as 4.6 MB.",
+      "ai_assisted": false,
+      "review_notes": "Select gentle river, rain, wind, birds and UI sounds only. Review loudness, loop points and compression before use."
+    },
+    {
+      "id": "kipperfalcon_forest_oga",
+      "title": "Forest Isometric Pixel Art",
+      "creator": "Kipperfalcon",
+      "source_url": "https://opengameart.org/content/free-forest-isometric-pixel-art",
+      "license": "CC0-1.0 per OpenGameArt listing; creator page also states no repackage/redistribution",
+      "download_state": "blocked_license_terms_review",
+      "categories": [
+        "forest_tiles",
+        "trees",
+        "grass",
+        "rocks"
+      ],
+      "inventory": "115 items: 88 tiles, 17 grass leaves, five tree types and five rocks.",
+      "ai_assisted": false,
+      "review_notes": "Do not archive or use until the CC0 listing and separate creator-page restriction are reconciled."
+    }
+  ]
+}
